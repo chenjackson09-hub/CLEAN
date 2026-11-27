@@ -17,6 +17,7 @@ import {
 } from '@/app/admin/adminTable'
 import { SearchInput } from '@/app/admin/SearchInput'
 import { CindyVerifyControl } from '@/app/admin/CindyVerifyControl'
+import { ViewAvailabilityButton } from '@/app/admin/availability/ViewAvailabilityButton'
 import { CindyVerifiedBadge } from '@/components/CindyVerifiedBadge'
 import type { CleanerResult } from '@/lib/types/cleaner'
 import type { UserStatus } from '@/lib/adminUserStatus'
@@ -111,6 +112,7 @@ function CleanerRow({
           <span className="text-sm text-gray-400">—</span>
         )}
       </div>
+      <ViewAvailabilityButton userId={cleaner.id} />
       <CindyVerifyControl kind="cleaner" id={cleaner.id} verifiedAt={verifiedAt} onChange={setVerifiedAt} />
       <NotesPanel id={cleaner.id} value={notes} onChange={setNotes} onSave={() => onSaveNotes(cleaner.id, notes)} />
     </div>

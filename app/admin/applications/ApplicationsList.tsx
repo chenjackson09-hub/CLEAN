@@ -18,6 +18,7 @@ import {
 } from '@/app/admin/adminTable'
 import { SeenCheckbox } from '@/app/admin/SeenCheckbox'
 import { SearchInput } from '@/app/admin/SearchInput'
+import { ViewAvailabilityButton } from '@/app/admin/availability/ViewAvailabilityButton'
 import type { ApplicationStatus, UnifiedApplication } from '@/lib/types/application'
 
 type Tab = 'all' | ApplicationStatus | 'unfinished'
@@ -146,6 +147,8 @@ function ApplicationRow({
           )}
         </div>
       )}
+
+      {!app.unfinished && app.status !== 'rejected' && <ViewAvailabilityButton userId={app.personId} />}
 
       <NotesPanel id={app.id} value={notes} onChange={setNotes} onSave={() => onSaveNotes(app, notes)} />
     </div>

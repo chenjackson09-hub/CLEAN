@@ -38,10 +38,12 @@ describe('Nav', () => {
     expect(screen.queryByRole('link', { name: 'Inactive' })).toBeNull()
   })
 
-  it('does not render the temporarily-hidden availability link', () => {
+  it('renders the Availability link right after Matches', () => {
     render(<LanguageProvider><Nav currentUserName="Test Admin" /></LanguageProvider>)
 
-    expect(screen.queryByRole('link', { name: 'Availability' })).toBeNull()
+    const link = screen.getByRole('link', { name: 'Availability' })
+    expect(link).toHaveAttribute('href', '/admin/availability')
+    expect(screen.getByRole('link', { name: 'Matches' }).nextElementSibling).toBe(link)
   })
 
   it('highlights the current page', () => {

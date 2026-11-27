@@ -14,6 +14,7 @@
 - Admin accounts: the owner's own admin is `chenjackson09+admin@gmail.com` (reset codes arrive in the personal inbox), spare admin `cindyclean.noreply@gmail.com`. The old `dror@admin` account (no real inbox, password once shared) was deleted, which also closes the "reset the owner's password" item.
 - The three old GitHub Personal Access Tokens were deleted.
 - Emails for the core loop (new request, accepted / declined / no answer, account decisions, admin alerts, cancellations), a scheduled housekeeping job (GitHub Actions, every half hour), friendly error pages, "Host" wording in English, app name on the signed-out screens, 8-character minimum password, dead code removed.
+- Admin Availability Calendar (2026-11-27): read-only month / day / person views and a "Without upcoming dates" list. Built and tested with made-up data; **still to check:** the owner signed in as admin on the live site, and the Hebrew wording.
 
 ## A. Needs you
 1. **Turn on the app's emails (built, waiting for you):** in Vercel → the CLEAN project → Settings → Environment Variables add `SMTP_USER` (the Gmail address that sends the codes) and `SMTP_PASS` (a Gmail app password), then push/redeploy. Check by opening `/api/admin/mail-test` while signed in as an admin. This switches on: cancellation emails, new request → cleaner, accepted / declined / no answer → host, account approved / not approved → the person, and admin alerts for new sign-ups and support messages.

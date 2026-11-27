@@ -52,6 +52,16 @@ const NAV_ITEMS: NavEntry[] = [
   },
   {
     type: 'link',
+    href: '/admin/availability',
+    labelKey: 'adminNav.availability',
+    icon: (
+      <svg xmlns="http://www.w3.org/2000/svg" className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+        <path strokeLinecap="round" strokeLinejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+      </svg>
+    ),
+  },
+  {
+    type: 'link',
     href: '/admin/locations',
     labelKey: 'adminNav.locations',
     icon: (
@@ -133,19 +143,6 @@ const NAV_ITEMS: NavEntry[] = [
       </svg>
     ),
   },
-  // TEMPORARY: Availability is hidden from the admin nav for now — unsure if admins
-  // need it. The /admin/availability page still exists and is reachable by URL.
-  // Re-add this entry to restore the nav button. See CLAUDE.md "Route groups".
-  // {
-  //   type: 'link',
-  //   href: '/admin/availability',
-  //   labelKey: 'adminNav.availability',
-  //   icon: (
-  //     <svg xmlns="http://www.w3.org/2000/svg" className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-  //       <path strokeLinecap="round" strokeLinejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
-  //     </svg>
-  //   ),
-  // },
   // Blocked and Inactive were separate pages/nav entries — that functionality
   // now lives as filters within the Cleaners/Customers/Admins pages instead.
   // The pages themselves (/admin/blocked, /admin/inactive) still exist and

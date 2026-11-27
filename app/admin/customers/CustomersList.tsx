@@ -16,6 +16,7 @@ import {
 } from '@/app/admin/adminTable'
 import { SearchInput } from '@/app/admin/SearchInput'
 import { CindyVerifyControl } from '@/app/admin/CindyVerifyControl'
+import { ViewAvailabilityButton } from '@/app/admin/availability/ViewAvailabilityButton'
 import { CindyVerifiedBadge } from '@/components/CindyVerifiedBadge'
 import type { CustomerResult } from '@/lib/types/customer'
 import type { UserStatus } from '@/lib/adminUserStatus'
@@ -75,6 +76,7 @@ function CustomerRow({
     ? undefined
     : (
         <div className="flex flex-col gap-4">
+          <ViewAvailabilityButton userId={customer.id} />
           <CindyVerifyControl kind="customer" id={customer.id} verifiedAt={verifiedAt} onChange={setVerifiedAt} />
           <NotesPanel id={customer.id} value={notes} onChange={setNotes} onSave={() => onSaveNotes(customer.id, notes)} />
         </div>

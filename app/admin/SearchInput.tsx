@@ -4,7 +4,7 @@ import { useLanguage } from '@/lib/i18n/LanguageContext'
 // Shared client-side search box for the admin list toolbars — filters the
 // already-fetched rows in place (no server round-trip), matched against
 // whatever fields each list decides are searchable (name/date/location).
-export function SearchInput({ value, onChange }: { value: string; onChange: (value: string) => void }) {
+export function SearchInput({ value, onChange, placeholder }: { value: string; onChange: (value: string) => void; placeholder?: string }) {
   const { t } = useLanguage()
   return (
     <div className="relative">
@@ -22,7 +22,7 @@ export function SearchInput({ value, onChange }: { value: string; onChange: (val
         type="search"
         value={value}
         onChange={(e) => onChange(e.target.value)}
-        placeholder={t('admin.shared.searchPlaceholder')}
+        placeholder={placeholder ?? t('admin.shared.searchPlaceholder')}
         aria-label={t('admin.shared.search')}
         className="text-sm border border-gray-200 rounded-lg ps-9 pe-3 py-1.5 bg-white text-gray-700 placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-[#75C9C8] w-full sm:w-64"
       />
