@@ -81,6 +81,8 @@ function ApplicationRow({
     />
   )
 
+  const profileHref = isCleaner ? `/cleaners/${app.personId}` : `/admin/customers/${app.personId}`
+
   const cells = [
     <SeenCheckbox
       key="seen"
@@ -88,13 +90,9 @@ function ApplicationRow({
       entityId={app.id}
       initialSeen={app.seen}
     />,
-    isCleaner ? (
-      <Link key="n" href={`/cleaners/${app.personId}`} className="min-w-0 block hover:opacity-80 transition-opacity">
-        {nameCell}
-      </Link>
-    ) : (
-      <div key="n" className="min-w-0">{nameCell}</div>
-    ),
+    <Link key="n" href={profileHref} className="min-w-0 block hover:opacity-80 transition-opacity">
+      {nameCell}
+    </Link>,
     <ContactCell key="c" email={app.email} phone={app.phone} />,
     app.hourly_rate != null ? (
       <span key="r" className="text-sm font-semibold text-gray-900 tabular-nums whitespace-nowrap">
@@ -119,6 +117,9 @@ function ApplicationRow({
   // admin notes, and the ID document link.
   const inlineActions = canAct ? (
     <div className="flex flex-wrap gap-2">
+      <Link href={profileHref} className={btnBlue}>
+        {t('admin.applications.viewProfile')}
+      </Link>
       <button type="button" disabled={busy} onClick={() => handleStatus('approved')} className={btnApprove}>
         {t('admin.applications.approve')}
       </button>

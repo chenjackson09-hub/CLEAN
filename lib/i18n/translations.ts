@@ -566,8 +566,20 @@ const translations = {
       },
     },
     admin: {
+      hostReview: {
+        back: 'Back',
+        adminOnly: 'Only admins see this',
+        email: 'Email',
+        phone: 'Phone',
+        address: 'Home address',
+        signedUp: 'Signed up',
+        cardCaption: 'Their profile',
+        photos: 'Home photos added: {count}. They are private: only a cleaner this host sends a request to can see them.',
+        unfinished: "This host hasn't finished signing up, so there is nothing to approve yet.",
+      },
       applications: {
         title: 'All Applications',
+        viewProfile: 'View profile',
         empty: 'No applications match this filter.',
         approve: 'Approve',
         reject: 'Reject',
@@ -1814,8 +1826,20 @@ const translations = {
       },
     },
     admin: {
+      hostReview: {
+        back: 'חזרה',
+        adminOnly: 'גלוי למנהלים בלבד',
+        email: 'אימייל',
+        phone: 'טלפון',
+        address: 'כתובת הבית',
+        signedUp: 'תאריך הרשמה',
+        cardCaption: 'הפרופיל',
+        photos: 'תמונות של הבית שנוספו: {count}. הן פרטיות: רק מנקה שנשלחה אליו בקשה יכול לראות אותן.',
+        unfinished: 'ההרשמה עדיין לא הושלמה, ולכן אין עדיין מה לאשר.',
+      },
       applications: {
         title: 'כל הבקשות',
+        viewProfile: 'צפייה בפרופיל',
         empty: 'אין בקשות התואמות את הסינון.',
         approve: 'אישור',
         reject: 'דחייה',

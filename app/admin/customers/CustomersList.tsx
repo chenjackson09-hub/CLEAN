@@ -1,5 +1,6 @@
 'use client'
 import { useMemo, useState } from 'react'
+import Link from 'next/link'
 import { useLanguage } from '@/lib/i18n/LanguageContext'
 import { deleteCustomerAdmin } from '@/app/admin/actions'
 import { StarRatingDisplay } from '@/components/StarRating'
@@ -50,8 +51,19 @@ function CustomerRow({
     blocked: t('admin.shared.filterBlocked'),
   }[customer.userStatus]
 
+  const nameCell = (
+    <NameCell name={customer.full_name} subtitle={verifiedAt ? <CindyVerifiedBadge size="sm" lang={lang === 'he' ? 'he' : 'en'} /> : null} />
+  )
+
   const cells = [
-    <NameCell key="n" name={customer.full_name} subtitle={verifiedAt ? <CindyVerifiedBadge size="sm" lang={lang === 'he' ? 'he' : 'en'} /> : null} />,
+    // A blocked host's account is gone, so there is no profile to open.
+    customer.isPhantomBlocked ? (
+      <div key="n" className="min-w-0">{nameCell}</div>
+    ) : (
+      <Link key="n" href={`/admin/customers/${customer.id}?from=hosts`} className="min-w-0 block hover:opacity-80 transition-opacity">
+        {nameCell}
+      </Link>
+    ),
     <StatusPill key="st" status={customer.userStatus} label={statusLabel} />,
     <ContactCell key="c" email={customer.email} phone={customer.phone} />,
     <TextCell key="l">{customer.address || t('admin.shared.none')}</TextCell>,

@@ -60,11 +60,11 @@ describe('ApplicationsList', () => {
     expect(link).toHaveAttribute('href', '/cleaners/c1')
   })
 
-  it('shows a customer row with a dash for rate, no profile link, and a category badge for each row', () => {
+  it('shows a host row with a dash for rate, a link to their profile, and a category badge for each row', () => {
     render(<ApplicationsList applications={[cleanerApp, customerApp]} />)
 
     expect(screen.getByText('Pending Customer')).toBeInTheDocument()
-    expect(screen.queryByText('Pending Customer')?.closest('a')).toBeNull()
+    expect(screen.getByText('Pending Customer').closest('a')).toHaveAttribute('href', '/admin/customers/u1')
     expect(screen.getByText('Cleaner')).toBeInTheDocument()
     expect(screen.getByText('Host')).toBeInTheDocument()
   })
