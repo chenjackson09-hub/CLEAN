@@ -41,6 +41,18 @@ export async function redeemAdminInvite(input: {
     return { error: createErr?.message ?? 'Could not create the account.' }
   }
 
+  // The database must never make an admin out of sign-up data (anyone can send that), so
+  // the server sets the role here and removes the host row the sign-up step adds.
+  const { error: roleErr } = await admin
+    .from('profiles')
+    .upsert({ id: created.user.id, role: 'admin', full_name })
+  if (roleErr) {
+    // Leave nothing half-made, so the same invite can be used again.
+    await admin.auth.admin.deleteUser(created.user.id)
+    return { error: 'Could not create the account.' }
+  }
+  await admin.from('customers').delete().eq('id', created.user.id)
+
   await admin
     .from('admin_invites')
     .update({ used_at: new Date().toISOString(), used_by: created.user.id })
