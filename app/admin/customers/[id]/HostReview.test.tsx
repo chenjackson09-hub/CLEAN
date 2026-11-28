@@ -14,7 +14,7 @@ const props = {
   customer: { id: 'h1', bio: 'We are a small family.', dwelling_type: 'house' } as unknown as Customer,
   privatePhotoCount: 0,
   reviews: [],
-  town: 'Beit Hillel',
+  town: { he: 'בית הלל', en: 'Beit Hillel' },
   cindyVerified: false,
   email: 'host@example.com',
   phone: '050',

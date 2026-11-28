@@ -6,6 +6,8 @@ import type { Customer } from "@/types/database";
 import ReviewsList, { type ReviewItem } from "./HostProfileReviews";
 import { StarIcon } from "./HostProfileIcons";
 import { useDocLang } from "@/components/chat/useDocLang";
+import { areaFor, type AreaName } from "@/lib/localities/areaNames";
+import { languageName } from "@/lib/onboarding/options";
 
 type Lang = "en" | "he";
 
@@ -126,7 +128,7 @@ export default function HostProfileCard({
   reviews: ReviewItem[];
   action?: React.ReactNode;
   // The host's TOWN only (never a street). Passed in by the page that knows the chosen locality.
-  town?: string | null;
+  town?: AreaName | null;
   // True only when an admin has explicitly Cindy-Verified this host.
   cindyVerified?: boolean;
   // True for a cleaner who has no confirmed booking with this host yet: the home notes are a
@@ -204,7 +206,7 @@ export default function HostProfileCard({
               <span className="text-gray-400">· {t.cleansRated(ratingCount)}</span>
             </div>
           )}
-          {town && <p className="text-sm text-gray-500 mt-1 truncate">{town}</p>}
+          {town && <p className="text-sm text-gray-500 mt-1 truncate">{areaFor(town, lang)}</p>}
           <p className="text-xs text-gray-400 mt-0.5">{t.cleansDone(cleansCompleted)}</p>
           {cindyVerified && <p className="mt-1.5"><CindyVerifiedBadge lang={lang} /></p>}
         </div>
@@ -252,7 +254,7 @@ export default function HostProfileCard({
           <p className={LABEL}>{t.languages}</p>
           <div className="flex flex-wrap gap-1.5">
             {(customer?.languages ?? []).map((l) => (
-              <span key={l} className={PILL}>{l}</span>
+              <span key={l} className={PILL}>{languageName(l, lang)}</span>
             ))}
           </div>
         </div>

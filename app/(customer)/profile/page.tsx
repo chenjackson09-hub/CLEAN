@@ -38,7 +38,7 @@ export default async function ProfilePage(props: { searchParams?: Promise<{ edit
   const locality = await getLocality(createAdminClient(), (customer as { locality_id?: string | null } | null)?.locality_id)
 
   // Town only (never a street) for the card cleaners see.
-  const town = (await fetchCustomerAreas(createAdminClient(), [user.id])).get(user.id)?.en ?? null
+  const town = (await fetchCustomerAreas(createAdminClient(), [user.id])).get(user.id) ?? null
 
   const cindyVerified = (await fetchCindyVerified(createAdminClient(), "customers", [user.id])).has(user.id)
 

@@ -10,6 +10,7 @@ import { extractArea } from "@/lib/bookingArea";
 import dynamic from "next/dynamic";
 import type { Profile, Cleaner } from "@/types/database";
 import { areaFor, type AreaName } from "@/lib/localities/areaNames";
+import { languageName } from "@/lib/onboarding/options";
 
 // Leaflet touches `window`, so the map is only ever loaded in the browser.
 const WorkAreaMap = dynamic(() => import("@/components/WorkAreaMap"), { ssr: false });
@@ -143,9 +144,9 @@ export default function ProfileView({ profile, cleaner, onEdit, center = null, t
         <div className="mb-4">
           <p className="text-xs text-gray-400 mb-1.5">{t("prof_languages_label")}</p>
           <div className="flex flex-wrap gap-1.5">
-            {cleaner.languages.map((lang) => (
-              <span key={lang} className="px-2.5 py-1 rounded-full bg-gray-100 text-gray-700 text-xs">
-                {lang}
+            {cleaner.languages.map((spoken) => (
+              <span key={spoken} className="px-2.5 py-1 rounded-full bg-gray-100 text-gray-700 text-xs">
+                {languageName(spoken, lang === "he" ? "he" : "en")}
               </span>
             ))}
           </div>

@@ -72,7 +72,7 @@ export default async function CustomerProfilePage({
   const homePhotos = await homePhotoLinksForCleaner(supabase, id, bookings);
 
   // The host's town only — the card never shows a street.
-  const town = (await fetchCustomerAreas(supabase, [id])).get(id)?.en ?? null;
+  const town = (await fetchCustomerAreas(supabase, [id])).get(id) ?? null;
   const cindyVerified = (await fetchCindyVerified(supabase, "customers", [id])).has(id);
 
   const reviews: ReviewItem[] = (reviewRows ?? []).map((r) => ({

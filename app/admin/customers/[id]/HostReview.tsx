@@ -7,6 +7,7 @@ import HostProfileCard from '@/components/HostProfileCard'
 import type { ReviewItem } from '@/components/HostProfileReviews'
 import { StatusPill, btnApprove, btnReject } from '@/app/admin/adminTable'
 import type { Customer } from '@/types/database'
+import type { AreaName } from '@/lib/localities/areaNames'
 import type { ApplicationStatus } from '@/lib/types/application'
 
 export function HostReview({
@@ -33,7 +34,7 @@ export function HostReview({
   customer: Customer
   privatePhotoCount: number
   reviews: ReviewItem[]
-  town: string | null
+  town: AreaName | null
   cindyVerified: boolean
   email: string
   phone: string

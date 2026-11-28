@@ -49,7 +49,7 @@ export default async function AdminHostPage({
 
   if (!profile || profile.role !== 'customer' || !customer) notFound()
 
-  const town = (await fetchCustomerAreas(admin, [id])).get(id)?.en ?? null
+  const town = (await fetchCustomerAreas(admin, [id])).get(id) ?? null
   const cindyVerified = (await fetchCindyVerified(admin, 'customers', [id])).has(id)
 
   const reviews: ReviewItem[] = (reviewRows ?? []).map(r => ({

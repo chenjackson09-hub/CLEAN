@@ -5,6 +5,7 @@ import ProfileView from "./ProfileView"
 import { ProfileForm } from "./ProfileForm"
 import type { ReviewItem } from "@/components/HostProfileReviews"
 import type { Customer } from "@/types/database"
+import type { AreaName } from "@/lib/localities/areaNames"
 
 type ActionResult = { error?: string; success?: boolean; avatarUrl?: string; petPhotoUrl?: string } | null
 
@@ -29,7 +30,7 @@ export default function ProfileViewEdit({
   avatarUrl: string | null
   customer: Customer | null
   reviews: ReviewItem[]
-  town?: string | null
+  town?: AreaName | null
   cindyVerified?: boolean
   defaultValues: DefaultValues
   action: (state: ActionResult, formData: FormData) => Promise<ActionResult>

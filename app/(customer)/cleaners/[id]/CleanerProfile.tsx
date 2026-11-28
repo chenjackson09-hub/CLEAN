@@ -10,6 +10,7 @@ import { GALLERY_ENABLED } from '@/lib/features'
 import { CindyVerifiedBadge } from '@/components/CindyVerifiedBadge'
 import { lookingForLabels } from '@/lib/matchPreferences'
 import { useLanguage } from '@/lib/i18n/LanguageContext'
+import { languageName } from '@/lib/onboarding/options'
 import { formatHours } from '@/lib/hours'
 import type { CleanerResult } from '@/lib/types/cleaner'
 
@@ -270,7 +271,7 @@ export function CleanerProfile({ cleaner, gallery = [], weeklyAvailability = [],
               <span className="text-sm text-gray-500 shrink-0">{t('cleanerProfile.languages')}</span>
               <span className="flex flex-wrap gap-1.5 ms-auto justify-end">
                 {cleaner.languages.map(l => (
-                  <span key={l} className="px-3 py-1 rounded-full bg-white text-gray-800 text-sm">{l}</span>
+                  <span key={l} className="px-3 py-1 rounded-full bg-white text-gray-800 text-sm">{languageName(l, lang === 'he' ? 'he' : 'en')}</span>
                 ))}
               </span>
             </div>

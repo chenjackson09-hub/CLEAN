@@ -3,6 +3,7 @@
 import HostProfileCard from "@/components/HostProfileCard"
 import type { ReviewItem } from "@/components/HostProfileReviews"
 import type { Customer } from "@/types/database"
+import type { AreaName } from "@/lib/localities/areaNames"
 import { useLanguage } from "@/lib/i18n/LanguageContext"
 
 // The host's own read-only profile — deliberately the *exact same* card a
@@ -23,7 +24,7 @@ export default function ProfileView({
   avatarUrl: string | null
   customer: Customer | null
   reviews: ReviewItem[]
-  town?: string | null
+  town?: AreaName | null
   cindyVerified?: boolean
   onEdit: () => void
 }) {

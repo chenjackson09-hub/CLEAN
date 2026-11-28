@@ -7,9 +7,11 @@ const customer = {
   rating_avg: 4.9, rating_count: 3, cleans_completed: 3, pet_types: [], cleaning_priorities: [],
 } as unknown as Customer
 
+const TOWN = { he: 'בית הלל', en: 'Beit Hillel' }
+
 describe('HostProfileCard privacy and honesty', () => {
   it('shows the town only — never the street address', () => {
-    render(<HostProfileCard fullName="Dana Cohen" avatarUrl={null} customer={customer} reviews={[]} town="Beit Hillel" />)
+    render(<HostProfileCard fullName="Dana Cohen" avatarUrl={null} customer={customer} reviews={[]} town={TOWN} />)
     expect(screen.getByText('Beit Hillel')).toBeInTheDocument()
     expect(screen.queryByText(/Herzl/)).not.toBeInTheDocument()
     expect(screen.queryByText(/apt 12/)).not.toBeInTheDocument()
@@ -21,14 +23,14 @@ describe('HostProfileCard privacy and honesty', () => {
   })
 
   it('shows Cindy Verified only when an admin has verified the host', () => {
-    const { rerender } = render(<HostProfileCard fullName="Dana Cohen" avatarUrl={null} customer={customer} reviews={[]} town="Beit Hillel" />)
+    const { rerender } = render(<HostProfileCard fullName="Dana Cohen" avatarUrl={null} customer={customer} reviews={[]} town={TOWN} />)
     expect(screen.queryByText('Cindy Verified')).not.toBeInTheDocument()
-    rerender(<HostProfileCard fullName="Dana Cohen" avatarUrl={null} customer={customer} reviews={[]} town="Beit Hillel" cindyVerified />)
+    rerender(<HostProfileCard fullName="Dana Cohen" avatarUrl={null} customer={customer} reviews={[]} town={TOWN} cindyVerified />)
     expect(screen.getByText('Cindy Verified')).toBeInTheDocument()
   })
 
   it('does not hand out a "Verified" badge just because an admin approved the signup', () => {
-    render(<HostProfileCard fullName="Dana Cohen" avatarUrl={null} customer={customer} reviews={[]} town="Beit Hillel" />)
+    render(<HostProfileCard fullName="Dana Cohen" avatarUrl={null} customer={customer} reviews={[]} town={TOWN} />)
     expect(screen.queryByText(/Verified/i)).not.toBeInTheDocument()
   })
 
@@ -104,11 +106,11 @@ describe('HostProfileCard privacy and honesty', () => {
       const c = {
         ...customer, bio: 'אנחנו משפחה.', bedrooms: 1, bathrooms: 2, num_floors: 1, house_size_sqm: 41, num_people: 1,
         usage_frequency: 'twice_monthly', typical_hours: '3', preferred_days: ['tue', 'thu'], cleaning_priorities: ['kitchen'], usual_cleaning_type: 'both',
-        pet_types: ['dog'], num_pets: 2, cleans_completed: 1,
+        pet_types: ['dog'], num_pets: 2, cleans_completed: 1, languages: ['Hebrew', 'Thai'],
       } as unknown as Customer
-      render(<HostProfileCard fullName="Dana Cohen" avatarUrl={null} customer={c} reviews={[]} homeNotesLocked />)
+      render(<HostProfileCard fullName="Dana Cohen" avatarUrl={null} customer={c} reviews={[]} town={TOWN} homeNotesLocked />)
       expect(await screen.findByText('עלינו')).toBeInTheDocument()
-      for (const t of ['הבית', 'דירה', 'חדר אחד', '2 חדרי אמבטיה', 'קומה אחת בבית', 'נפש אחת', 'צרכים אופייניים', 'פעמיים בחודש', 'בערך 3 שעות', 'ג׳, ה׳', 'מטבח', 'ניקיון רגיל ויסודי', 'כלב (2)', 'ניקיון אחד הושלם', 'אין חוות דעת עדיין.']) {
+      for (const t of ['הבית', 'דירה', 'חדר אחד', '2 חדרי אמבטיה', 'קומה אחת בבית', 'נפש אחת', 'צרכים אופייניים', 'פעמיים בחודש', 'בערך 3 שעות', 'ג׳, ה׳', 'מטבח', 'ניקיון רגיל ויסודי', 'כלב (2)', 'ניקיון אחד הושלם', 'אין חוות דעת עדיין.', 'בית הלל', 'עברית', 'Thai']) {
         expect(screen.getByText(t)).toBeInTheDocument()
       }
       expect(screen.getByText(/נחשפות אחרי שמאשרים בקשה/)).toBeInTheDocument()

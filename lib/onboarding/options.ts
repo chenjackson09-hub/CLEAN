@@ -69,16 +69,25 @@ export function experienceLabel(value: string | null | undefined, lang: 'en' | '
 }
 
 // Languages offered as chips (stored as the English name); anything else is typed under "Other".
-export const LANGUAGE_CHIPS: { value: string; key: string }[] = [
-  { value: 'Hebrew', key: 'langHebrew' },
-  { value: 'English', key: 'langEnglish' },
-  { value: 'Russian', key: 'langRussian' },
-  { value: 'Arabic', key: 'langArabic' },
-  { value: 'Amharic', key: 'langAmharic' },
-  { value: 'French', key: 'langFrench' },
-  { value: 'Spanish', key: 'langSpanish' },
+export const LANGUAGE_CHIPS: { value: string; he: string; key: string }[] = [
+  { value: 'Hebrew', he: 'עברית', key: 'langHebrew' },
+  { value: 'English', he: 'אנגלית', key: 'langEnglish' },
+  { value: 'Russian', he: 'רוסית', key: 'langRussian' },
+  { value: 'Arabic', he: 'ערבית', key: 'langArabic' },
+  { value: 'Amharic', he: 'אמהרית', key: 'langAmharic' },
+  { value: 'French', he: 'צרפתית', key: 'langFrench' },
+  { value: 'Spanish', he: 'ספרדית', key: 'langSpanish' },
 ]
 export const LANGUAGE_VALUES = LANGUAGE_CHIPS.map((l) => l.value)
+
+// A saved language in the viewer's language. A known language is recognised whether it was saved
+// in English or typed in Hebrew; anything else is shown exactly as written.
+export function languageName(saved: string, lang: 'en' | 'he'): string {
+  const text = saved.trim()
+  const known = LANGUAGE_CHIPS.find((c) => c.value.toLowerCase() === text.toLowerCase() || c.he === text)
+  if (!known) return saved
+  return lang === 'he' ? known.he : known.value
+}
 
 // Splits saved languages into the chips that were ticked and everything else (shown as "Other").
 export function splitLanguages(saved: unknown): { chips: string[]; other: string } {
