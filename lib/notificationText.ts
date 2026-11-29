@@ -1,5 +1,6 @@
 import { formatBookingDate } from '@/lib/chatFormat'
 import type { NotificationKind } from '@/lib/notifications'
+import { isolateName } from '@/lib/bidi'
 
 export type NotificationData = Record<string, string | number | null | undefined>
 
@@ -31,8 +32,8 @@ const TEXT: Record<NotificationKind | 'chat_messages' | 'cleaner_available_more'
   choose_area: { en: 'Choose your area so we can show you the right matches nearby — tap to pick it', he: 'בחרו את האזור שלכם כדי שנוכל להציג לכם התאמות קרובות — הקישו לבחירה' },
   complete_host_profile: { en: 'We added new questions about your household and cleaning needs, so cleaners can get to know you — tap to fill them in', he: 'הוספנו שאלות חדשות על משק הבית והצרכים שלכם, כדי שמנקות ומנקים יכירו אתכם — הקישו כדי למלא' },
   cindy_verified: { en: 'You are now Cindy Verified ✓ — the badge now shows on your profile', he: 'קיבלת את תג Cindy Verified ✓ — התג מוצג עכשיו בפרופיל שלך' },
-  area_opened: { en: 'Good news — Clean is now open in {place}!', he: 'חדשות טובות — Clean נפתחה עכשיו ב{place}!' },
-  account_approved: { en: 'You’re approved — welcome to Clean!', he: 'החשבון שלכם אושר — ברוכים הבאים ל-Clean!' },
+  area_opened: { en: 'Good news — Cindy is now open in {place}!', he: 'חדשות טובות — Cindy נפתחה עכשיו ב{place}!' },
+  account_approved: { en: 'You’re approved — welcome to Cindy!', he: 'החשבון שלכם אושר — ברוכים הבאים ל-Cindy!' },
   account_rejected: { en: 'Your account wasn’t approved', he: 'החשבון שלכם לא אושר' },
 }
 
@@ -45,7 +46,7 @@ export function describeNotification(kind: string, data: NotificationData, lang:
   if (!template) return ''
   const date = typeof data.date === 'string' && data.date ? formatBookingDate(data.date, lang) : ''
   const values: Record<string, string> = {
-    name: String(data.name ?? (lang === 'he' ? 'מישהו' : 'Someone')),
+    name: isolateName(String(data.name ?? (lang === 'he' ? 'מישהו' : 'Someone')), lang),
     date,
     time: String(data.time ?? ''),
     at: data.time ? (lang === 'he' ? ` בשעה ${data.time}` : ` at ${data.time}`) : '',

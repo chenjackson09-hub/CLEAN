@@ -22,7 +22,7 @@ function ClosedLine({ booking }: { booking: BookingResult }) {
         className="w-full flex items-center justify-between gap-3 py-2 text-start text-sm text-gray-500 hover:text-gray-800"
       >
         <span className="truncate">
-          {shortName(booking.cleaner_name)} · {shortDateLabel(booking.scheduled_date, lang === 'he' ? 'he' : 'en')}
+          <bdi>{shortName(booking.cleaner_name)}</bdi> · {shortDateLabel(booking.scheduled_date, lang === 'he' ? 'he' : 'en')}
         </span>
         <span className="shrink-0 text-xs text-gray-400">
           {booking.closed_reason ? t(`browse.closed_${booking.closed_reason}`) : t('bookings.tagClosed')}

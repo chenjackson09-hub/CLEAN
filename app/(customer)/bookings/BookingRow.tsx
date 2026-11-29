@@ -13,6 +13,7 @@ import { shortName } from '@/lib/chatFormat'
 import { reasonLabel } from '@/lib/cancellation'
 import { isCancelledClean } from '@/lib/bookingBuckets'
 import type { BookingResult } from '@/lib/types/booking'
+import { isolateName } from '@/lib/bidi'
 
 // One booking, one calm row — the same shape wherever a host sees a booking:
 // the cleaner's photo and name, "Thu 15 Oct · 09:00 · about 3h", and a single
@@ -58,7 +59,7 @@ export function BookingRow({ booking, todayStr }: { booking: BookingResult; toda
   const note = cancelledClean
     ? booking.cancelled_by === 'host'
       ? t('bookingCard.cancelledByYou')
-      : t('bookingCard.cancelledByCleaner').replace('{name}', name)
+      : t('bookingCard.cancelledByCleaner').replace('{name}', isolateName(name, l))
     : null
 
   const canRebook =
@@ -80,7 +81,7 @@ export function BookingRow({ booking, todayStr }: { booking: BookingResult; toda
           </div>
         )}
         <div className="min-w-0 flex-1">
-          <p className="text-[16.5px] font-semibold text-gray-900 truncate">{name}</p>
+          <p className="text-[16.5px] font-semibold text-gray-900 truncate"><bdi>{name}</bdi></p>
           <p className="text-sm text-gray-500 truncate">
             {shortDateLabel(booking.scheduled_date, l)} · {booking.scheduled_start.slice(0, 5)} · {t('bookings.aboutHours', { n: String(booking.duration_hours) })}
           </p>

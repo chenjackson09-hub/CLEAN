@@ -80,7 +80,7 @@ describe('choose-area notification', () => {
 describe('area_opened', () => {
   it('names the place in the viewer’s language', () => {
     const data = { place_he: 'בית הלל', place_en: 'Beit Hillel' }
-    expect(describeNotification('area_opened', data, 'en')).toBe('Good news — Clean is now open in Beit Hillel!')
+    expect(describeNotification('area_opened', data, 'en')).toBe('Good news — Cindy is now open in Beit Hillel!')
     expect(describeNotification('area_opened', data, 'he')).toContain('בית הלל')
   })
 })

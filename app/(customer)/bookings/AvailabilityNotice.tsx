@@ -3,6 +3,7 @@ import { useState, useTransition } from 'react'
 import { useRouter } from 'next/navigation'
 import { useLanguage } from '@/lib/i18n/LanguageContext'
 import { acknowledgeAvailabilityNotice, cancelBooking } from '../actions'
+import { isolateName } from '@/lib/bidi'
 
 // Shown on a still-pending request when the cleaner changed their available
 // times so the request no longer fits (migration 0033). The host answers: v =
@@ -10,7 +11,7 @@ import { acknowledgeAvailabilityNotice, cancelBooking } from '../actions'
 // cancel the request (the normal cancel flow, so the cleaner sees it in
 // their Updates).
 export function AvailabilityNotice({ bookingId, name, times }: { bookingId: string; name: string; times: string }) {
-  const { t } = useLanguage()
+  const { t, lang } = useLanguage()
   const router = useRouter()
   const [pending, start] = useTransition()
   const [error, setError] = useState<string | null>(null)
@@ -34,7 +35,7 @@ export function AvailabilityNotice({ bookingId, name, times }: { bookingId: stri
       onKeyDown={(e) => e.stopPropagation()}
     >
       <p className="text-sm font-bold text-amber-900">
-        {t('bookingCard.availabilityNotice', { name, times })}
+        {t('bookingCard.availabilityNotice', { name: isolateName(name, lang === 'he' ? 'he' : 'en'), times })}
       </p>
       <div className="mt-2.5 flex gap-2">
         <button

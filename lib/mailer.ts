@@ -26,7 +26,7 @@ function config(env: Record<string, string | undefined> = process.env) {
   const rawPass = env.SMTP_PASS ?? ''
   const pass = /gmail|google/i.test(host) ? rawPass.replace(/\s+/g, '') : rawPass.trim()
   const port = Number(env.SMTP_PORT) || 465
-  const fromName = (env.MAIL_FROM_NAME ?? '').trim() || 'Clean'
+  const fromName = (env.MAIL_FROM_NAME ?? '').trim() || 'Cindy'
   return { user, pass, host, port, fromName }
 }
 

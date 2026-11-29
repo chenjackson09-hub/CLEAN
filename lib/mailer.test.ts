@@ -28,7 +28,7 @@ describe('mailer', () => {
     mockSend.mockResolvedValue({})
     await expect(sendMail(msg)).resolves.toEqual({ sent: true })
     expect(mockCreate.mock.calls[0][0]).toMatchObject({ host: 'smtp.gmail.com', port: 465, secure: true, auth: { user: 'me@gmail.com', pass: 'abcdefghijklmnop' } })
-    expect(mockSend.mock.calls[0][0]).toMatchObject({ to: ['a@b.com'], from: { name: 'Clean', address: 'me@gmail.com' } })
+    expect(mockSend.mock.calls[0][0]).toMatchObject({ to: ['a@b.com'], from: { name: 'Cindy', address: 'me@gmail.com' } })
   })
 
   it('sends one message to several people and leaves out anything that is not an email', async () => {

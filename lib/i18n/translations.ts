@@ -10,11 +10,11 @@ const translations = {
     },
     signedOut: {
       title: "You've been signed out",
-      subtitle: 'Thanks for using Clean. See you next time!',
+      subtitle: 'Thanks for using Cindy. See you next time!',
       loginAgain: 'Log in again',
     },
     onboarding: {
-      title: 'Welcome to Clean',
+      title: 'Welcome to Cindy',
       subtitle: 'Just a couple of details to finish setting up your account.',
       roleLabel: 'I want to…',
       customer: 'Book cleaners',
@@ -23,7 +23,7 @@ const translations = {
       cleanerDesc: 'Get booked by hosts',
       fullName: 'Full name',
       phone: 'Phone',
-      chooseRole: 'Please choose how you want to use Clean.',
+      chooseRole: 'Please choose how you want to use Cindy.',
       finish: 'Finish',
       finishing: 'Finishing…',
     },
@@ -297,7 +297,7 @@ const translations = {
     legal: {
       termsTitle: 'Terms of Use',
       privacyTitle: 'Privacy Policy',
-      back: '← Back to Clean',
+      back: '← Back to Cindy',
       close: 'Close and keep signing up',
       draftNotice: 'Test version: this text is a draft and may change before launch.',
       consentIntro: 'I am at least 18 years old, have read and agree to the Cindy Clean Beta Pilot ',
@@ -751,7 +751,7 @@ const translations = {
       },
       locations: {
         title: 'Locations',
-        subtitle: 'Where Clean operates, who lives there, and where to open next.',
+        subtitle: 'Where Cindy operates, who lives there, and where to open next.',
         setupNeeded: 'Location management needs the latest database update (migration 0041) before it can show data.',
         tabs: { manage: 'Manage locations', regions: 'Regional overview' },
         noData: 'No data available',
@@ -831,7 +831,7 @@ const translations = {
           viewPlaces: 'View places →',
           openBody: 'Open {name}? Places without their own setting open right away and the people who live there are notified.',
           closeBody: 'Close {name}? Hosts there will see “coming soon” and can’t send new requests; existing bookings are not affected.',
-          hint: 'A region is Clean’s own service-area grouping — not an official district.',
+          hint: 'A region is Cindy’s own service-area grouping — not an official district.',
         },
       },
       shared: {
@@ -973,7 +973,7 @@ const translations = {
       },
       register: {
         title: 'Create account',
-        subtitle: 'Choose how you want to use Clean',
+        subtitle: 'Choose how you want to use Cindy',
         customer: 'Host',
         customerDesc: 'Find & book cleaners',
         cleaner: 'Cleaner',
@@ -1285,7 +1285,7 @@ const translations = {
       },
       registerAdmin: {
         title: 'Create admin account',
-        subtitle: 'You were invited to become an admin on Clean.',
+        subtitle: 'You were invited to become an admin on Cindy.',
         fullName: 'Full name',
         createAccount: 'Create account',
         missingToken: 'This invite link is missing or invalid.',
@@ -1302,11 +1302,11 @@ const translations = {
     },
     signedOut: {
       title: 'התנתקתם מהחשבון',
-      subtitle: 'תודה שהשתמשתם ב-Clean. להתראות!',
+      subtitle: 'תודה שהשתמשתם ב-Cindy. להתראות!',
       loginAgain: 'התחברות מחדש',
     },
     onboarding: {
-      title: 'ברוכים הבאים ל-Clean',
+      title: 'ברוכים הבאים ל-Cindy',
       subtitle: 'עוד כמה פרטים כדי לסיים את הגדרת החשבון.',
       roleLabel: 'אני רוצה…',
       customer: 'להזמין מנקים',
@@ -1315,7 +1315,7 @@ const translations = {
       cleanerDesc: 'לקבל הזמנות ממארחים',
       fullName: 'שם מלא',
       phone: 'טלפון',
-      chooseRole: 'בחרו כיצד תרצו להשתמש ב-Clean.',
+      chooseRole: 'בחרו כיצד תרצו להשתמש ב-Cindy.',
       finish: 'סיום',
       finishing: 'מסיים…',
     },
@@ -1588,7 +1588,7 @@ const translations = {
     legal: {
       termsTitle: 'תנאי שימוש',
       privacyTitle: 'מדיניות פרטיות',
-      back: '→ חזרה ל-Clean',
+      back: '→ חזרה ל-Cindy',
       close: 'סגירה והמשך הרשמה',
       draftNotice: 'גרסת ניסיון: הטקסט הזה הוא טיוטה ועשוי להשתנות לפני ההשקה.',
       consentIntro: 'אני בן/בת 18 לפחות, קראתי ואני מסכים/ה ל',
@@ -2041,7 +2041,7 @@ const translations = {
       },
       locations: {
         title: 'מיקומים',
-        subtitle: 'איפה Clean פועלת, מי גר שם, ואיפה לפתוח בהמשך.',
+        subtitle: 'איפה Cindy פועלת, מי גר שם, ואיפה לפתוח בהמשך.',
         setupNeeded: 'ניהול המיקומים דורש את עדכון מסד הנתונים האחרון (מיגרציה 0041) לפני שיוכל להציג נתונים.',
         tabs: { manage: 'ניהול מיקומים', regions: 'סקירה אזורית' },
         noData: 'אין נתונים',
@@ -2121,7 +2121,7 @@ const translations = {
           viewPlaces: 'צפייה במקומות ←',
           openBody: 'לפתוח את {name}? מקומות ללא הגדרה עצמאית ייפתחו מיד והאנשים שגרים שם יקבלו הודעה.',
           closeBody: 'לסגור את {name}? מארחים שם יראו "בקרוב" ולא יוכלו לשלוח בקשות חדשות; הזמנות קיימות לא מושפעות.',
-          hint: 'אזור הוא קיבוץ שירות של Clean — לא מחוז רשמי.',
+          hint: 'אזור הוא קיבוץ שירות של Cindy — לא מחוז רשמי.',
         },
       },
       shared: {
@@ -2263,7 +2263,7 @@ const translations = {
       },
       register: {
         title: 'יצירת חשבון',
-        subtitle: 'בחרו כיצד תרצו להשתמש ב-Clean',
+        subtitle: 'בחרו כיצד תרצו להשתמש ב-Cindy',
         customer: 'מארח',
         customerDesc: 'למצוא ולהזמין מנקים',
         cleaner: 'מנקה',
@@ -2561,7 +2561,7 @@ const translations = {
       },
       registerAdmin: {
         title: 'יצירת חשבון מנהל',
-        subtitle: 'הוזמנת להיות מנהל/ת ב-Clean.',
+        subtitle: 'הוזמנת להיות מנהל/ת ב-Cindy.',
         fullName: 'שם מלא',
         createAccount: 'יצירת חשבון',
         missingToken: 'קישור ההזמנה חסר או לא תקין.',

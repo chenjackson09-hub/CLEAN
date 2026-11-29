@@ -14,7 +14,7 @@ const STRINGS = {
     errorTitle: "Something went wrong",
     errorBody: "This page didn't load. It's not something you did. Please try again.",
     retry: "Try again",
-    home: "Back to Clean",
+    home: "Back to Cindy",
   },
   he: {
     notFoundTitle: "לא מצאנו את העמוד הזה",
@@ -22,7 +22,7 @@ const STRINGS = {
     errorTitle: "משהו השתבש",
     errorBody: "העמוד לא נטען. זה לא קשור למשהו שעשיתם. אפשר לנסות שוב.",
     retry: "לנסות שוב",
-    home: "חזרה ל-Clean",
+    home: "חזרה ל-Cindy",
   },
 };
 

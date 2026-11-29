@@ -53,7 +53,7 @@ export function CleanerCard({ cleaner, date, location, cleanGroupId, duration, p
       {/* Middle column — cleaner info */}
       <div className="flex-1 min-w-0 space-y-0.5">
         <div className="flex flex-wrap items-baseline justify-between gap-x-2 min-w-0">
-          <p className="text-[17px] font-bold text-gray-900 truncate">{displayName}</p>
+          <p className="text-[17px] font-bold text-gray-900 truncate"><bdi>{displayName}</bdi></p>
           {availability.length > 0 && (
             <div className="flex flex-wrap justify-end gap-x-3">
               {availability.map((s, i) => (

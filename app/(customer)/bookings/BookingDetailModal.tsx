@@ -13,6 +13,7 @@ import { buildBookingSummaryData } from '@/lib/bookingSummary'
 import CancelCleaningSheet from '@/components/CancelCleaningSheet'
 import { reasonLabel } from '@/lib/cancellation'
 import type { BookingResult } from '@/lib/types/booking'
+import { isolateName } from '@/lib/bidi'
 
 export function BookingDetailModal({
   booking,
@@ -129,7 +130,7 @@ export function BookingDetailModal({
         {/* Header */}
         <div className="flex items-start justify-between px-8 pt-8 pb-5 border-b border-gray-100">
           <div className="min-w-0">
-            <h2 className="text-2xl font-bold text-gray-900">{displayName}</h2>
+            <h2 className="text-2xl font-bold text-gray-900"><bdi>{displayName}</bdi></h2>
             {booking.cleaner_id && (
               <div className="flex flex-wrap gap-2 mt-1">
                 <Link
@@ -168,7 +169,7 @@ export function BookingDetailModal({
               <p className="text-sm font-semibold text-gray-800">
                 {booking.cancelled_by === 'host'
                   ? t('bookingCard.cancelledByYou')
-                  : t('bookingCard.cancelledByCleaner').replace('{name}', displayName)}
+                  : t('bookingCard.cancelledByCleaner').replace('{name}', isolateName(displayName, lang === 'he' ? 'he' : 'en'))}
               </p>
               {reasonLabel(booking.cancellation_reason, booking.cancelled_by, lang) && (
                 <p className="text-sm text-gray-600">

@@ -29,7 +29,7 @@ export function buildNewRequestEmail(i: { cleanerName: string; hostName: string;
   const host = i.hostName.trim()
   const link = i.origin ? `${i.origin}/cleaner/requests` : ''
   return bilingualEmail(
-    `Clean: בקשת ניקיון חדשה / New cleaning request (${shortDateLabel(i.date, 'en')}, ${i.time})`,
+    `Cindy: בקשת ניקיון חדשה / New cleaning request (${shortDateLabel(i.date, 'en')}, ${i.time})`,
     {
       hello: hi.he,
       lines: [
@@ -68,7 +68,7 @@ export function buildRequestAnsweredEmail(i: {
     const chat = i.origin ? chatLink('host', i.cleanerId, i.origin) : ''
     const details = i.origin ? bookingLink('host', i.bookingId, i.origin) : ''
     return bilingualEmail(
-      `Clean: הבקשה אושרה / Your request was accepted (${dEn}, ${i.time})`,
+      `Cindy: הבקשה אושרה / Your request was accepted (${dEn}, ${i.time})`,
       {
         hello: hi.he,
         lines: [
@@ -89,7 +89,7 @@ export function buildRequestAnsweredEmail(i: {
   }
   const expired = i.kind === 'expired'
   return bilingualEmail(
-    expired ? `Clean: הבקשה נסגרה ללא תשובה / Your request got no answer (${dEn})` : `Clean: הבקשה לא אושרה / Your request was declined (${dEn})`,
+    expired ? `Cindy: הבקשה נסגרה ללא תשובה / Your request got no answer (${dEn})` : `Cindy: הבקשה לא אושרה / Your request was declined (${dEn})`,
     {
       hello: hi.he,
       lines: [
@@ -118,11 +118,11 @@ export function buildAccountDecisionEmail(i: { name: string; role: 'cleaner' | '
   const at = (path: string) => (i.origin ? `${i.origin}${path}` : '')
   if (i.status === 'approved') {
     return bilingualEmail(
-      'Clean: החשבון שלך אושר / Your account was approved',
+      'Cindy: החשבון שלך אושר / Your account was approved',
       {
         hello: hi.he,
         lines: [
-          'החשבון שלך ב-Clean אושר.',
+          'החשבון שלך ב-Cindy אושר.',
           i.role === 'cleaner'
             ? 'מארחים יכולים עכשיו למצוא אותך. כדאי לוודא שיש בפרופיל תמונה ותעריף, ולסמן את הימים הפנויים.'
             : 'אפשר עכשיו לחפש מנקים ולשלוח בקשות.',
@@ -132,7 +132,7 @@ export function buildAccountDecisionEmail(i: { name: string; role: 'cleaner' | '
       {
         hello: hi.en,
         lines: [
-          'Your Clean account was approved.',
+          'Your Cindy account was approved.',
           i.role === 'cleaner'
             ? "Hosts can now find you. Make sure your profile has a photo and a rate, and mark the days you're available."
             : 'You can now find cleaners and send requests.',
@@ -143,28 +143,28 @@ export function buildAccountDecisionEmail(i: { name: string; role: 'cleaner' | '
   }
   if (i.status === 'needs_info') {
     return bilingualEmail(
-      'Clean: נדרש מידע נוסף / We need a bit more information',
+      'Cindy: נדרש מידע נוסף / We need a bit more information',
       {
         hello: hi.he,
-        lines: ['כדי להמשיך בבדיקת ההרשמה שלך ל-Clean נדרש מידע נוסף.', 'אפשר להשלים את הפרופיל באפליקציה, או לפנות אלינו דרך כפתור העזרה.'],
+        lines: ['כדי להמשיך בבדיקת ההרשמה שלך ל-Cindy נדרש מידע נוסף.', 'אפשר להשלים את הפרופיל באפליקציה, או לפנות אלינו דרך כפתור העזרה.'],
         links: [{ href: at(i.role === 'cleaner' ? '/cleaner/profile?edit=1' : '/profile?edit=1'), label: 'לעדכון הפרופיל' }],
       },
       {
         hello: hi.en,
-        lines: ['We need a bit more information to finish reviewing your Clean sign-up.', 'You can complete your profile in the app, or reach us with the Help button.'],
+        lines: ['We need a bit more information to finish reviewing your Cindy sign-up.', 'You can complete your profile in the app, or reach us with the Help button.'],
         links: [{ href: at(i.role === 'cleaner' ? '/cleaner/profile?edit=1' : '/profile?edit=1'), label: 'Update your profile' }],
       },
     )
   }
   return bilingualEmail(
-    'Clean: עדכון לגבי החשבון שלך / An update on your account',
+    'Cindy: עדכון לגבי החשבון שלך / An update on your account',
     {
       hello: hi.he,
-      lines: ['לא נוכל לאשר את החשבון שלך ב-Clean בשלב זה.', 'לשאלות אפשר לפנות אלינו דרך כפתור העזרה באפליקציה.'],
+      lines: ['לא נוכל לאשר את החשבון שלך ב-Cindy בשלב זה.', 'לשאלות אפשר לפנות אלינו דרך כפתור העזרה באפליקציה.'],
     },
     {
       hello: hi.en,
-      lines: ["We can't approve your Clean account at this time.", 'If you have questions, reach us with the Help button in the app.'],
+      lines: ["We can't approve your Cindy account at this time.", 'If you have questions, reach us with the Help button in the app.'],
     },
   )
 }
@@ -174,7 +174,7 @@ export function buildCleanerAvailableEmail(i: { hostName: string; dates: string[
   const list = (lang: 'he' | 'en') => i.dates.map((d) => shortDateLabel(d, lang)).join(', ')
   const link = i.origin ? `${i.origin}/browse?day=${i.dates[0]}` : ''
   return bilingualEmail(
-    `Clean: יש זמינות לניקיון / A cleaner is free (${shortDateLabel(i.dates[0], 'en')})`,
+    `Cindy: יש זמינות לניקיון / A cleaner is free (${shortDateLabel(i.dates[0], 'en')})`,
     {
       hello: hi.he,
       lines: [`ביקשתם לדעת: יש עכשיו זמינות לניקיון בתאריכים ${list('he')}.`, 'הזמינות יכולה להשתנות, ולכן כדאי לשלוח בקשה בקרוב.'],
@@ -203,7 +203,7 @@ export function buildCleanTomorrowEmail(i: {
   const chat = i.origin ? chatLink(i.recipientRole, i.otherUserId, i.origin) : ''
   const details = i.origin ? bookingLink(i.recipientRole, i.bookingId, i.origin) : ''
   return bilingualEmail(
-    `Clean: תזכורת, ניקיון מחר / Reminder: cleaning tomorrow (${shortDateLabel(i.date, 'en')}, ${i.time})`,
+    `Cindy: תזכורת, ניקיון מחר / Reminder: cleaning tomorrow (${shortDateLabel(i.date, 'en')}, ${i.time})`,
     {
       hello: hi.he,
       lines: [`תזכורת: הניקיון${other ? ` עם ${other}` : ''} מחר, ${shortDateLabel(i.date, 'he')} בשעה ${i.time}.`, 'לתיאום פרטים אחרונים אפשר להשתמש בצ׳אט באפליקציה.'],
@@ -222,7 +222,7 @@ export function buildRequestExpiringEmail(i: { cleanerName: string; hostName: st
   const host = i.hostName.trim()
   const link = i.origin ? `${i.origin}/cleaner/requests` : ''
   return bilingualEmail(
-    `Clean: בקשה עומדת להיסגר / A request is about to close (${shortDateLabel(i.date, 'en')})`,
+    `Cindy: בקשה עומדת להיסגר / A request is about to close (${shortDateLabel(i.date, 'en')})`,
     {
       hello: hi.he,
       lines: [`הבקשה${host ? ` מאת ${host}` : ''} ל${shortDateLabel(i.date, 'he')} בשעה ${i.time} תיסגר בעוד כמה שעות.`, 'נא לאשר או לדחות אותה לפני כן.'],
@@ -245,7 +245,7 @@ export function buildAdminSignupEmail(i: { name: string; role: string; origin: s
   const name = i.name.trim() || '—'
   const link = i.origin ? `${i.origin}/admin/applications` : ''
   return bilingualEmail(
-    `Clean admin: הרשמה חדשה ממתינה לאישור / New sign-up waiting for approval`,
+    `Cindy admin: הרשמה חדשה ממתינה לאישור / New sign-up waiting for approval`,
     {
       hello: 'שלום,',
       lines: [`הרשמה חדשה ממתינה לאישור: ${name}${roleWord(i.role, 'he') ? ` (${roleWord(i.role, 'he')})` : ''}.`],
@@ -266,7 +266,7 @@ export function buildAdminSupportEmail(i: { name: string; role: string; message:
   const link = i.origin ? `${i.origin}/admin/support` : ''
   const text = i.message.length > SUPPORT_PREVIEW ? `${i.message.slice(0, SUPPORT_PREVIEW)}…` : i.message
   return bilingualEmail(
-    `Clean admin: הודעת תמיכה חדשה / New support message`,
+    `Cindy admin: הודעת תמיכה חדשה / New support message`,
     {
       hello: 'שלום,',
       lines: [`הודעת תמיכה חדשה מאת ${name}${roleWord(i.role, 'he') ? ` (${roleWord(i.role, 'he')})` : ''}.`],

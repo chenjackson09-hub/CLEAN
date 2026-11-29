@@ -7,7 +7,7 @@ describe('ErrorScreen', () => {
   it('page not found: explains and offers the way back', () => {
     render(<ErrorScreen kind="not-found" />)
     expect(screen.getByText("We couldn't find that page")).toBeInTheDocument()
-    expect(screen.getByRole('link', { name: 'Back to Clean' })).toHaveAttribute('href', '/')
+    expect(screen.getByRole('link', { name: 'Back to Cindy' })).toHaveAttribute('href', '/')
     expect(screen.queryByRole('button')).toBeNull()
   })
 

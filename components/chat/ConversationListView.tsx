@@ -41,7 +41,7 @@ export default function ConversationListView({
                     )}
                   </div>
                   <div className="min-w-0">
-                    <p className="text-[16.5px] font-semibold text-gray-900 truncate">{name}</p>
+                    <p className="text-[16.5px] font-semibold text-gray-900 truncate"><bdi>{name}</bdi></p>
                     <p className="text-sm text-gray-500 truncate">{r.lastBody ?? s.noMessages}</p>
                   </div>
                 </Link>

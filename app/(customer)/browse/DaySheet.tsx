@@ -8,6 +8,7 @@ import { shortName } from '@/lib/chatFormat'
 import { addDays } from '@/lib/dateMath'
 import { isArmed, WATCH_HORIZON_DAYS, type DayWatch } from '@/lib/dayWatches'
 import type { CleanerResult } from '@/lib/types/cleaner'
+import { isolateName } from '@/lib/bidi'
 
 type Props = {
   // One day normally; the frame's days (switchable) in flexible-days mode.
@@ -86,7 +87,7 @@ export function DaySheet({ days, active, model, todayStr, hasLocation, locationE
         <p className="text-base text-green-800">
           {t('browse.sheetWith')}{' '}
           <Link href={`/cleaners/${b.cleanerId}`} className="font-semibold underline underline-offset-2 hover:text-green-600">
-            {name}
+            <bdi>{name}</bdi>
           </Link>
         </p>
       </div>
@@ -128,7 +129,7 @@ export function DaySheet({ days, active, model, todayStr, hasLocation, locationE
         <div className="flex-1 overflow-y-auto px-5 py-4 space-y-6">
           {rebooking && (
             <p className="rounded-xl bg-amber-50 px-4 py-3 text-sm text-amber-900">
-              {t('browse.rebookBanner', { name: shortName(rebooking.cleanerName) })}
+              {t('browse.rebookBanner', { name: isolateName(shortName(rebooking.cleanerName), lang === 'he' ? 'he' : 'en') })}
             </p>
           )}
 
@@ -151,7 +152,7 @@ export function DaySheet({ days, active, model, todayStr, hasLocation, locationE
                   <li key={b.id} className="flex items-center justify-between gap-3 py-2.5 text-[15px]">
                     <span className="min-w-0 truncate">
                       <Link href={`/cleaners/${b.cleanerId}`} className="font-semibold text-gray-900 underline underline-offset-4">
-                        {shortName(b.cleanerName)}
+                        <bdi>{shortName(b.cleanerName)}</bdi>
                       </Link>{' '}
                       · {b.start}
                       {b.groupId && <span className="ms-1.5 text-xs text-blue-700">· {t('browse.sheetFlexible')}</span>}
@@ -169,7 +170,7 @@ export function DaySheet({ days, active, model, todayStr, hasLocation, locationE
               <ul className="border-y border-gray-200 divide-y divide-gray-200">
                 {model.closed.map((b) => (
                   <li key={b.id} className="flex items-center justify-between gap-3 py-2.5 text-sm text-gray-500">
-                    <span className="truncate">{shortName(b.cleanerName)} · {b.start}</span>
+                    <span className="truncate"><bdi>{shortName(b.cleanerName)}</bdi> · {b.start}</span>
                     <span className="shrink-0 text-end">{b.closedReason ? t(`browse.closed_${b.closedReason}`) : t('browse.sheetCancelled')}</span>
                   </li>
                 ))}

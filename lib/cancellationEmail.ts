@@ -63,7 +63,7 @@ export function buildCancellationEmail(input: CancellationEmailInput): { subject
     rebook: 'למציאת מנקה לאותו יום',
     chat: other ? `לשיחה עם ${other}` : 'לשיחה באפליקציה',
     details: 'לפרטי הניקיון שבוטל',
-    footer: 'זוהי הודעה אוטומטית מ-Clean, אין להשיב לה. ליצירת קשר אפשר להשתמש בצ׳אט באפליקציה.',
+    footer: 'זוהי הודעה אוטומטית מ-Cindy, אין להשיב לה. ליצירת קשר אפשר להשתמש בצ׳אט באפליקציה.',
   }
   const en = {
     hello: hi ? `Hi ${hi},` : 'Hi,',
@@ -77,7 +77,7 @@ export function buildCancellationEmail(input: CancellationEmailInput): { subject
     rebook: 'Find another cleaner for that day',
     chat: other ? `Open your chat with ${other}` : 'Open the chat in the app',
     details: 'See the cancelled cleaning',
-    footer: "This is an automatic message from Clean, so please don't reply to it. To get in touch, use the chat in the app.",
+    footer: "This is an automatic message from Cindy, so please don't reply to it. To get in touch, use the chat in the app.",
   }
 
   const block = (t: typeof en, dir: 'rtl' | 'ltr') => {
@@ -123,7 +123,7 @@ export function buildCancellationEmail(input: CancellationEmailInput): { subject
       .join('\n')
 
   return {
-    subject: `Clean: הניקיון בוטל / Cleaning cancelled (${dateEn}, ${time})`,
+    subject: `Cindy: הניקיון בוטל / Cleaning cancelled (${dateEn}, ${time})`,
     html,
     text: `${plain(he)}\n\n----------\n\n${plain(en)}`,
   }

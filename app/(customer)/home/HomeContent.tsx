@@ -9,6 +9,7 @@ import { daysBetween } from '@/lib/dateMath'
 import { countdownLabel } from '@/lib/countdown'
 import type { DeadlineLabel } from '@/lib/deadline'
 import type { BookingResult } from '@/lib/types/booking'
+import { formatHours } from '@/lib/hours'
 
 type PendingBooking = BookingResult & { daysAgo: number; left?: DeadlineLabel | null }
 
@@ -115,7 +116,7 @@ export function HomeContent({ firstName, todayStr, confirmed, pending, past }: P
         <ScheduleBox maxH="max-h-[40vh]" title={t('home.waiting')} count={pending.length} empty="">
           {pending.map(b => {
             const left = leftText(b.left)
-            const hours = b.duration_flexible ? '' : ` · ${b.duration_hours} h`
+            const hours = b.duration_flexible ? '' : ` · ${formatHours(b.duration_hours, lang === 'he' ? 'he' : 'en')}`
             return (
               <HomeBookingRow
                 key={b.id}

@@ -19,9 +19,9 @@ export async function GET() {
   }
   const result = await sendMail({
     to: user.email ?? '',
-    subject: 'Clean: test email / אימייל בדיקה',
-    html: '<p dir="rtl">זהו אימייל בדיקה מ-Clean. אם קיבלתם אותו, שליחת האימיילים מהאפליקציה עובדת.</p><p>This is a test email from Clean. If you received it, the app can send email.</p>',
-    text: 'זהו אימייל בדיקה מ-Clean.\n\nThis is a test email from Clean. If you received it, the app can send email.',
+    subject: 'Cindy: test email / אימייל בדיקה',
+    html: '<p dir="rtl">זהו אימייל בדיקה מ-Cindy. אם קיבלתם אותו, שליחת האימיילים מהאפליקציה עובדת.</p><p>This is a test email from Cindy. If you received it, the app can send email.</p>',
+    text: 'זהו אימייל בדיקה מ-Cindy.\n\nThis is a test email from Cindy. If you received it, the app can send email.',
   })
   return NextResponse.json({ configured: true, to: user.email, ...result })
 }

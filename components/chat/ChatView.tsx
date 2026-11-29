@@ -17,6 +17,7 @@ import {
   type ChatBookingCard,
   type ChatMessage,
 } from "@/lib/chatFormat";
+import { isolateName } from "@/lib/bidi";
 
 // Own EN/HE strings (the chat spans both i18n systems; see useDocLang).
 const STRINGS = {
@@ -152,7 +153,7 @@ function CancellationEvent({
 }) {
   const s = STRINGS[lang];
   const by = card.cancelled_by as "host" | "cleaner";
-  const title = by === viewerRole ? s.cancelledByYou : s.cancelledByName.replace("{name}", otherName);
+  const title = by === viewerRole ? s.cancelledByYou : s.cancelledByName.replace("{name}", isolateName(otherName, lang));
   const reason = reasonLabel(card.cancellation_reason, by, lang);
   return (
     <div className="mx-auto w-full max-w-[90%] rounded-xl border border-gray-200 px-4 py-3 text-center text-sm text-gray-600">
@@ -397,7 +398,7 @@ export default function ChatView({
           )}
         </div>
         <div className="min-w-0">
-          <p className="text-[16.5px] font-bold text-gray-900 truncate">{other.displayName}</p>
+          <p className="text-[16.5px] font-bold text-gray-900 truncate"><bdi>{other.displayName}</bdi></p>
           <p className="text-[13.5px] font-semibold text-green-800">{subtitle}</p>
         </div>
         <button

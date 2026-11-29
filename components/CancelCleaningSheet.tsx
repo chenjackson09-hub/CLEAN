@@ -3,6 +3,7 @@
 import { useState, useTransition } from 'react'
 import { createPortal } from 'react-dom'
 import { CANCEL_REASONS, CANCEL_REASON_LABELS, MAX_CANCEL_MESSAGE, type CancelReason } from '@/lib/cancellation'
+import { isolateName } from '@/lib/bidi'
 
 type Lang = 'en' | 'he'
 export type CancelOutcome = { error?: string; alreadyCancelled?: boolean; success?: boolean }
@@ -113,7 +114,7 @@ export default function CancelCleaningSheet({
         {s.hours.replace('{n}', String(durationHours))}
         {hourlyRate != null ? ` · ${s.rate.replace('{n}', String(hourlyRate))}` : ''}
       </p>
-      <p className="mt-0.5">{s.with.replace('{name}', otherName)}</p>
+      <p className="mt-0.5">{s.with.replace('{name}', isolateName(otherName, lang))}</p>
     </div>
   )
 

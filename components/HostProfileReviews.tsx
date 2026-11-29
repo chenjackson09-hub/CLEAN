@@ -35,7 +35,7 @@ export default function ReviewsList({ reviews, seeAllLabel = "See all reviews" }
       {shown.map((r, i) => (
         <div key={r.id} className={`flex flex-col gap-1 py-3 ${i > 0 ? "border-t border-gray-200" : "pt-0"}`}>
           <div className="flex items-center gap-2">
-            {r.reviewerName && <p className="text-[14.5px] font-bold text-gray-900">{r.reviewerName}</p>}
+            {r.reviewerName && <p className="text-[14.5px] font-bold text-gray-900"><bdi>{r.reviewerName}</bdi></p>}
             <FilledStars score={r.score} />
           </div>
           <p className="text-[15px] text-gray-700">{r.reviewText}</p>

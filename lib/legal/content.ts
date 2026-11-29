@@ -18,7 +18,7 @@ const PRIVACY: Record<Lang, LegalDoc> = {
   en: {
     title: 'Privacy Policy',
     updated: 'Last updated: 2 November 2026',
-    intro: 'This explains what information Clean collects, why, and who can see it.',
+    intro: 'This explains what information Cindy collects, why, and who can see it.',
     sections: [
       { heading: '1. What we collect', body: [
         'Account: your email, your password (stored so we cannot read it) and whether you are a host or a cleaner.',
@@ -38,20 +38,20 @@ const PRIVACY: Record<Lang, LegalDoc> = {
         'Our team can see account information when needed to run the app, answer support requests, review accounts or keep people safe.',
       ] },
       { heading: '4. Services we use', body: [
-        'We use trusted providers to run Clean: Supabase (database, sign-in and file storage), Vercel (hosting), OpenStreetMap Nominatim (to find a place from an address you type) and an email provider for some emails.',
+        'We use trusted providers to run Cindy: Supabase (database, sign-in and file storage), Vercel (hosting), OpenStreetMap Nominatim (to find a place from an address you type) and an email provider for some emails.',
         'If you choose them: Google (sign-in, and the “Add to Google Calendar” link). That link carries only the cleaning time, the other person’s name, the town and a link back to the app — never a street address.',
       ] },
       { heading: '5. How long we keep it', body: ['We keep your information while your account exists. Unfinished sign-ups are kept so you can come back to them. You can ask us to delete your account and personal information; some records of past bookings may remain so the other person’s history stays accurate.'] },
       { heading: '6. Your choices', body: ['You can edit most of your information in your profile and remove home photos at any time. To see, correct or delete your information, use the Help button in the app.'] },
       { heading: '7. Security', body: ['We use access rules so people only see what is described above, and private files are not publicly accessible. No system is perfectly secure, so please use a strong password.'] },
-      { heading: '8. Age', body: ['Clean is for people aged 18 and over, hosts and cleaners alike.'] },
+      { heading: '8. Age', body: ['Cindy is for people aged 18 and over, hosts and cleaners alike.'] },
       { heading: '9. Changes and contact', body: ['If this policy changes in an important way we will tell you in the app. Questions? Use the Help button in the app.'] },
     ],
   },
   he: {
     title: 'מדיניות פרטיות',
     updated: 'עודכן לאחרונה: 2 בנובמבר 2026',
-    intro: 'כאן מוסבר איזה מידע Clean אוספת, למה, ומי יכול לראות אותו.',
+    intro: 'כאן מוסבר איזה מידע Cindy אוספת, למה, ומי יכול לראות אותו.',
     sections: [
       { heading: '1. מה אנחנו אוספים', body: [
         'חשבון: האימייל, הסיסמה (נשמרת כך שאיננו יכולים לקרוא אותה) והאם אתם מארחים או מנקים.',
@@ -71,13 +71,13 @@ const PRIVACY: Record<Lang, LegalDoc> = {
         'הצוות שלנו יכול לראות מידע על חשבונות כשנדרש כדי להפעיל את האפליקציה, לענות לפניות תמיכה, לבדוק חשבונות או לשמור על בטיחות.',
       ] },
       { heading: '4. שירותים שאנחנו משתמשים בהם', body: [
-        'אנחנו משתמשים בספקים מהימנים להפעלת Clean: Supabase (מסד נתונים, התחברות ואחסון קבצים), Vercel (אחסון האתר), OpenStreetMap Nominatim (כדי למצוא מקום לפי כתובת שהקלדתם) וספק אימייל לחלק מההודעות.',
+        'אנחנו משתמשים בספקים מהימנים להפעלת Cindy: Supabase (מסד נתונים, התחברות ואחסון קבצים), Vercel (אחסון האתר), OpenStreetMap Nominatim (כדי למצוא מקום לפי כתובת שהקלדתם) וספק אימייל לחלק מההודעות.',
         'אם תבחרו בהם: Google (התחברות, והקישור ״הוספה ליומן Google״). הקישור הזה מעביר רק את שעת הניקיון, שם האדם השני, היישוב וקישור חזרה לאפליקציה — אף פעם לא כתובת רחוב.',
       ] },
       { heading: '5. כמה זמן אנחנו שומרים', body: ['אנחנו שומרים את המידע כל עוד החשבון קיים. הרשמות שלא הושלמו נשמרות כדי שתוכלו לחזור אליהן. אפשר לבקש מאיתנו למחוק את החשבון והמידע האישי; חלק מהרשומות על הזמנות קודמות עשויות להישאר כדי שההיסטוריה של האדם השני תישאר מדויקת.'] },
       { heading: '6. הבחירות שלכם', body: ['אפשר לערוך את רוב המידע בפרופיל ולהסיר תמונות של הבית בכל עת. כדי לראות, לתקן או למחוק את המידע שלכם, השתמשו בכפתור העזרה באפליקציה.'] },
       { heading: '7. אבטחה', body: ['אנחנו משתמשים בכללי גישה כדי שאנשים יראו רק את מה שמתואר למעלה, וקבצים פרטיים אינם נגישים לציבור. אין מערכת מאובטחת לחלוטין, ולכן השתמשו בסיסמה חזקה.'] },
-      { heading: '8. גיל', body: ['Clean מיועדת לבני 18 ומעלה, מארחים ומנקים כאחד.'] },
+      { heading: '8. גיל', body: ['Cindy מיועדת לבני 18 ומעלה, מארחים ומנקים כאחד.'] },
       { heading: '9. שינויים ויצירת קשר', body: ['אם המדיניות תשתנה באופן חשוב נודיע לכם באפליקציה. שאלות? השתמשו בכפתור העזרה באפליקציה.'] },
     ],
   },

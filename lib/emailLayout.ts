@@ -12,8 +12,8 @@ export type EmailBlock = {
 }
 
 const FOOTER = {
-  he: 'זוהי הודעה אוטומטית מ-Clean, אין להשיב לה. ליצירת קשר אפשר להשתמש בכפתור העזרה באפליקציה.',
-  en: "This is an automatic message from Clean, so please don't reply to it. To get in touch, use the Help button in the app.",
+  he: 'זוהי הודעה אוטומטית מ-Cindy, אין להשיב לה. ליצירת קשר אפשר להשתמש בכפתור העזרה באפליקציה.',
+  en: "This is an automatic message from Cindy, so please don't reply to it. To get in touch, use the Help button in the app.",
 }
 
 export function esc(value: string): string {
