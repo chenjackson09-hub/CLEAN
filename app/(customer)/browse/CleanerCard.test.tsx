@@ -41,16 +41,12 @@ describe('CleanerCard', () => {
 
   it('renders hourly rate', () => {
     render(<CleanerCard cleaner={baseCleaner} />)
-    // Price appears in both the desktop and mobile layout branches.
-    expect(screen.getAllByText('₪80/hr').length).toBeGreaterThan(0)
+    expect(screen.getByText('₪80/hr')).toBeInTheDocument()
   })
 
   it('renders View Profile link pointing to /cleaners/{id}', () => {
     render(<CleanerCard cleaner={baseCleaner} />)
-    // Desktop + mobile branches each render a link; both point to the same place.
-    const links = screen.getAllByRole('link', { name: /view profile/i })
-    expect(links.length).toBeGreaterThan(0)
-    links.forEach(link => expect(link).toHaveAttribute('href', '/cleaners/abc-123'))
+    expect(screen.getByRole('link', { name: /view profile/i })).toHaveAttribute('href', '/cleaners/abc-123')
   })
 
   it('carries date and location into the View Profile link', () => {
