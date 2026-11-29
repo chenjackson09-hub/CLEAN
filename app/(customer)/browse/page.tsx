@@ -8,9 +8,10 @@ import { fetchExperienceRanges } from '@/lib/experience'
 import { onlyListed } from '@/lib/listing'
 import { hostServiceArea } from '@/lib/localities/serviceArea'
 import { sortCleaners } from '@/lib/cleanerSearch'
+import { isDateStr } from '@/lib/dateMath'
 import { geocodeAddress } from '@/lib/geocode'
-import { parsePoint, distanceKm } from '@/lib/geo'
-import { estimateRoadKm } from '@/lib/roadDistance'
+import { cleanersInReach } from '@/lib/cleanerReach'
+import { fetchHostDayAlerts } from '@/lib/hostDayAlerts'
 import { extractArea } from '@/lib/bookingArea'
 import { fetchCleanerAreas } from '@/lib/localities/areaNames'
 import type { CleanerResult } from '@/lib/types/cleaner'
@@ -24,7 +25,7 @@ function ymd(d: Date): string {
 // cleans and requests plus how many cleaners are free, with a sheet per day to
 // see who's booked / asked / free and to send requests. This page only gathers
 // the data; HostCalendar owns the interaction.
-export default async function BrowsePage(props: { searchParams?: Promise<{ rebook?: string }> }) {
+export default async function BrowsePage(props: { searchParams?: Promise<{ rebook?: string; day?: string }> }) {
   const searchParams = await props.searchParams;
   const admin = createAdminClient()
 
@@ -212,7 +213,7 @@ export default async function BrowsePage(props: { searchParams?: Promise<{ reboo
     // customer's location. A cleaner with no saved location can't be shown to
     // cover it, so they're excluded. Prefer the coords saved with the profile
     // address; geocode only as a fallback (e.g. a row saved before geocoding ran).
-    const distanceById = new Map<string, number>()
+    let distanceById = new Map<string, number>()
     const customerLoc =
       customer?.lat != null && customer?.lng != null
         ? { lat: customer.lat, lng: customer.lng }
@@ -221,17 +222,8 @@ export default async function BrowsePage(props: { searchParams?: Promise<{ reboo
       base = []
       locationError = true
     } else {
-      base = base.filter(c => {
-        const cleanerLoc = parsePoint((c as { location?: unknown }).location)
-        if (!cleanerLoc) return false
-        // Estimated road distance (straight line × a detour factor), compared with
-        // the cleaner's "km I'll travel" — the number they set on their profile.
-        const dist = estimateRoadKm(distanceKm(customerLoc, cleanerLoc))
-        const radius = (c as { service_radius_km?: number }).service_radius_km ?? 10
-        if (dist > radius) return false
-        distanceById.set(c.id, dist)
-        return true
-      })
+      distanceById = cleanersInReach(base, customerLoc)
+      base = base.filter(c => distanceById.has(c.id))
     }
     const inRange = new Set(base.map(c => c.id))
 
@@ -319,6 +311,12 @@ export default async function BrowsePage(props: { searchParams?: Promise<{ reboo
     }
   }
 
+  // The days the host saved or asked to be told about. Null before migration 0054, and then
+  // the calendar simply doesn't offer notifications.
+  const alerts = user ? await fetchHostDayAlerts(admin, user.id, todayStr) : null
+  // An alert's link opens the day it is about.
+  const openDay = searchParams?.day && isDateStr(searchParams.day) && searchParams.day >= todayStr ? searchParams.day : undefined
+
   return (
     // A fixed-height column (the viewport minus the header) so the whole month,
     // its key and the controls fit on screen with no scrolling.
@@ -334,6 +332,8 @@ export default async function BrowsePage(props: { searchParams?: Promise<{ reboo
         dayAvail={dayAvail}
         bookings={myBookings}
         rebook={rebook}
+        alerts={alerts}
+        openDay={openDay}
       />
     </div>
   )

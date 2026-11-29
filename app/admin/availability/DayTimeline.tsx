@@ -44,7 +44,9 @@ export function DayTimeline({ day, entries, dayIsEmpty, names, onBack, onDay, on
             const name = names.get(e.person.id) as string
             const approval = approvalKey(e.person.approval)
             const detail = [
-              e.person.role === 'cleaner' ? e.person.town?.[lang] : t(e.state === 'confirmed' ? 'adminAvailability.confirmed' : 'adminAvailability.waiting'),
+              e.person.role === 'cleaner'
+                ? e.person.town?.[lang]
+                : t(e.state === 'confirmed' ? 'adminAvailability.confirmed' : e.state === 'waiting' ? 'adminAvailability.looking' : 'adminAvailability.waiting'),
               approval ? t(approval) : null,
             ].filter(Boolean)
             const lanes = intoLanes(e.blocks)

@@ -17,6 +17,7 @@ jest.mock('./appEmails', () => ({
   emailRequestExpiring: (...a: unknown[]) => mockExpiring(...a),
 }))
 jest.mock('./supabase/admin', () => ({ createAdminClient: jest.fn() }))
+jest.mock('./dayAlerts', () => ({ sendDayAlerts: async () => 0 }))
 
 type Row = { id: string; customer_id: string; cleaner_id: string; scheduled_date: string; scheduled_start: string }
 const row = (id: string): Row => ({ id, customer_id: 'h1', cleaner_id: 'c1', scheduled_date: '2026-10-15', scheduled_start: '09:00:00' })
@@ -73,7 +74,7 @@ describe('sweepExpiredRequests', () => {
 describe('runHousekeeping', () => {
   it('warns the cleaner about a closing request and reminds both sides of tomorrow, with emails', async () => {
     const admin = fakeAdmin([[], [row('b3')], [row('b4')]])
-    await expect(runHousekeeping(admin as never)).resolves.toEqual({ expired: 0, expiringWarned: 1, tomorrowReminded: 2 })
+    await expect(runHousekeeping(admin as never)).resolves.toEqual({ expired: 0, expiringWarned: 1, tomorrowReminded: 2, dayAlerts: 0 })
     expect(mockNotifyNew.mock.calls[0][1]).toMatchObject({ userId: 'c1', kind: 'request_expiring', bookingId: 'b3' })
     expect(mockExpiring).toHaveBeenCalledTimes(1)
     expect(mockTomorrow.mock.calls.map((c) => c[1].recipientRole)).toEqual(['host', 'cleaner'])
@@ -84,7 +85,7 @@ describe('runHousekeeping', () => {
   it('sends no email when the bell entry already existed (someone was told before)', async () => {
     mockNotifyNew.mockResolvedValue(false)
     const admin = fakeAdmin([[], [row('b3')], [row('b4')]])
-    await expect(runHousekeeping(admin as never)).resolves.toEqual({ expired: 0, expiringWarned: 0, tomorrowReminded: 0 })
+    await expect(runHousekeeping(admin as never)).resolves.toEqual({ expired: 0, expiringWarned: 0, tomorrowReminded: 0, dayAlerts: 0 })
     expect(mockExpiring).not.toHaveBeenCalled()
     expect(mockTomorrow).not.toHaveBeenCalled()
   })
@@ -92,7 +93,7 @@ describe('runHousekeeping', () => {
   it('keeps going when one part fails', async () => {
     const admin = { from: () => { throw new Error('boom') } }
     const spy = jest.spyOn(console, 'error').mockImplementation(() => {})
-    await expect(runHousekeeping(admin as never)).resolves.toEqual({ expired: 0, expiringWarned: 0, tomorrowReminded: 0 })
+    await expect(runHousekeeping(admin as never)).resolves.toEqual({ expired: 0, expiringWarned: 0, tomorrowReminded: 0, dayAlerts: 0 })
     spy.mockRestore()
   })
 })

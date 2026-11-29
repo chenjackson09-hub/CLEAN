@@ -281,6 +281,17 @@ The profile a host sees at `/cleaners/[id]` (and the cleaner's own `/cleaner/pre
 - **Closed requests say why** (`closedReasonFor` in `lib/hostCalendar.ts`, shown in the day sheet's Closed list): declined · no answer in 24 h (declined with a response time after the deadline) · you cancelled · cancelled by cleaner · no longer available (`status_reason = cleaner_unavailable`) · another request was accepted (cancelled with a response time but no `cancelled_by`, i.e. closed by the app).
 - `createBooking` no longer accepts `clean_group_color` (column stays in the DB, unused).
 
+### Host "notify me" for free days (migration `0054_host_day_watches.sql`, apply by hand)
+
+A host can ask to be told when a cleaner becomes free. **Before 0054 is applied nothing changes** (the buttons and legend are hidden, the admin calendar and the job read it as "no watches").
+
+- **Every day from today on is tappable and drawn white** (grey = past only); dots still show free cleaners, 🔔 = an alert is waiting.
+- **One day:** the day sheet offers "Notify me if a cleaner is free this day" when nobody is free (needs a saved address; not offered on a day with a confirmed clean). **The first time, an approval message** ("bell + email, stop any time") is shown; the approval is stored in `customers.day_alerts_ok_at` and enforced by the server action.
+- **Flexible days:** "Save days" stores the set (`flex_group` = the same id requests carry in `clean_group_id`), then asks whether to notify. Tapping a saved day reopens the whole set so requests share its frame; "Stop notifications" keeps the days, "Remove saved days" deletes them. **One confirmed clean on any day closes the whole set** (`openWatches`, `lib/dayWatches.ts`).
+- **Sending** (`lib/dayAlerts.ts` `sendDayAlerts`): runs in the half-hourly housekeeping job and right after `addAvailability`. Only a **new** cleaner counts (those free when the host asked are in `seen_cleaner_ids`, worked out on the server; cleaners already asked/booked that day don't count). Same visibility rules as the schedule (`lib/cleanerReach.ts`, shared with `/browse`: approved, listed, within radius; host approved, area open). Each watched day alerts **once** (claimed with a guarded `notified_at` update); one bell entry (`cleaner_available`) and one bilingual email per host per run, linking to `/browse?day=…`. Asking again re-arms a day. No phone push.
+- **Admin Availability Calendar** shows these as a violet "Looking for a cleaner" state (upcoming only, hidden when that day is already requested/confirmed; counted as upcoming dates). Still read-only.
+- **Not built (owner: later):** an opt-in telling cleaners "a host is looking on [day]", anonymous, possibly premium. Cleaners see nothing today.
+
 ### Booking detail unified across every surface, and accepted-clean editing removed
 
 A booking looked different (and showed different information) depending on where it was viewed — a stakeholder flagged this directly with side-by-side screenshots of `/home`, `/bookings`, the cleaner's requests list, the cleaner dashboard's accepted-clean modal, and admin's Matches view. Two fixes came out of it: unifying every "show me this booking's full detail" surface onto the one shared `BookingRequestSummary` component, and removing a cleaner's ability to edit a booking once it's been accepted (a separate, explicit stakeholder decision — see below).

@@ -1,20 +1,22 @@
-import { weekdayOf } from '@/lib/dateMath'
+import { addDays, isDateStr, toDateStr, weekdayOf } from '@/lib/dateMath'
 import { shortName } from '@/lib/chatFormat'
 import type { AreaName } from '@/lib/localities/areaNames'
+import { openWatches } from '@/lib/dayWatches'
 
 // The rules behind the read-only admin Availability Calendar (/admin/availability).
 // Pure: no database and no clock, so every rule here is unit-tested.
 //
 // Only CLEANERS can add availability. A host has none, so a host's entry means "this host
-// asked for this day" (a waiting request or a confirmed clean) and is always labelled that way.
+// asked for this day" (a waiting request or a confirmed clean) or "this host saved this day
+// while looking for a cleaner", and is always labelled that way.
 // Dates are plain YYYY-MM-DD strings and times plain HH:MM, exactly as stored.
 
 export type PersonRole = 'cleaner' | 'host'
 export type RoleFilter = 'all' | PersonRole
 export type AdminView = 'calendar' | 'missing'
 
-// cleaner: free | booked. host: requested | confirmed.
-export type EntryState = 'free' | 'booked' | 'requested' | 'confirmed'
+// cleaner: free | booked. host: requested | confirmed | waiting (looking, nobody asked yet).
+export type EntryState = 'free' | 'booked' | 'requested' | 'confirmed' | 'waiting'
 
 export type Person = {
   id: string
@@ -51,28 +53,20 @@ export type BookingRow = {
   response_deadline: string | null
   slot_start?: string | null
   slot_end?: string | null
+  clean_group_id?: string | null
 }
+// A day a host saved while looking for a cleaner (migration 0054).
+export type WatchRow = { host_id: string; day: string; flex_group: string | null }
 
 export const MAX_NAMES_PER_DAY = 3
 
 /* ------------------------------------------------------------------ dates */
 
-const pad = (n: number) => String(n).padStart(2, '0')
-const toDateStr = (d: Date) => `${d.getUTCFullYear()}-${pad(d.getUTCMonth() + 1)}-${pad(d.getUTCDate())}`
 
-export function isDateStr(value: string): boolean {
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return false
-  const [y, m, d] = value.split('-').map(Number)
-  return y >= 2000 && y <= 2100 && toDateStr(new Date(Date.UTC(y, m - 1, d))) === value
-}
+export { addDays, isDateStr }
 
 export function isMonthStr(value: string): boolean {
   return /^\d{4}-(0[1-9]|1[0-2])$/.test(value) && isDateStr(`${value}-01`)
-}
-
-export function addDays(date: string, days: number): string {
-  const [y, m, d] = date.split('-').map(Number)
-  return toDateStr(new Date(Date.UTC(y, m - 1, d + days)))
 }
 
 export function shiftMonth(month: string, delta: number): string {
@@ -125,6 +119,7 @@ export function buildBlocks(input: {
   slots: SlotRow[]
   weekly: WeeklyRow[]
   bookings: BookingRow[]
+  watches?: WatchRow[]
 }): Block[] {
   const { from, to, now } = input
   const out: Block[] = []
@@ -161,7 +156,27 @@ export function buildBlocks(input: {
     out.push({ personId: b.customer_id, date: b.scheduled_date, state: confirmed ? 'confirmed' : 'requested', start: hhmm(b.scheduled_start), end: null, hours, note: null, weekly: false })
   }
 
+  // A day the host is looking on. Only upcoming ones, and not when the host already shows
+  // that day (asked or confirmed) or a confirmed clean answered their flexible days. It has
+  // no time of its own: 06:00–22:00 only places the bar on the timeline and is never printed.
+  for (const w of openLooking(input.watches ?? [], input.bookings, israelToday(new Date(now)))) {
+    if (!inRange(w.date) || out.some((b) => b.personId === w.hostId && b.date === w.date)) continue
+    out.push({ personId: w.hostId, date: w.date, state: 'waiting', start: '06:00', end: null, hours: null, note: null, weekly: false })
+  }
+
   return out.sort((a, b) => a.date.localeCompare(b.date) || a.start.localeCompare(b.start))
+}
+
+// The saved days that are still unanswered, per host.
+export function openLooking(watches: WatchRow[], bookings: BookingRow[], today: string): { hostId: string; date: string }[] {
+  const byHost = new Map<string, { date: string; group: string | null }[]>()
+  for (const w of watches) byHost.set(w.host_id, [...(byHost.get(w.host_id) ?? []), { date: w.day, group: w.flex_group }])
+  return Array.from(byHost.entries()).flatMap(([hostId, list]) => {
+    const confirmed = bookings
+      .filter((b) => b.customer_id === hostId && CONFIRMED.includes(b.status))
+      .map((b) => ({ date: b.scheduled_date, groupId: b.clean_group_id ?? null }))
+    return openWatches(list, confirmed, today).map((w) => ({ hostId, date: w.date }))
+  })
 }
 
 /* ------------------------------------------------------------------ names */
@@ -209,7 +224,8 @@ export function entriesByDate(blocks: Block[], people: Map<string, Person>): Map
       const state: EntryState =
         person.role === 'cleaner'
           ? list.some((b) => b.state === 'free') ? 'free' : 'booked'
-          : list.some((b) => b.state === 'confirmed') ? 'confirmed' : 'requested'
+          : list.some((b) => b.state === 'confirmed') ? 'confirmed'
+          : list.some((b) => b.state === 'requested') ? 'requested' : 'waiting'
       entries.push({ person, state, blocks: list })
     })
     entries.sort(
@@ -284,6 +300,7 @@ export function upcomingPersonIds(input: {
   slots: { cleaner_id: string; date: string }[]
   weekly: { cleaner_id: string }[]
   bookings: BookingRow[]
+  watches?: WatchRow[]
 }): Set<string> {
   const out = new Set<string>()
   for (const s of input.slots) if (s.date >= input.today) out.add(s.cleaner_id)
@@ -295,6 +312,7 @@ export function upcomingPersonIds(input: {
       out.add(b.customer_id)
     } else if (isLiveRequest(b, input.now)) out.add(b.customer_id)
   }
+  for (const w of openLooking(input.watches ?? [], input.bookings, input.today)) out.add(w.hostId)
   return out
 }
 

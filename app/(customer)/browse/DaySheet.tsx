@@ -4,6 +4,7 @@ import { useLanguage } from '@/lib/i18n/LanguageContext'
 import { CleanerCard } from './CleanerCard'
 import { bookedHours, type DayModel, type HostBooking, type RebookInfo } from '@/lib/hostCalendar'
 import { shortName } from '@/lib/chatFormat'
+import { isArmed, type DayWatch } from '@/lib/dayWatches'
 import type { CleanerResult } from '@/lib/types/cleaner'
 
 type Props = {
@@ -22,6 +23,15 @@ type Props = {
   frameId?: string
   // Set when re-requesting a cancelled clean: details are carried over on its day.
   rebook?: RebookInfo
+  // "Notify me" for this day. Missing = the feature isn't available.
+  alerts?: {
+    watch?: DayWatch
+    busy: boolean
+    failed: boolean
+    onNotify: () => void
+    onStop: () => void
+    onRemove: () => void
+  }
   onPick: (day: string) => void
   onClose: () => void
   onRequestSent: () => void
@@ -29,7 +39,7 @@ type Props = {
 
 // The host's view of one day: what's booked, which requests are out, and who is
 // free to ask — the host-side twin of the cleaner's day panel.
-export function DaySheet({ days, active, model, todayStr, hasLocation, locationError, areaClosed, location, cleanersById, frameId, rebook, onPick, onClose, onRequestSent }: Props) {
+export function DaySheet({ days, active, model, todayStr, hasLocation, locationError, areaClosed, location, cleanersById, frameId, rebook, alerts, onPick, onClose, onRequestSent }: Props) {
   const { t, lang } = useLanguage()
   const locale = lang === 'he' ? 'he-IL' : 'en-GB'
   const fmt = (d: string, opts: Intl.DateTimeFormatOptions) => new Date(d + 'T12:00:00').toLocaleDateString(locale, opts)
@@ -37,6 +47,12 @@ export function DaySheet({ days, active, model, todayStr, hasLocation, locationE
   const rebooking = rebook && rebook.date === active ? rebook : undefined
   // The cleaner who cancelled isn't offered again for the day they cancelled.
   const freeList = rebooking ? model.free.filter((e) => e.id !== rebooking.cleanerId) : model.free
+  // Notifications need an address to match against, and are pointless once a clean is booked.
+  const canAlert = !!alerts && !past && hasLocation && !locationError && model.booked.length === 0
+  const watch = alerts?.watch
+  const armed = !!watch && isArmed(watch)
+  // Offered when there's nobody to ask (or the host saved this day and may want news of it).
+  const offerNotify = canAlert && !armed && (areaClosed || freeList.length === 0 || !!watch?.group)
 
   const chatIcon = (
     <svg xmlns="http://www.w3.org/2000/svg" className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
@@ -196,6 +212,38 @@ export function DaySheet({ days, active, model, todayStr, hasLocation, locationE
                   })}
                 </div>
               )}
+            </section>
+          )}
+
+          {canAlert && (offerNotify || armed || watch?.group) && (
+            <section className="space-y-2">
+              {armed && (
+                <div className="rounded-xl bg-blue-50 px-4 py-3 text-sm text-blue-900">
+                  <p>🔔 {t(watch?.group ? 'browse.notifyOnFlex' : 'browse.notifyOn')}</p>
+                  <button type="button" disabled={alerts?.busy} onClick={alerts?.onStop} className="mt-1 font-semibold underline disabled:opacity-50">
+                    {t('browse.notifyStop')}
+                  </button>
+                </div>
+              )}
+              {offerNotify && (
+                <button
+                  type="button"
+                  disabled={alerts?.busy}
+                  onClick={alerts?.onNotify}
+                  className="w-full rounded-full bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-blue-700 disabled:opacity-50"
+                >
+                  🔔 {t(watch?.group ? 'browse.notifyButtonFlex' : 'browse.notifyButton')}
+                </button>
+              )}
+              {watch?.group && (
+                <p className="flex flex-wrap items-center justify-between gap-2 text-xs text-gray-500">
+                  <span>{t('browse.savedDays')}</span>
+                  <button type="button" disabled={alerts?.busy} onClick={alerts?.onRemove} className="font-semibold text-gray-600 underline disabled:opacity-50">
+                    {t('browse.savedRemove')}
+                  </button>
+                </p>
+              )}
+              {alerts?.failed && <p role="alert" className="text-sm text-red-600">{t('browse.watchError')}</p>}
             </section>
           )}
         </div>

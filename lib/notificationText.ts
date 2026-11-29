@@ -8,7 +8,7 @@ type Lang = 'en' | 'he'
 // One short sentence per kind. {name} is the other person (hosts see cleaners as
 // "First L."), {date} a localized "17 June", {time} "HH:MM", {times} the new
 // availability, {score} the star rating. Gender-neutral Hebrew on purpose.
-const TEXT: Record<NotificationKind | 'chat_messages', Record<Lang, string>> = {
+const TEXT: Record<NotificationKind | 'chat_messages' | 'cleaner_available_more', Record<Lang, string>> = {
   request_received: { en: '{name} requested a clean on {date} at {time}', he: '{name} ביקש/ה ניקיון ב-{date} בשעה {time}' },
   request_accepted: { en: '{name} accepted your request for {date}', he: '{name} אישר/ה את הבקשה שלך ל-{date}' },
   request_declined: { en: '{name} declined your request for {date}', he: '{name} דחה/תה את הבקשה שלך ל-{date}' },
@@ -26,6 +26,8 @@ const TEXT: Record<NotificationKind | 'chat_messages', Record<Lang, string>> = {
   clean_tomorrow: { en: 'Reminder: your clean with {name} is tomorrow at {time}', he: 'תזכורת: הניקיון שלך עם {name} מחר בשעה {time}' },
   chat_message: { en: '{name} sent you a message', he: '{name} שלח/ה לך הודעה' },
   chat_messages: { en: '{name} sent you {count} messages', he: '{name} שלח/ה לך {count} הודעות' },
+  cleaner_available: { en: 'A cleaner is now free on {date} — tap to see who', he: 'יש עכשיו זמינות לניקיון ב-{date} — הקישו לצפייה' },
+  cleaner_available_more: { en: 'A cleaner is now free on {date} and {more} more of your days — tap to see', he: 'יש עכשיו זמינות לניקיון ב-{date} ובעוד {more} מהימים שלכם — הקישו לצפייה' },
   choose_area: { en: 'Choose your area so we can show you the right matches nearby — tap to pick it', he: 'בחרו את האזור שלכם כדי שנוכל להציג לכם התאמות קרובות — הקישו לבחירה' },
   complete_host_profile: { en: 'We added new questions about your household and cleaning needs, so cleaners can get to know you — tap to fill them in', he: 'הוספנו שאלות חדשות על משק הבית והצרכים שלכם, כדי שמנקות ומנקים יכירו אתכם — הקישו כדי למלא' },
   cindy_verified: { en: 'You are now Cindy Verified ✓ — the badge now shows on your profile', he: 'קיבלת את תג Cindy Verified ✓ — התג מוצג עכשיו בפרופיל שלך' },
@@ -35,8 +37,11 @@ const TEXT: Record<NotificationKind | 'chat_messages', Record<Lang, string>> = {
 }
 
 export function describeNotification(kind: string, data: NotificationData, lang: Lang): string {
-  const key = kind === 'chat_message' && Number(data.count) > 1 ? 'chat_messages' : kind
-  const template = TEXT[key as NotificationKind | 'chat_messages']?.[lang]
+  const key =
+    kind === 'chat_message' && Number(data.count) > 1 ? 'chat_messages'
+    : kind === 'cleaner_available' && Number(data.more) > 0 ? 'cleaner_available_more'
+    : kind
+  const template = TEXT[key as keyof typeof TEXT]?.[lang]
   if (!template) return ''
   const date = typeof data.date === 'string' && data.date ? formatBookingDate(data.date, lang) : ''
   const values: Record<string, string> = {
@@ -47,6 +52,7 @@ export function describeNotification(kind: string, data: NotificationData, lang:
     times: String(data.times ?? ''),
     score: String(data.score ?? ''),
     count: String(data.count ?? ''),
+    more: String(data.more ?? ''),
     place: String((lang === 'he' ? data.place_he : data.place_en) ?? data.place_he ?? data.place_en ?? ''),
   }
   return Object.entries(values).reduce((s, [k, v]) => s.split(`{${k}}`).join(v), template)

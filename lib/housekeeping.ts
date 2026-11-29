@@ -3,12 +3,14 @@ import { sweepExpiredRequests } from '@/lib/expireRequests'
 import { notifyNew, profileNames } from '@/lib/notifications'
 import { shortName } from '@/lib/chatFormat'
 import { emailCleanTomorrow, emailRequestExpiring } from '@/lib/appEmails'
+import { sendDayAlerts } from '@/lib/dayAlerts'
 
 // The things that must happen on time even when nobody has the app open. Run every half hour
 // by the scheduled job (/api/cron/housekeeping, called from .github/workflows/housekeeping.yml):
 //   1. requests with no answer after 24 hours are closed and the host is told (bell + email);
 //   2. a cleaner is warned when a request will close within 6 hours (bell + email);
-//   3. both people are reminded the day before a confirmed clean (bell + email).
+//   3. both people are reminded the day before a confirmed clean (bell + email);
+//   4. a host is told when a cleaner becomes free on a day they asked about (bell + email).
 // Everything is once-only per booking: the bell entry is written with a dedupe key and the email
 // is sent only by whoever wrote that entry first — so running this often, or at the same time as
 // someone opening the app (which raises the same bell entries), never repeats anything.
@@ -17,7 +19,7 @@ import { emailCleanTomorrow, emailRequestExpiring } from '@/lib/appEmails'
 const ISRAEL_DAY = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Jerusalem' })
 const EXPIRING_WITHIN_MS = 6 * 60 * 60 * 1000
 
-export type HousekeepingResult = { expired: number; expiringWarned: number; tomorrowReminded: number }
+export type HousekeepingResult = { expired: number; expiringWarned: number; tomorrowReminded: number; dayAlerts: number }
 
 async function warnExpiring(admin: SupabaseClient): Promise<number> {
   const now = Date.now()
@@ -94,5 +96,6 @@ export async function runHousekeeping(admin: SupabaseClient): Promise<Housekeepi
   const expired = await part('expired requests', () => sweepExpiredRequests(admin))
   const expiringWarned = await part('expiring requests', () => warnExpiring(admin))
   const tomorrowReminded = await part('tomorrow reminders', () => remindTomorrow(admin))
-  return { expired, expiringWarned, tomorrowReminded }
+  const dayAlerts = await part('free-day alerts', () => sendDayAlerts(admin))
+  return { expired, expiringWarned, tomorrowReminded, dayAlerts }
 }

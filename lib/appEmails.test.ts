@@ -128,3 +128,12 @@ describe('sending', () => {
     await expect(emailRequestAnswered(broken, { kind: 'declined', bookingId: 'b', hostId: 'h', cleanerId: 'c', date: '2026-10-15' })).resolves.toMatchObject({ sent: false, reason: 'failed' })
   })
 })
+
+describe('the "a cleaner is free" email', () => {
+  it('lists the days in both languages and links to the first one', () => {
+    const mail = require('./appEmails').buildCleanerAvailableEmail({ hostName: 'Dana', dates: ['2026-10-12', '2026-10-14'], origin: 'https://clean.example' })
+    expect(mail.text).toContain('a cleaner is now free on')
+    expect(mail.text).toContain('14 Oct')
+    expect(mail.text).toContain('https://clean.example/browse?day=2026-10-12')
+  })
+})

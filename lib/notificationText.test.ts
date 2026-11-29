@@ -84,3 +84,11 @@ describe('area_opened', () => {
     expect(describeNotification('area_opened', data, 'he')).toContain('בית הלל')
   })
 })
+
+describe('a cleaner became free', () => {
+  it('names the day, and how many more', () => {
+    expect(describeNotification('cleaner_available', { date: '2026-10-17', more: 0 }, 'en')).toBe('A cleaner is now free on 17 October — tap to see who')
+    expect(describeNotification('cleaner_available', { date: '2026-10-17', more: 2 }, 'en')).toContain('and 2 more of your days')
+    expect(describeNotification('cleaner_available', { date: '2026-10-17', more: 2 }, 'he')).toContain('ובעוד 2')
+  })
+})

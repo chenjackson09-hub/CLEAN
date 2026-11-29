@@ -1,4 +1,4 @@
-import { screen, fireEvent, within } from '@testing-library/react'
+import { screen, fireEvent, within, waitFor, act } from '@testing-library/react'
 import { renderWithLanguage as render } from '@/lib/i18n/testUtils'
 import { HostCalendar } from './HostCalendar'
 import type { HostBooking } from '@/lib/hostCalendar'
@@ -8,6 +8,13 @@ jest.mock('./CleanerCard', () => ({
   CleanerCard: ({ cleaner, cleanGroupId, duration, location, prefill }: { cleaner: CleanerResult; cleanGroupId?: string; duration?: number; location?: string; prefill?: { notes?: string } }) => (
     <div data-testid="cleaner-card" data-group={cleanGroupId ?? ''} data-duration={duration ?? ''} data-location={location ?? ''} data-notes={prefill?.notes ?? ''}>{cleaner.full_name}</div>
   ),
+}))
+
+const mockSave = jest.fn()
+const mockClear = jest.fn()
+jest.mock('./watchActions', () => ({
+  saveDayWatch: (...a: unknown[]) => mockSave(...a),
+  clearDayWatch: (...a: unknown[]) => mockClear(...a),
 }))
 
 const cleaner = (id: string, name: string): CleanerResult =>
@@ -102,5 +109,116 @@ describe('HostCalendar', () => {
     expect(screen.getByText('Another request was accepted')).toBeInTheDocument()
     expect(screen.getByText('No answer in 24 h')).toBeInTheDocument()
     expect(screen.getByText('You cancelled')).toBeInTheDocument()
+  })
+})
+
+describe('HostCalendar "notify me"', () => {
+  const none = { watches: [], allowed: false }
+
+  beforeEach(() => {
+    jest.clearAllMocks()
+    mockSave.mockResolvedValue({ success: true })
+    mockClear.mockResolvedValue({ success: true })
+  })
+
+  const click = async (name: RegExp | string) => {
+    await act(async () => {
+      fireEvent.click(screen.getByRole('button', { name }))
+    })
+  }
+
+  it('offers it on a future day with no cleaners, and asks for approval the first time', async () => {
+    render(<HostCalendar {...base} alerts={none} />)
+    fireEvent.click(cell('2026-10-25'))
+    await click(/Notify me if a cleaner is free this day/)
+    expect(screen.getByRole('alertdialog', { name: 'Allow notifications?' })).toBeInTheDocument()
+    expect(mockSave).not.toHaveBeenCalled()
+    await click('Allow and notify me')
+    expect(mockSave).toHaveBeenCalledWith({ days: ['2026-10-25'], group: null, notify: true, consent: true })
+    await waitFor(() => expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument())
+    expect(screen.getByText(/We’ll tell you when a cleaner is free this day/)).toBeInTheDocument()
+    expect(cell('2026-10-25').querySelector('[data-bell]')).not.toBeNull()
+  })
+
+  it('turns on straight away once allowed, and can be stopped', async () => {
+    render(<HostCalendar {...base} alerts={{ watches: [], allowed: true }} />)
+    fireEvent.click(cell('2026-10-25'))
+    await click(/Notify me if a cleaner is free this day/)
+    expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument()
+    expect(mockSave).toHaveBeenCalledWith({ days: ['2026-10-25'], group: null, notify: true, consent: false })
+    await click('Stop notifications')
+    expect(mockClear).toHaveBeenCalledWith({ date: '2026-10-25', group: null, remove: false })
+    expect(cell('2026-10-25').querySelector('[data-bell]')).toBeNull()
+  })
+
+  it('is not offered where there are cleaners, on past days, without an address, or when unavailable', () => {
+    const { unmount } = render(<HostCalendar {...base} alerts={none} />)
+    fireEvent.click(cell('2026-10-20'))
+    expect(screen.queryByRole('button', { name: /Notify me/ })).not.toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: 'Cancel' }))
+    fireEvent.click(cell('2026-10-02'))
+    expect(screen.queryByRole('button', { name: /Notify me/ })).not.toBeInTheDocument()
+    unmount()
+
+    const second = render(<HostCalendar {...base} hasLocation={false} alerts={none} />)
+    fireEvent.click(cell('2026-10-25'))
+    expect(screen.queryByRole('button', { name: /Notify me/ })).not.toBeInTheDocument()
+    second.unmount()
+
+    render(<HostCalendar {...base} />)
+    fireEvent.click(cell('2026-10-25'))
+    expect(screen.getByText('No cleaners are free this day.')).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /Notify me/ })).not.toBeInTheDocument()
+  })
+
+  it('saves flexible days, then asks whether to notify about them', async () => {
+    render(<HostCalendar {...base} alerts={none} />)
+    fireEvent.click(screen.getByRole('button', { name: 'Flexible days' }))
+    fireEvent.click(cell('2026-10-25'))
+    fireEvent.click(cell('2026-10-26'))
+    await click('Save days')
+    const first = mockSave.mock.calls[0][0]
+    expect(first).toMatchObject({ days: ['2026-10-25', '2026-10-26'], notify: false })
+    expect(first.group).toBeTruthy()
+    expect(screen.getByRole('alertdialog', { name: 'Your days are saved' })).toBeInTheDocument()
+    await click('Allow and notify me')
+    expect(mockSave.mock.calls[1][0]).toEqual({ days: ['2026-10-25', '2026-10-26'], group: first.group, notify: true, consent: true })
+    expect(cell('2026-10-26').className).toContain('ring-blue-500')
+  })
+
+  it('keeps the days saved when the host answers "Not now"', async () => {
+    render(<HostCalendar {...base} alerts={none} />)
+    fireEvent.click(screen.getByRole('button', { name: 'Flexible days' }))
+    fireEvent.click(cell('2026-10-25'))
+    fireEvent.click(cell('2026-10-26'))
+    await click('Save days')
+    await click('Not now')
+    expect(mockSave).toHaveBeenCalledTimes(1)
+    expect(cell('2026-10-25').className).toContain('ring-blue-500')
+    expect(cell('2026-10-25').querySelector('[data-bell]')).toBeNull()
+  })
+
+  it('opens a saved day with the whole set, so requests share its frame, and can remove it', async () => {
+    const watches = ['2026-10-20', '2026-10-21'].map((date) => ({ date, group: 'g1', notify: false, notified: false }))
+    render(<HostCalendar {...base} alerts={{ watches, allowed: true }} />)
+    fireEvent.click(cell('2026-10-20'))
+    expect(screen.getByTestId('cleaner-card')).toHaveAttribute('data-group', 'g1')
+    expect(screen.getByRole('button', { name: /21 Oct/ })).toBeInTheDocument()
+    await click('Remove saved days')
+    expect(mockClear).toHaveBeenCalledWith({ date: '2026-10-20', group: 'g1', remove: true })
+    expect(cell('2026-10-21').className).not.toContain('ring-blue-500')
+  })
+
+  it('opens the day a notification points to', () => {
+    render(<HostCalendar {...base} alerts={none} openDay="2026-10-20" />)
+    expect(screen.getByRole('dialog', { name: /20 October/ })).toBeInTheDocument()
+  })
+
+  it('says so when saving fails', async () => {
+    mockSave.mockResolvedValue({ error: 'failed' })
+    render(<HostCalendar {...base} alerts={{ watches: [], allowed: true }} />)
+    fireEvent.click(cell('2026-10-25'))
+    await click(/Notify me if a cleaner is free this day/)
+    expect(screen.getByRole('alert')).toHaveTextContent("We couldn't save that")
   })
 })

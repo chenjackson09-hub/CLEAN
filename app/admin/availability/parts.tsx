@@ -13,6 +13,7 @@ export const CHIP: Record<EntryState, string> = {
   booked: 'bg-white text-blue-800 border-blue-400',
   requested: 'bg-orange-50 text-orange-800 border-dashed border-orange-400',
   confirmed: 'bg-orange-100 text-orange-800 border-transparent',
+  waiting: 'bg-violet-100 text-violet-800 border-transparent',
 }
 
 export const isTicked = (state: EntryState) => state === 'booked' || state === 'confirmed'
@@ -61,6 +62,7 @@ export function BlockText({ block, short = false }: { block: Block; short?: bool
         })
       : withTimes(t('adminAvailability.fromTime'), { time: <Time>{block.start}</Time> })
 
+  if (block.state === 'waiting') return <>{t('adminAvailability.looking')}</>
   if (block.state === 'free') return <>{range}</>
   if (block.state === 'booked') return <>✓ {t('adminAvailability.booked')} {range ?? estimated()}</>
   if (block.state === 'confirmed') return <>✓ {t('adminAvailability.confirmed')} <Time>{block.start}</Time></>

@@ -10,6 +10,7 @@ export type NotificationKind =
   | 'request_cancelled_by_host' // cleaner: a pending request was cancelled
   | 'request_expiring' // cleaner: a pending request is about to lapse
   | 'clean_tomorrow' // either: reminder the day before a matched clean
+  | 'cleaner_available' // host: a cleaner became free on a day they asked about
   | 'chat_message' // either: new chat message(s), grouped per conversation
   | 'choose_area' // either: pick your locality from the official list
   | 'complete_host_profile' // host: new household / cleaning-needs questions to fill in

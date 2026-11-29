@@ -106,7 +106,8 @@ function dayState(blocks: Block[]): EntryState | null {
   if (has('free')) return 'free'
   if (has('booked')) return 'booked'
   if (has('confirmed')) return 'confirmed'
-  return has('requested') ? 'requested' : null
+  if (has('requested')) return 'requested'
+  return has('waiting') ? 'waiting' : null
 }
 
 function byDate(blocks: Block[]): [string, Block[]][] {
@@ -140,7 +141,11 @@ function PanelBody({
     data.status === 'upcoming'
       ? isCleaner
         ? [t('adminAvailability.hasUpcoming'), t('adminAvailability.freeDays', { n: daysWith('free') }), t('adminAvailability.bookedDays', { n: daysWith('booked') })].join(' · ')
-        : [t('adminAvailability.waitingDays', { n: daysWith('requested') }), t('adminAvailability.confirmedDays', { n: daysWith('confirmed') })].join(' · ')
+        : [
+            t('adminAvailability.waitingDays', { n: daysWith('requested') }),
+            t('adminAvailability.confirmedDays', { n: daysWith('confirmed') }),
+            daysWith('waiting') > 0 ? t('adminAvailability.lookingDays', { n: daysWith('waiting') }) : null,
+          ].filter(Boolean).join(' · ')
       : data.status === 'noUpcoming'
         ? t('adminAvailability.statusNoUpcoming')
         : t(isCleaner ? 'adminAvailability.statusNone' : 'adminAvailability.statusNoRequests')
@@ -248,4 +253,5 @@ const LEGEND_KEY: Record<EntryState, string> = {
   booked: 'legendBooked',
   requested: 'legendRequested',
   confirmed: 'legendConfirmed',
+  waiting: 'legendWaiting',
 }

@@ -225,3 +225,27 @@ describe('address bar', () => {
     expect(weekdayDays(['thu', 'sun'], ['S', 'M', 'T', 'W', 'Th', 'F', 'Sa'])).toBe('S, Th')
   })
 })
+
+describe('days hosts saved while looking for a cleaner', () => {
+  const now = new Date('2026-10-10T09:00:00+03:00').getTime()
+  const watch = (day: string, flex_group: string | null = null, host_id = 'h1') => ({ host_id, day, flex_group })
+  const booking = (scheduled_date: string, status: string, customer_id = 'h1') => ({
+    customer_id, cleaner_id: 'c1', scheduled_date, scheduled_start: '09:00:00', duration_hours: 3, status, response_deadline: null,
+  })
+  const build = (watches: ReturnType<typeof watch>[], bookings: ReturnType<typeof booking>[] = []) =>
+    buildBlocks({ from: '2026-10-01', to: '2026-10-31', now, slots: [], weekly: [], bookings, watches })
+
+  it('shows upcoming ones as waiting, never past ones', () => {
+    expect(build([watch('2026-10-05'), watch('2026-10-12')]).map((b) => [b.date, b.state])).toEqual([['2026-10-12', 'waiting']])
+  })
+
+  it('does not double a day the host already asked for, or one answered by a confirmed clean', () => {
+    expect(build([watch('2026-10-12')], [booking('2026-10-12', 'pending')]).map((b) => b.state)).toEqual(['requested'])
+    expect(build([watch('2026-10-12', 'g'), watch('2026-10-13', 'g')], [booking('2026-10-12', 'accepted')]).filter((b) => b.state === 'waiting')).toEqual([])
+  })
+
+  it('counts a looking host as having upcoming dates', () => {
+    const ids = upcomingPersonIds({ today: '2026-10-10', now, slots: [], weekly: [], bookings: [], watches: [watch('2026-10-12')] })
+    expect(ids.has('h1')).toBe(true)
+  })
+})

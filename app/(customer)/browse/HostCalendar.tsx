@@ -1,9 +1,13 @@
 'use client'
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import Link from 'next/link'
 import { useLanguage } from '@/lib/i18n/LanguageContext'
 import { DaySheet } from './DaySheet'
+import { NotifyDialog } from './NotifyDialog'
+import { clearDayWatch, saveDayWatch } from './watchActions'
+import { isArmed, openWatches, type DayWatch } from '@/lib/dayWatches'
+import type { HostDayAlerts } from '@/lib/hostDayAlerts'
 import { bookedHours, buildDayModel, openFrameDates, type DayAvailEntry, type HostBooking, type RebookInfo } from '@/lib/hostCalendar'
 import type { CleanerResult } from '@/lib/types/cleaner'
 
@@ -21,6 +25,10 @@ type Props = {
   bookings: HostBooking[]
   // "Find another cleaner": a cancelled request reopened on its day.
   rebook?: RebookInfo
+  // Saved days and notifications. Missing = the feature isn't available.
+  alerts?: HostDayAlerts | null
+  // A day to open straight away (from a notification's link).
+  openDay?: string
 }
 
 function ds(y: number, m: number, d: number) {
@@ -32,7 +40,7 @@ function ds(y: number, m: number, d: number) {
 // Tapping a day opens a sheet to see who is booked/asked/free and to ask someone.
 // "Flexible days" lets the host mark several days for ONE clean: requests sent
 // from there share a frame, so when one is accepted the rest cancel on their own.
-export function HostCalendar({ areaClosed, todayStr, hasLocation, locationError, location, cleaners, dayAvail, bookings, rebook }: Props) {
+export function HostCalendar({ areaClosed, todayStr, hasLocation, locationError, location, cleaners, dayAvail, bookings, rebook, alerts, openDay }: Props) {
   const router = useRouter()
   const { t, messages } = useLanguage()
   const liveRebook = rebook && rebook.date >= todayStr ? rebook : undefined
@@ -47,12 +55,120 @@ export function HostCalendar({ areaClosed, todayStr, hasLocation, locationError,
     liveRebook ? { days: [liveRebook.date], active: liveRebook.date } : null,
   )
 
+  // What the host saved, updated here at once and again when the page data comes back.
+  const [saved, setSaved] = useState<DayWatch[]>(alerts?.watches ?? [])
+  const [allowed, setAllowed] = useState(alerts?.allowed ?? false)
+  useEffect(() => {
+    setSaved(alerts?.watches ?? [])
+    setAllowed(alerts?.allowed ?? false)
+  }, [alerts])
+  // The question on screen: which days it is about, and whether they were just saved.
+  const [ask, setAsk] = useState<{ days: string[]; group: string | null; saved: boolean } | null>(null)
+  const [busy, setBusy] = useState(false)
+  const [failed, setFailed] = useState(false)
+
+  // Past days and sets already answered by a confirmed clean drop away.
+  const watches = useMemo(() => {
+    const confirmed = bookings
+      .filter((b) => b.status === 'accepted' || b.status === 'completed')
+      .map((b) => ({ date: b.date, groupId: b.groupId }))
+    return new Map(openWatches(saved, confirmed, todayStr).map((w) => [w.date, w]))
+  }, [saved, bookings, todayStr])
+  const groupDays = (group: string) => Array.from(watches.values()).filter((w) => w.group === group).map((w) => w.date).sort()
+
+  // A tapped day opens with the rest of its saved flexible set, so requests sent from it
+  // share one frame (accepting one cancels the others).
+  function sheetFor(date: string) {
+    const group = watches.get(date)?.group
+    const days = group ? groupDays(group) : []
+    return { days: days.length > 1 ? days : [date], active: date }
+  }
+
+  useEffect(() => {
+    if (!openDay || openDay < todayStr) return
+    const [y, m] = openDay.split('-').map(Number)
+    setView({ y, m: m - 1 })
+    setSheet(sheetFor(openDay))
+    // Only when the link's day changes, not whenever the saved days refresh.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [openDay])
+
+  async function run(action: () => Promise<{ success: true } | { error: string }>, onDone: () => void) {
+    setBusy(true)
+    setFailed(false)
+    try {
+      const result = await action()
+      if ('error' in result) {
+        // Notifications weren't allowed after all (e.g. another device): ask.
+        if (result.error === 'needs_consent') setAllowed(false)
+        setFailed(true)
+        return false
+      }
+      onDone()
+      router.refresh()
+      return true
+    } catch {
+      setFailed(true)
+      return false
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  const remember = (days: string[], group: string | null, notify: boolean) =>
+    setSaved((prev) => [
+      ...prev.filter((w) => !days.includes(w.date)),
+      ...days.map((date) => ({ date, group, notify, notified: false })),
+    ])
+
+  function turnOn(days: string[], group: string | null, consent: boolean) {
+    return run(
+      () => saveDayWatch({ days, group, notify: true, consent }),
+      () => {
+        remember(days, group, true)
+        setAllowed(true)
+        setAsk(null)
+      },
+    )
+  }
+
+  // "Notify me" in a day's sheet: straight away once allowed, otherwise the approval first.
+  function notifyDay(date: string) {
+    const group = watches.get(date)?.group ?? null
+    const days = group ? groupDays(group) : [date]
+    setFailed(false)
+    if (allowed) void turnOn(days, group, false)
+    else setAsk({ days, group, saved: false })
+  }
+
+  function clear(date: string, remove: boolean) {
+    const group = watches.get(date)?.group ?? null
+    const hit = (w: DayWatch) => (group ? w.group === group : w.date === date)
+    void run(
+      () => clearDayWatch({ date, group, remove }),
+      () => setSaved((prev) => (remove || !group ? prev.filter((w) => !hit(w)) : prev.map((w) => (hit(w) ? { ...w, notify: false } : w)))),
+    )
+  }
+
+  async function saveFrame() {
+    if (!frameId || frameDays.length === 0) return
+    const days = frameDays
+    const group = frameId
+    const ok = await run(() => saveDayWatch({ days, group, notify: false }), () => remember(days, group, false))
+    if (!ok) return
+    setMode(false)
+    setAsk({ days, group, saved: true })
+  }
+
   const cleanersById = useMemo(() => new Map(cleaners.map((c) => [c.id, c])), [cleaners])
   const outlined = useMemo(() => {
     const set = openFrameDates(bookings)
+    watches.forEach((w) => {
+      if (w.group) set.add(w.date)
+    })
     frameDays.forEach((d) => set.add(d))
     return set
-  }, [bookings, frameDays])
+  }, [bookings, frameDays, watches])
 
   const MONTHS = messages.calendar.monthNames
   const WEEKDAYS = messages.calendar.dayNames
@@ -79,7 +195,8 @@ export function HostCalendar({ areaClosed, todayStr, hasLocation, locationError,
 
   function tap(date: string) {
     if (!frameMode) {
-      setSheet({ days: [date], active: date })
+      setFailed(false)
+      setSheet(sheetFor(date))
       return
     }
     if (date < todayStr) return
@@ -90,7 +207,7 @@ export function HostCalendar({ areaClosed, todayStr, hasLocation, locationError,
     setSheet(null)
     // A request may have just been sent — refresh what the calendar shows. When
     // re-requesting a cancelled clean, also drop ?rebook so the details aren't reused.
-    if (liveRebook) router.replace('/browse')
+    if (liveRebook || openDay) router.replace('/browse')
     else router.refresh()
   }
 
@@ -129,7 +246,9 @@ export function HostCalendar({ areaClosed, todayStr, hasLocation, locationError,
               const picked = frameDays.includes(date)
               const ring = outlined.has(date) ? 'ring-2 ring-blue-500' : isToday ? 'ring-2 ring-black' : ''
 
-              let tone = 'bg-gray-100 hover:bg-gray-200'
+              const watched = watches.get(date)
+              // Every day from today on can be tapped, so none of them looks switched off.
+              let tone = past ? 'bg-gray-100 hover:bg-gray-200' : 'bg-white hover:bg-gray-50'
               let label: string | null = null
               let labelClass = ''
               if (model.booked.length > 0) {
@@ -140,9 +259,8 @@ export function HostCalendar({ areaClosed, todayStr, hasLocation, locationError,
                 tone = 'bg-orange-100 hover:bg-orange-200'
                 label = t('browse.cellAsked', { n: model.requested.length })
                 labelClass = 'text-orange-700'
-              } else if (model.free.length > 0 && !past) {
-                tone = 'bg-white hover:bg-gray-50'
               }
+              const bell = !!watched && isArmed(watched)
               if (past) tone += ' opacity-50'
 
               return (
@@ -150,12 +268,13 @@ export function HostCalendar({ areaClosed, todayStr, hasLocation, locationError,
                   key={ci}
                   type="button"
                   data-date={date}
-                  aria-label={`${new Date(`${date}T12:00:00`).toLocaleDateString(undefined, { weekday: 'long', day: 'numeric', month: 'long' })}${label ? `, ${label}` : ''}`}
+                  aria-label={`${new Date(`${date}T12:00:00`).toLocaleDateString(undefined, { weekday: 'long', day: 'numeric', month: 'long' })}${label ? `, ${label}` : ''}${bell ? `, ${t('browse.legendNotify')}` : ''}`}
                   aria-pressed={frameMode ? picked : undefined}
                   onClick={() => tap(date)}
                   className={`flex flex-col items-center px-0.5 py-1.5 min-h-0 overflow-hidden rounded-xl shadow-md transition-colors ${tone} ${ring} ${picked ? 'bg-blue-50' : ''}`}
                 >
                   <span className="text-sm font-bold text-gray-900">{day}</span>
+                  {bell && <span aria-hidden="true" data-bell className="text-[10px] leading-none">🔔</span>}
                   {label && <span className={`mt-0.5 text-[10px] font-semibold tabular-nums leading-tight text-center ${labelClass}`}>{label}</span>}
                   {!label && model.free.length > 0 && !past && (
                     <span className="mt-auto text-[8px] leading-none tracking-tighter text-blue-400" aria-label={t('browse.cellFree', { n: model.free.length })}>
@@ -174,6 +293,7 @@ export function HostCalendar({ areaClosed, todayStr, hasLocation, locationError,
         <span className="flex items-center gap-1"><span className="w-3 h-3 rounded-full bg-orange-300" />{t('browse.legendRequested')}</span>
         <span className="flex items-center gap-1"><span className="text-blue-400 text-xs">●●</span>{t('browse.legendFree')}</span>
         <span className="flex items-center gap-1"><span className="w-3 h-3 rounded border-2 border-blue-500" />{t('browse.legendFrame')}</span>
+        {alerts && <span className="flex items-center gap-1"><span aria-hidden="true">🔔</span>{t('browse.legendNotify')}</span>}
       </div>
 
       <div className="shrink-0 px-1 pb-1">
@@ -190,11 +310,21 @@ export function HostCalendar({ areaClosed, todayStr, hasLocation, locationError,
         {frameMode && (
           <div className="mt-1.5 rounded-xl border border-blue-200 bg-blue-50 px-3 py-2">
             <p className="text-xs text-blue-900">{t('browse.frameHint')}</p>
-            <div className="mt-1.5 flex items-center justify-between gap-2">
+            <div className="mt-1.5 flex flex-wrap items-center justify-between gap-2">
               <span className="text-sm font-semibold text-blue-900">{t('browse.frameSelected', { n: frameDays.length })}</span>
               <span className="flex gap-2">
                 {frameDays.length > 0 && (
                   <button type="button" onClick={() => setFrameDays([])} className="text-sm text-blue-700 underline">{t('browse.frameClear')}</button>
+                )}
+                {alerts && (
+                  <button
+                    type="button"
+                    disabled={frameDays.length === 0 || busy}
+                    onClick={saveFrame}
+                    className="rounded-full border border-blue-600 bg-white px-3 py-1 text-sm font-semibold text-blue-700 disabled:opacity-40"
+                  >
+                    {t('browse.frameSave')}
+                  </button>
                 )}
                 <button
                   type="button"
@@ -206,6 +336,7 @@ export function HostCalendar({ areaClosed, todayStr, hasLocation, locationError,
                 </button>
               </span>
             </div>
+            {failed && !ask && <p role="alert" className="mt-1 text-xs text-red-600">{t('browse.watchError')}</p>}
           </div>
         )}
       </div>
@@ -221,11 +352,38 @@ export function HostCalendar({ areaClosed, todayStr, hasLocation, locationError,
           areaClosed={areaClosed}
           location={location}
           cleanersById={cleanersById}
-          frameId={frameMode ? frameId : undefined}
+          frameId={frameMode ? frameId : watches.get(sheet.active)?.group ?? undefined}
+          alerts={
+            alerts
+              ? {
+                  watch: watches.get(sheet.active),
+                  busy,
+                  failed: failed && !ask,
+                  onNotify: () => notifyDay(sheet.active),
+                  onStop: () => clear(sheet.active, false),
+                  onRemove: () => clear(sheet.active, true),
+                }
+              : undefined
+          }
           rebook={liveRebook}
           onPick={(day) => setSheet({ days: sheet.days, active: day })}
           onClose={closeSheet}
           onRequestSent={() => router.refresh()}
+        />
+      )}
+
+      {ask && (
+        <NotifyDialog
+          saved={ask.saved}
+          allowed={allowed}
+          someFree={ask.days.some((d) => buildDayModel(d, bookings, dayAvail).free.length > 0)}
+          busy={busy}
+          failed={failed}
+          onYes={() => void turnOn(ask.days, ask.group, !allowed)}
+          onNo={() => {
+            setFailed(false)
+            setAsk(null)
+          }}
         />
       )}
     </>

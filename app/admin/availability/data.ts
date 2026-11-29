@@ -5,7 +5,7 @@ import { fetchCleanerAreas, fetchCustomerAreas } from '@/lib/localities/areaName
 import { fetchUnfinishedIds } from '@/lib/onboarding/unfinished'
 import {
   addDays, buildBlocks, israelToday, missingRows, monthRange, upcomingPersonIds,
-  type Block, type BookingRow, type MissingRow, type Person, type PersonRole, type SlotRow, type WeeklyRow,
+  type Block, type BookingRow, type MissingRow, type Person, type PersonRole, type SlotRow, type WatchRow, type WeeklyRow,
 } from '@/lib/adminAvailability'
 
 // All database reads behind /admin/availability. READ-ONLY: nothing here writes.
@@ -48,8 +48,25 @@ async function inChunks<T>(ids: string[], read: (chunk: string[]) => Promise<T[]
   return out
 }
 
-const BOOKING_COLUMNS = 'id, customer_id, cleaner_id, scheduled_date, scheduled_start, duration_hours, status, response_deadline, slot_start, slot_end'
+const BOOKING_COLUMNS = 'id, customer_id, cleaner_id, scheduled_date, scheduled_start, duration_hours, status, response_deadline, slot_start, slot_end, clean_group_id'
 const SHOWN_STATUSES = ['pending', 'accepted', 'completed']
+
+// The days hosts saved while looking for a cleaner. A database without migration 0054 has
+// no such table, which is the one failure that means "none"; anything else throws.
+async function readWatches(admin: SupabaseClient, from: string, to: string, hostId?: string): Promise<WatchRow[]> {
+  const out: WatchRow[] = []
+  for (let start = 0; ; start += PAGE) {
+    let query = admin.from('host_day_watches').select('id, host_id, day, flex_group').gte('day', from).lte('day', to)
+    if (hostId) query = query.eq('host_id', hostId)
+    const { data, error } = await query.order('id').range(start, start + PAGE - 1)
+    if (error) {
+      if (error.code === '42P01' || error.code === 'PGRST205') return []
+      throw new Error(error.message)
+    }
+    out.push(...((data ?? []) as WatchRow[]))
+    if ((data ?? []).length < PAGE) return out
+  }
+}
 
 type RoleRow = { id: string; status: string | null }
 
@@ -99,7 +116,7 @@ async function allListedPeople(admin: SupabaseClient): Promise<Person[]> {
 }
 
 async function upcomingRecords(admin: SupabaseClient, today: string) {
-  const [slots, weekly, bookings] = await Promise.all([
+  const [slots, weekly, bookings, watches] = await Promise.all([
     readAll<{ cleaner_id: string; date: string }>((a, b) =>
       admin.from('cleaner_availability').select('id, cleaner_id, date').gte('date', today).order('id').range(a, b),
     ),
@@ -109,8 +126,9 @@ async function upcomingRecords(admin: SupabaseClient, today: string) {
     readAll<BookingRow>((a, b) =>
       admin.from('bookings').select(BOOKING_COLUMNS).gte('scheduled_date', today).in('status', SHOWN_STATUSES).order('id').range(a, b),
     ),
+    readWatches(admin, today, '2999-12-31'),
   ])
-  return { slots, weekly, bookings }
+  return { slots, weekly, bookings, watches }
 }
 
 export type MissingCounts = Record<PersonRole, number>
@@ -163,7 +181,7 @@ export type RangeData = { people: Person[]; blocks: Block[] }
 // Only what falls between `from` and `to`, and only the people who appear in it.
 export async function loadRange(from: string, to: string): Promise<RangeData> {
   const admin = await adminClient()
-  const [slots, weekly, bookings] = await Promise.all([
+  const [slots, weekly, bookings, watches] = await Promise.all([
     readAll<SlotRow>((a, b) =>
       admin.from('cleaner_availability').select('id, cleaner_id, date, start_time, end_time').gte('date', from).lte('date', to).order('id').range(a, b),
     ),
@@ -173,8 +191,9 @@ export async function loadRange(from: string, to: string): Promise<RangeData> {
     readAll<BookingRow>((a, b) =>
       admin.from('bookings').select(BOOKING_COLUMNS).gte('scheduled_date', from).lte('scheduled_date', to).in('status', SHOWN_STATUSES).order('id').range(a, b),
     ),
+    readWatches(admin, from, to),
   ])
-  const blocks = buildBlocks({ from, to, now: Date.now(), slots, weekly, bookings })
+  const blocks = buildBlocks({ from, to, now: Date.now(), slots, weekly, bookings, watches })
 
   const ids = Array.from(new Set(blocks.map((b) => b.personId)))
   const roleRows = (table: 'cleaners' | 'customers') =>
@@ -219,7 +238,7 @@ export async function loadPerson(userId: string, month: string): Promise<PersonA
   const column = isCleaner ? 'cleaner_id' : 'customer_id'
 
   const read = async (from: string, to: string) => {
-    const [slots, weekly, bookings] = await Promise.all([
+    const [slots, weekly, bookings, watches] = await Promise.all([
       isCleaner
         ? readAll<SlotRow>((a, b) =>
             admin.from('cleaner_availability').select('id, cleaner_id, date, start_time, end_time, note').eq('cleaner_id', userId).gte('date', from).lte('date', to).order('id').range(a, b),
@@ -233,8 +252,9 @@ export async function loadPerson(userId: string, month: string): Promise<PersonA
       readAll<BookingRow>((a, b) =>
         admin.from('bookings').select(BOOKING_COLUMNS).eq(column, userId).gte('scheduled_date', from).lte('scheduled_date', to).in('status', SHOWN_STATUSES).order('id').range(a, b),
       ),
+      isCleaner ? Promise.resolve([] as WatchRow[]) : readWatches(admin, from, to, userId),
     ])
-    return buildBlocks({ from, to, now: Date.now(), slots, weekly, bookings }).filter((b) => b.personId === userId)
+    return buildBlocks({ from, to, now: Date.now(), slots, weekly, bookings, watches }).filter((b) => b.personId === userId)
   }
 
   const [monthBlocks, upcoming] = await Promise.all([read(range.from, range.to), read(today, horizon)])

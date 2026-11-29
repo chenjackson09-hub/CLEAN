@@ -9,7 +9,8 @@ import { bilingualEmail, hello } from '@/lib/emailLayout'
 
 // The emails that tell people something happened while they were NOT in the app:
 //   cleaner  ← a new request (they have 24 hours)
-//   host     ← their request was accepted / declined / got no answer
+//   host     ← their request was accepted / declined / got no answer;
+//              a cleaner became free on a day they asked to be told about
 //   anyone   ← their account was approved / not approved / needs more information
 //   admins   ← someone finished signing up and waits for approval; a new support message
 //   reminders (from the scheduled job only): a request about to close; a clean tomorrow
@@ -164,6 +165,25 @@ export function buildAccountDecisionEmail(i: { name: string; role: 'cleaner' | '
     {
       hello: hi.en,
       lines: ["We can't approve your Clean account at this time.", 'If you have questions, reach us with the Help button in the app.'],
+    },
+  )
+}
+
+export function buildCleanerAvailableEmail(i: { hostName: string; dates: string[]; origin: string | null }): Built {
+  const hi = hello(i.hostName)
+  const list = (lang: 'he' | 'en') => i.dates.map((d) => shortDateLabel(d, lang)).join(', ')
+  const link = i.origin ? `${i.origin}/browse?day=${i.dates[0]}` : ''
+  return bilingualEmail(
+    `Clean: יש זמינות לניקיון / A cleaner is free (${shortDateLabel(i.dates[0], 'en')})`,
+    {
+      hello: hi.he,
+      lines: [`ביקשתם לדעת: יש עכשיו זמינות לניקיון בתאריכים ${list('he')}.`, 'הזמינות יכולה להשתנות, ולכן כדאי לשלוח בקשה בקרוב.'],
+      links: [{ href: link, label: 'לצפייה ולשליחת בקשה' }],
+    },
+    {
+      hello: hi.en,
+      lines: [`You asked us to tell you: a cleaner is now free on ${list('en')}.`, 'Free time can change, so it is worth sending a request soon.'],
+      links: [{ href: link, label: 'See who is free' }],
     },
   )
 }
@@ -373,6 +393,16 @@ export function emailAdminsSupportMessage(admin: SupabaseClient, o: { userId: st
     if (to.length === 0) return { sent: false, reason: 'bad_recipient' }
     const names = await profileNames(admin, [o.userId])
     return sendMail({ to, ...buildAdminSupportEmail({ name: names.get(o.userId) ?? '', role: o.role, message: o.message, origin: publicOrigin() }) })
+  })
+}
+
+// Host ← a cleaner became free on a day they asked to be told about.
+export function emailCleanerAvailable(admin: SupabaseClient, o: { hostId: string; dates: string[] }): Promise<EmailOutcome> {
+  return safely('cleaner available', async () => {
+    const to = await emailOf(admin, o.hostId)
+    if (!to) return { sent: false, reason: 'bad_recipient' }
+    const names = await profileNames(admin, [o.hostId])
+    return sendMail({ to, ...buildCleanerAvailableEmail({ hostName: names.get(o.hostId) ?? '', dates: o.dates, origin: publicOrigin() }) })
   })
 }
 

@@ -23,6 +23,7 @@ const LEGEND: { state: EntryState; key: string }[] = [
   { state: 'booked', key: 'legendBooked' },
   { state: 'requested', key: 'legendRequested' },
   { state: 'confirmed', key: 'legendConfirmed' },
+  { state: 'waiting', key: 'legendWaiting' },
 ]
 
 function Dot({ role, count }: { role: 'cleaner' | 'host'; count: number }) {
