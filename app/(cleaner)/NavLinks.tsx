@@ -6,6 +6,7 @@ import { useState } from "react";
 import { useLang } from "@/context/LangContext";
 import AppHeader from "@/components/AppHeader";
 import type { TranslationKey } from "@/lib/lang";
+import { usePendingRequestCount } from "@/lib/usePendingRequestCount";
 
 const NAV_ITEMS: { href: string; labelKey: TranslationKey; icon: React.ReactNode }[] = [
   {
@@ -59,6 +60,7 @@ interface Props {
 export default function NavLinks({ signOut, userId, userName, avatarUrl = null, statusBadge, pendingCount = 0 }: Props) {
   const { lang, setLang, t } = useLang();
   const [confirmSignOut, setConfirmSignOut] = useState(false);
+  const requestCount = usePendingRequestCount(userId, pendingCount);
 
   const LangButtons = (
     <div className="flex gap-1">
@@ -89,7 +91,7 @@ export default function NavLinks({ signOut, userId, userName, avatarUrl = null, 
           href: item.href,
           label: t(item.labelKey),
           icon: item.icon,
-          badge: item.href === "/cleaner/requests" ? pendingCount : undefined,
+          badge: item.href === "/cleaner/requests" ? requestCount : undefined,
         }))}
         profileHref="/cleaner/preview"
         profileMatch={["/cleaner/preview", "/cleaner/profile"]}

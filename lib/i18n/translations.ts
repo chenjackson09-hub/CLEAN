@@ -188,6 +188,12 @@ const translations = {
       search: 'Search',
       clear: 'Clear',
     },
+    calendarAsk: {
+      title: 'Your clean is confirmed',
+      question: 'Do you want to add it to your Google Calendar?',
+      notNow: 'Not now',
+      done: 'Done',
+    },
     browse: {
       waitlistTitle: 'Welcome, {name}! 👋',
       waitlistIntro: 'Cindy is here to help you find reliable help that fits your home and schedule.',
@@ -1473,6 +1479,12 @@ const translations = {
       experienceLowToHigh: 'ניסיון: מהמעט לרב',
       search: 'חיפוש',
       clear: 'איפוס',
+    },
+    calendarAsk: {
+      title: 'הניקיון אושר',
+      question: 'רוצים להוסיף אותו ליומן Google?',
+      notNow: 'לא עכשיו',
+      done: 'סיום',
     },
     browse: {
       waitlistTitle: 'ברוכים הבאים, {name}! 👋',

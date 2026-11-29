@@ -270,6 +270,30 @@ describe('HostCalendar "notify me"', () => {
     expect(screen.getByText(/once your area is open/)).toBeInTheDocument()
   })
 
+  it('does not offer "notify me" again once an alert is on or a cleaner is there', () => {
+    const watches = ['2026-10-20', '2026-10-21'].map((date) => ({ date, group: 'g1', notify: true, notified: date === '2026-10-20' }))
+    render(<HostCalendar {...base} alerts={{ watches, allowed: true }} />)
+    fireEvent.click(cell('2026-10-20'))
+    expect(screen.getByTestId('cleaner-card')).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /Notify me/ })).not.toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: /21 Oct/ }))
+    expect(screen.queryByRole('button', { name: /Notify me/ })).not.toBeInTheDocument()
+  })
+
+  it('drops the flexible days once one of their requests is confirmed', () => {
+    const { rerender } = render(<HostCalendar {...base} bookings={[]} alerts={none} />)
+    fireEvent.click(screen.getByRole('button', { name: 'Flexible days' }))
+    fireEvent.click(cell('2026-10-20'))
+    fireEvent.click(cell('2026-10-21'))
+    fireEvent.click(screen.getByRole('button', { name: 'Find cleaners' }))
+    const groupId = screen.getByTestId('cleaner-card').getAttribute('data-group') as string
+    expect(screen.getByRole('button', { name: /21 Oct/ })).toBeInTheDocument()
+    rerender(<HostCalendar {...base} bookings={[{ ...booked, date: '2026-10-20', groupId }]} alerts={none} />)
+    expect(screen.queryByRole('button', { name: /21 Oct/ })).not.toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Flexible days' })).toHaveAttribute('aria-pressed', 'false')
+    expect(cell('2026-10-21').className).not.toContain('ring-blue-500')
+  })
+
   it('opens the day a notification points to', () => {
     render(<HostCalendar {...base} alerts={none} openDay="2026-10-20" />)
     expect(screen.getByRole('dialog', { name: /20 October/ })).toBeInTheDocument()

@@ -54,7 +54,8 @@ export function HostCalendar({ areaClosed, todayStr, hasLocation, locationError,
   const [frameId, setFrameId] = useState<string | undefined>(undefined)
   // The host tried to pick more days, or days further ahead, than can be saved.
   const [limited, setLimited] = useState(false)
-  const [sheet, setSheet] = useState<{ days: string[]; active: string } | null>(() =>
+  // `group` is set when the sheet shows a set of flexible days.
+  const [sheet, setSheet] = useState<{ days: string[]; active: string; group?: string } | null>(() =>
     liveRebook ? { days: [liveRebook.date], active: liveRebook.date } : null,
   )
 
@@ -77,15 +78,27 @@ export function HostCalendar({ areaClosed, todayStr, hasLocation, locationError,
       .map((b) => ({ date: b.date, groupId: b.groupId }))
     return new Map(openWatches(saved, confirmed, todayStr).map((w) => [w.date, w]))
   }, [saved, bookings, todayStr])
+  // Flexible sets already answered by a confirmed clean.
+  const answered = useMemo(
+    () => new Set(bookings.flatMap((b) => (b.groupId && (b.status === 'accepted' || b.status === 'completed') ? [b.groupId] : []))),
+    [bookings],
+  )
   const groupDays = (group: string) => Array.from(watches.values()).filter((w) => w.group === group).map((w) => w.date).sort()
 
   // A tapped day opens with the rest of its saved flexible set, so requests sent from it
   // share one frame (accepting one cancels the others).
   function sheetFor(date: string) {
-    const group = watches.get(date)?.group
+    const group = watches.get(date)?.group ?? undefined
     const days = group ? groupDays(group) : []
-    return { days: days.length > 1 ? days : [date], active: date }
+    return days.length > 1 ? { days, active: date, group } : { days: [date], active: date }
   }
+
+  // Once a clean from the days being picked is confirmed, there is nothing left to pick.
+  useEffect(() => {
+    if (frameId && answered.has(frameId)) setMode(false)
+    // setMode only resets state; this runs when the confirmed sets change.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [frameId, answered])
 
   useEffect(() => {
     if (!openDay || openDay < todayStr) return
@@ -346,7 +359,7 @@ export function HostCalendar({ areaClosed, todayStr, hasLocation, locationError,
                 <button
                   type="button"
                   disabled={frameDays.length === 0}
-                  onClick={() => setSheet({ days: frameDays, active: frameDays[0] })}
+                  onClick={() => setSheet({ days: frameDays, active: frameDays[0], group: frameId })}
                   className="rounded-full bg-blue-600 px-3 py-1 text-sm font-semibold text-white disabled:opacity-40"
                 >
                   {t('browse.frameFind')}
@@ -361,7 +374,7 @@ export function HostCalendar({ areaClosed, todayStr, hasLocation, locationError,
 
       {sheet && (
         <DaySheet
-          days={sheet.days}
+          days={sheet.group && answered.has(sheet.group) ? [sheet.active] : sheet.days}
           active={sheet.active}
           model={buildDayModel(sheet.active, bookings, dayAvail)}
           todayStr={todayStr}
@@ -386,7 +399,7 @@ export function HostCalendar({ areaClosed, todayStr, hasLocation, locationError,
           rebook={liveRebook}
           onPick={(day) => {
             setFailed(false)
-            setSheet({ days: sheet.days, active: day })
+            setSheet({ ...sheet, active: day })
           }}
           onClose={closeSheet}
           onRequestSent={() => router.refresh()}

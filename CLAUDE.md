@@ -292,6 +292,13 @@ A host can ask to be told when a cleaner becomes free. **Before 0054 is applied 
 - **Admin Availability Calendar** shows these as a violet "Looking for a cleaner" state (upcoming only, hidden when that day is already requested/confirmed; counted as upcoming dates). Still read-only.
 - **Not built (owner: later):** an opt-in telling cleaners "a host is looking on [day]", anonymous, possibly premium. Cleaners see nothing today.
 
+### Fixes from the owner's test (2026-11-29)
+
+- The day sheet offers "Notify me" only when there is nobody to ask and no alert is already waiting.
+- A confirmed clean from a set of flexible days also ends the on-screen selection (frame mode and the sheet's day chips).
+- The cleaner's Requests badge is recounted on every page change (`lib/usePendingRequestCount.ts`); the layout's number alone went stale.
+- Hosts are asked once per clean, per device, to add a newly confirmed clean (last 7 days, upcoming) to Google Calendar: `lib/calendarOffers.ts` → `components/CalendarPrompt.tsx`, mounted in the customer layout; the answer is remembered in `localStorage` `calendarAsked`. Town only, never the street.
+
 ### Booking detail unified across every surface, and accepted-clean editing removed
 
 A booking looked different (and showed different information) depending on where it was viewed — a stakeholder flagged this directly with side-by-side screenshots of `/home`, `/bookings`, the cleaner's requests list, the cleaner dashboard's accepted-clean modal, and admin's Matches view. Two fixes came out of it: unifying every "show me this booking's full detail" surface onto the one shared `BookingRequestSummary` component, and removing a cleaner's ability to edit a booking once it's been accepted (a separate, explicit stakeholder decision — see below).

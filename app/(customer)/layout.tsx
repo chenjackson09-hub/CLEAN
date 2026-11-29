@@ -10,6 +10,9 @@ import AutoRefresh from "@/components/AutoRefresh";
 import FinishProfileBanner from "@/components/FinishProfileBanner";
 import InstallPrompt from "@/components/InstallPrompt";
 import { isOwnSignupUnfinished } from "@/lib/onboarding/unfinished";
+import { createAdminClient } from "@/lib/supabase/admin";
+import { fetchCalendarOffers } from "@/lib/calendarOffers";
+import { CalendarPrompt } from "@/components/CalendarPrompt";
 
 export default async function CustomerLayout({ children }: { children: React.ReactNode }) {
   const [user, supabase] = await Promise.all([getCurrentUser(), createClient()])
@@ -38,9 +41,10 @@ export default async function CustomerLayout({ children }: { children: React.Rea
     .eq("customer_id", user.id)
     .eq("status", "accepted")
   if (seenAt) acceptedQuery = acceptedQuery.gt("responded_at", seenAt)
-  const [{ count: acceptedCount }, signupUnfinished] = await Promise.all([
+  const [{ count: acceptedCount }, signupUnfinished, calendarOffers] = await Promise.all([
     acceptedQuery,
     profile.role === "customer" ? isOwnSignupUnfinished(supabase, user.id) : Promise.resolve(false),
+    profile.role === "customer" ? fetchCalendarOffers(createAdminClient(), user.id) : Promise.resolve([]),
   ])
 
   return (
@@ -58,6 +62,7 @@ export default async function CustomerLayout({ children }: { children: React.Rea
         {signupUnfinished && <FinishProfileBanner href="/register/customer" />}
         {children}
       </main>
+      <CalendarPrompt offers={calendarOffers} />
       <AutoRefresh />
       <HelpWidget />
     </div>

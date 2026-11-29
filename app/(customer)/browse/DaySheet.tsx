@@ -54,8 +54,8 @@ export function DaySheet({ days, active, model, todayStr, hasLocation, locationE
   const canAlert = suitable && !farAhead
   const watch = alerts?.watch
   const armed = !!watch && isArmed(watch)
-  // Offered when there's nobody to ask (or the host saved this day and may want news of it).
-  const offerNotify = canAlert && !armed && (areaClosed || freeList.length === 0 || !!watch?.group)
+  // Offered only when there is nobody to ask and no alert is already waiting.
+  const offerNotify = canAlert && !armed && (areaClosed || freeList.length === 0)
   // Part of a set of flexible days (saved, or being picked now).
   const flex = !!watch?.group || days.length > 1
 
