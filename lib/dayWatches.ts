@@ -20,8 +20,9 @@ export const WATCH_HORIZON_DAYS = 120
 // Waiting for an alert.
 export const isArmed = (w: DayWatch) => w.notify && !w.notified
 
-// The watches that still matter: not in the past, and not already answered by a confirmed
-// clean. One confirmed clean on any day of a flexible set answers the whole set.
+// The watches that still matter: not in the past, and not on a day with a confirmed clean. A
+// clean confirmed from a flexible set (it carries the set's id) answers the whole set; any
+// other clean only takes its own day.
 export function openWatches<T extends { date: string; group: string | null }>(
   watches: T[],
   confirmed: { date: string; groupId: string | null }[],
@@ -30,7 +31,6 @@ export function openWatches<T extends { date: string; group: string | null }>(
   const bookedDays = new Set(confirmed.map((b) => b.date))
   const doneGroups = new Set<string>()
   for (const b of confirmed) if (b.groupId) doneGroups.add(b.groupId)
-  for (const w of watches) if (w.group && bookedDays.has(w.date)) doneGroups.add(w.group)
   return watches.filter((w) => w.date >= today && !bookedDays.has(w.date) && !(w.group && doneGroups.has(w.group)))
 }
 

@@ -1,7 +1,8 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { israelToday } from '@/lib/adminAvailability'
 import { cleanersInReach, freeOn, loadCleanerSupply, type FreeRows, type ReachRow } from '@/lib/cleanerReach'
-import { openWatches } from '@/lib/dayWatches'
+import { addDays } from '@/lib/dateMath'
+import { openWatches, WATCH_HORIZON_DAYS } from '@/lib/dayWatches'
 import { geocodeAddress } from '@/lib/geocode'
 import { hostServiceArea } from '@/lib/localities/serviceArea'
 import { notify } from '@/lib/notifications'
@@ -46,11 +47,12 @@ export async function sendDayAlerts(admin: SupabaseClient, days?: string[], now:
   if (error || !armed || armed.length === 0) return 0
   const hostIds = Array.from(new Set((armed as { host_id: string }[]).map((r) => r.host_id)))
 
-  // Every upcoming watch of those hosts (a booking on one day of a flexible set closes it all).
+  // Every upcoming watch of those hosts, and their cleans: one confirmed from a flexible set
+  // closes it even after that day has passed, so bookings are read from further back.
   const [watchRes, hostRes, bookingRes] = await Promise.all([
     admin.from('host_day_watches').select('id, host_id, day, flex_group, notify, seen_cleaner_ids, notified_at').in('host_id', hostIds).gte('day', today).limit(5000),
     admin.from('customers').select('id, status, address, lat, lng').in('id', hostIds),
-    admin.from('bookings').select('customer_id, cleaner_id, scheduled_date, status, clean_group_id').in('customer_id', hostIds).gte('scheduled_date', today).limit(5000),
+    admin.from('bookings').select('customer_id, cleaner_id, scheduled_date, status, clean_group_id').in('customer_id', hostIds).gte('scheduled_date', addDays(today, -WATCH_HORIZON_DAYS)).limit(5000),
   ])
   const failed = watchRes.error ?? hostRes.error ?? bookingRes.error
   if (failed) throw new Error(failed.message)

@@ -139,6 +139,15 @@ describe('loading', () => {
     expect(blocks).toHaveLength(1500)
   })
 
+  it('does not show a host as looking once their flexible days were answered outside the month', async () => {
+    const set = tables() as ReturnType<typeof tables> & { host_day_watches: Record<string, unknown>[] }
+    set.host_day_watches = [{ id: 'w1', host_id: HOST, day: '2099-02-01', flex_group: 'g' }]
+    makeClient.mockReturnValue(fakeDb(set).client)
+    expect((await loadRange('2099-02-01', '2099-02-28')).blocks.map((b) => b.state)).toContain('waiting')
+    set.bookings = [{ id: 'b1', customer_id: HOST, cleaner_id: CLEANER, scheduled_date: '2099-01-31', scheduled_start: '09:00:00', duration_hours: 3, status: 'accepted', clean_group_id: 'g' }] as never
+    expect((await loadRange('2099-02-01', '2099-02-28')).blocks.map((b) => b.state)).not.toContain('waiting')
+  })
+
   it('fails loudly instead of showing an empty calendar', async () => {
     makeClient.mockReturnValue(fakeDb(tables(), ['bookings']).client)
     await expect(loadRange('2099-01-01', '2099-01-31')).rejects.toThrow('boom')

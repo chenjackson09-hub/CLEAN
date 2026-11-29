@@ -10,11 +10,14 @@ describe('openWatches', () => {
     expect(list.map((x) => x.date)).toEqual(['2026-10-10'])
   })
 
-  it('closes a whole flexible set once one of its days is booked, even one already past', () => {
-    const watches = [w('2026-10-08', 'g'), w('2026-10-14', 'g'), w('2026-10-15', 'g'), w('2026-10-16')]
-    expect(openWatches(watches, [{ date: '2026-10-08', groupId: null }], today).map((x) => x.date)).toEqual(['2026-10-16'])
-    // …or when the booking carries the set's id
-    expect(openWatches(watches, [{ date: '2026-11-01', groupId: 'g' }], today).map((x) => x.date)).toEqual(['2026-10-16'])
+  it('closes a whole flexible set once a clean sent from it is confirmed, even on a past day', () => {
+    const watches = [w('2026-10-14', 'g'), w('2026-10-15', 'g'), w('2026-10-16')]
+    expect(openWatches(watches, [{ date: '2026-10-08', groupId: 'g' }], today).map((x) => x.date)).toEqual(['2026-10-16'])
+  })
+
+  it('only takes the booked day from a set when the clean has nothing to do with it', () => {
+    const watches = [w('2026-10-14', 'g'), w('2026-10-15', 'g')]
+    expect(openWatches(watches, [{ date: '2026-10-14', groupId: null }], today).map((x) => x.date)).toEqual(['2026-10-15'])
   })
 
   it('is waiting only while asked and not yet told', () => {

@@ -7,6 +7,7 @@ import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { revalidatePath } from "next/cache";
 import { sendDayAlerts } from "@/lib/dayAlerts";
+import { afterResponse } from "@/lib/afterResponse";
 import { findSlotForBooking, restoreAvailability, restoreSlot } from "@/lib/availability";
 import { ensureBookingInConversation } from "@/lib/chat";
 import { findAffectedRequests, formatSlotTimes } from "@/lib/availabilityImpact";
@@ -293,12 +294,14 @@ export async function addAvailability(formData: FormData) {
   if (error) return { error: error.message };
 
   // Hosts waiting for a cleaner on this day hear about it now (the half-hourly job also checks).
-  // Never lets a failure here undo or block the cleaner's own change.
-  try {
-    await sendDayAlerts(createAdminClient(), [date]);
-  } catch (e) {
-    console.error("free-day alerts failed", e);
-  }
+  // Sent after the cleaner already has their answer; a failure never undoes their change.
+  await afterResponse(async () => {
+    try {
+      await sendDayAlerts(createAdminClient(), [date]);
+    } catch (e) {
+      console.error("free-day alerts failed", e);
+    }
+  });
 
   revalidatePath("/cleaner/availability");
   return { success: true };

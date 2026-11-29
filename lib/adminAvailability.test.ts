@@ -232,7 +232,7 @@ describe('days hosts saved while looking for a cleaner', () => {
   const booking = (scheduled_date: string, status: string, customer_id = 'h1') => ({
     customer_id, cleaner_id: 'c1', scheduled_date, scheduled_start: '09:00:00', duration_hours: 3, status, response_deadline: null,
   })
-  const build = (watches: ReturnType<typeof watch>[], bookings: ReturnType<typeof booking>[] = []) =>
+  const build = (watches: ReturnType<typeof watch>[], bookings: (ReturnType<typeof booking> & { clean_group_id?: string })[] = []) =>
     buildBlocks({ from: '2026-10-01', to: '2026-10-31', now, slots: [], weekly: [], bookings, watches })
 
   it('shows upcoming ones as waiting, never past ones', () => {
@@ -241,7 +241,7 @@ describe('days hosts saved while looking for a cleaner', () => {
 
   it('does not double a day the host already asked for, or one answered by a confirmed clean', () => {
     expect(build([watch('2026-10-12')], [booking('2026-10-12', 'pending')]).map((b) => b.state)).toEqual(['requested'])
-    expect(build([watch('2026-10-12', 'g'), watch('2026-10-13', 'g')], [booking('2026-10-12', 'accepted')]).filter((b) => b.state === 'waiting')).toEqual([])
+    expect(build([watch('2026-10-12', 'g'), watch('2026-10-13', 'g')], [{ ...booking('2026-10-12', 'accepted'), clean_group_id: 'g' }]).filter((b) => b.state === 'waiting')).toEqual([])
   })
 
   it('counts a looking host as having upcoming dates', () => {

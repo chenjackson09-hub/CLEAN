@@ -9,6 +9,8 @@ import { onlyListed } from '@/lib/listing'
 import { hostServiceArea } from '@/lib/localities/serviceArea'
 import { sortCleaners } from '@/lib/cleanerSearch'
 import { isDateStr } from '@/lib/dateMath'
+import { israelToday } from '@/lib/adminAvailability'
+import { WATCH_HORIZON_DAYS } from '@/lib/dayWatches'
 import { geocodeAddress } from '@/lib/geocode'
 import { cleanersInReach } from '@/lib/cleanerReach'
 import { fetchHostDayAlerts } from '@/lib/hostDayAlerts'
@@ -69,13 +71,14 @@ export default async function BrowsePage(props: { searchParams?: Promise<{ reboo
   const area = user ? await hostServiceArea(admin, user.id) : ({ state: 'open' } as const)
   const areaClosed = area.state === 'closed'
 
-  const today = new Date()
-  today.setHours(0, 0, 0, 0)
-  const todayStr = ymd(today)
+  // Today in Israel, not on the server's clock — the same date the save actions check against.
+  const todayStr = israelToday()
+  const [ty, tm, td] = todayStr.split('-').map(Number)
+  const today = new Date(ty, tm - 1, td)
 
   // ── The host's own bookings (pending / accepted / past), for the day markers ──
   const since = new Date(today)
-  since.setDate(since.getDate() - 60)
+  since.setDate(since.getDate() - WATCH_HORIZON_DAYS)
   const { data: bookingRows } = user
     ? await admin
         .from('bookings')

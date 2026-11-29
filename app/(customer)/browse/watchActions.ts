@@ -57,15 +57,31 @@ export async function saveDayWatch(input: {
       if (place) seen = freeForHost(days, place, await loadCleanerSupply(admin, days))
     }
 
+    // Just saving days must not switch off a notification the host already turned on.
+    const kept = new Map<string, { seen_cleaner_ids: string[] | null; notified_at: string | null }>()
+    if (!notify) {
+      const { data, error } = await admin
+        .from('host_day_watches')
+        .select('day, seen_cleaner_ids, notified_at')
+        .eq('host_id', host.id)
+        .eq('notify', true)
+        .in('day', days)
+      if (error) throw new Error(error.message)
+      for (const row of data ?? []) kept.set(row.day, row)
+    }
+
     const { error } = await admin.from('host_day_watches').upsert(
-      days.map((day) => ({
-        host_id: host.id,
-        day,
-        flex_group: group,
-        notify,
-        seen_cleaner_ids: seen.get(day) ?? [],
-        notified_at: null,
-      })),
+      days.map((day) => {
+        const old = kept.get(day)
+        return {
+          host_id: host.id,
+          day,
+          flex_group: group,
+          notify: notify || !!old,
+          seen_cleaner_ids: old?.seen_cleaner_ids ?? seen.get(day) ?? [],
+          notified_at: old?.notified_at ?? null,
+        }
+      }),
       { onConflict: 'host_id,day' },
     )
     if (error) throw new Error(error.message)

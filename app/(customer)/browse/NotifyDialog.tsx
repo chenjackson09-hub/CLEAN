@@ -6,6 +6,8 @@ type Props = {
   saved: boolean
   // The host has already allowed notifications, so there's nothing to approve.
   allowed: boolean
+  // The host's area isn't open yet, so nothing can be sent until it is.
+  areaClosed?: boolean
   // Some of the saved days already have a free cleaner.
   someFree: boolean
   busy: boolean
@@ -16,7 +18,7 @@ type Props = {
 
 // The approval message the first time a host asks to be notified, and the "tell you?"
 // question after saving flexible days.
-export function NotifyDialog({ saved, allowed, someFree, busy, failed, onYes, onNo }: Props) {
+export function NotifyDialog({ saved, allowed, areaClosed, someFree, busy, failed, onYes, onNo }: Props) {
   const { t } = useLanguage()
   const title = saved ? t('browse.askTitle') : t('browse.consentTitle')
 
@@ -27,6 +29,7 @@ export function NotifyDialog({ saved, allowed, someFree, busy, failed, onYes, on
         <h2 className="mt-1 text-center text-lg font-bold text-gray-900">{title}</h2>
         {saved && <p className="mt-2 text-center text-sm text-gray-700">{t('browse.askBody')}</p>}
         {!allowed && <p className="mt-2 text-center text-sm text-gray-700">{t('browse.consentBody')}</p>}
+        {areaClosed && <p className="mt-2 rounded-xl bg-amber-50 px-3 py-2 text-center text-xs text-amber-900">{t('browse.notifyOnClosed')}</p>}
         {saved && someFree && <p className="mt-2 rounded-xl bg-blue-50 px-3 py-2 text-center text-xs text-blue-900">{t('browse.alreadyFree')}</p>}
         {failed && <p role="alert" className="mt-2 text-center text-sm text-red-600">{t('browse.watchError')}</p>}
         <div className="mt-4 flex flex-col gap-2">

@@ -4,7 +4,8 @@ import { useLanguage } from '@/lib/i18n/LanguageContext'
 import { CleanerCard } from './CleanerCard'
 import { bookedHours, type DayModel, type HostBooking, type RebookInfo } from '@/lib/hostCalendar'
 import { shortName } from '@/lib/chatFormat'
-import { isArmed, type DayWatch } from '@/lib/dayWatches'
+import { addDays } from '@/lib/dateMath'
+import { isArmed, WATCH_HORIZON_DAYS, type DayWatch } from '@/lib/dayWatches'
 import type { CleanerResult } from '@/lib/types/cleaner'
 
 type Props = {
@@ -48,11 +49,15 @@ export function DaySheet({ days, active, model, todayStr, hasLocation, locationE
   // The cleaner who cancelled isn't offered again for the day they cancelled.
   const freeList = rebooking ? model.free.filter((e) => e.id !== rebooking.cleanerId) : model.free
   // Notifications need an address to match against, and are pointless once a clean is booked.
-  const canAlert = !!alerts && !past && hasLocation && !locationError && model.booked.length === 0
+  const suitable = !!alerts && !past && hasLocation && !locationError && model.booked.length === 0
+  const farAhead = active > addDays(todayStr, WATCH_HORIZON_DAYS)
+  const canAlert = suitable && !farAhead
   const watch = alerts?.watch
   const armed = !!watch && isArmed(watch)
   // Offered when there's nobody to ask (or the host saved this day and may want news of it).
   const offerNotify = canAlert && !armed && (areaClosed || freeList.length === 0 || !!watch?.group)
+  // Part of a set of flexible days (saved, or being picked now).
+  const flex = !!watch?.group || days.length > 1
 
   const chatIcon = (
     <svg xmlns="http://www.w3.org/2000/svg" className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
@@ -215,11 +220,13 @@ export function DaySheet({ days, active, model, todayStr, hasLocation, locationE
             </section>
           )}
 
+          {suitable && farAhead && <p className="text-sm text-gray-500">{t('browse.notifyTooFar')}</p>}
+
           {canAlert && (offerNotify || armed || watch?.group) && (
             <section className="space-y-2">
               {armed && (
                 <div className="rounded-xl bg-blue-50 px-4 py-3 text-sm text-blue-900">
-                  <p>🔔 {t(watch?.group ? 'browse.notifyOnFlex' : 'browse.notifyOn')}</p>
+                  <p>🔔 {t(areaClosed ? 'browse.notifyOnClosed' : watch?.group ? 'browse.notifyOnFlex' : 'browse.notifyOn')}</p>
                   <button type="button" disabled={alerts?.busy} onClick={alerts?.onStop} className="mt-1 font-semibold underline disabled:opacity-50">
                     {t('browse.notifyStop')}
                   </button>
@@ -232,7 +239,7 @@ export function DaySheet({ days, active, model, todayStr, hasLocation, locationE
                   onClick={alerts?.onNotify}
                   className="w-full rounded-full bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-blue-700 disabled:opacity-50"
                 >
-                  🔔 {t(watch?.group ? 'browse.notifyButtonFlex' : 'browse.notifyButton')}
+                  🔔 {t(flex ? 'browse.notifyButtonFlex' : 'browse.notifyButton')}
                 </button>
               )}
               {watch?.group && (

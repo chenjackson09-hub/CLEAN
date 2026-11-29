@@ -209,6 +209,67 @@ describe('HostCalendar "notify me"', () => {
     expect(cell('2026-10-21').className).not.toContain('ring-blue-500')
   })
 
+  // From June to October.
+  const toOctober = () => {
+    for (let i = 0; i < 4; i++) fireEvent.click(screen.getByRole('button', { name: '›' }))
+  }
+
+  it('does not offer it further ahead than it can be saved, and says why', () => {
+    render(<HostCalendar {...base} todayStr="2026-06-01" alerts={none} />)
+    toOctober()
+    fireEvent.click(cell('2026-10-25'))
+    expect(screen.queryByRole('button', { name: /Notify me/ })).not.toBeInTheDocument()
+    expect(screen.getByText(/days in the next 4 months/)).toBeInTheDocument()
+  })
+
+  it('stops flexible picking at the limits and explains them', () => {
+    const { unmount } = render(<HostCalendar {...base} todayStr="2026-06-01" alerts={none} />)
+    fireEvent.click(screen.getByRole('button', { name: 'Flexible days' }))
+    toOctober()
+    fireEvent.click(cell('2026-10-25'))
+    expect(screen.getByText('0 days selected')).toBeInTheDocument()
+    expect(screen.getByRole('alert')).toHaveTextContent('up to 31 days')
+    unmount()
+
+    render(<HostCalendar {...base} alerts={none} />)
+    fireEvent.click(screen.getByRole('button', { name: 'Flexible days' }))
+    for (let d = 5; d <= 31; d++) fireEvent.click(cell(`2026-10-${String(d).padStart(2, '0')}`))
+    fireEvent.click(screen.getByRole('button', { name: '›' }))
+    for (let d = 1; d <= 5; d++) fireEvent.click(cell(`2026-11-0${d}`))
+    expect(screen.getByText('31 days selected')).toBeInTheDocument()
+    expect(screen.getByRole('alert')).toBeInTheDocument()
+  })
+
+  it('"Notify me" from the cleaners sheet covers all the picked days', async () => {
+    render(<HostCalendar {...base} alerts={{ watches: [], allowed: true }} />)
+    fireEvent.click(screen.getByRole('button', { name: 'Flexible days' }))
+    fireEvent.click(cell('2026-10-25'))
+    fireEvent.click(cell('2026-10-26'))
+    fireEvent.click(screen.getByRole('button', { name: 'Find cleaners' }))
+    await click(/Notify me about these days/)
+    expect(mockSave.mock.calls[0][0]).toMatchObject({ days: ['2026-10-25', '2026-10-26'], notify: true })
+    expect(mockSave.mock.calls[0][0].group).toBeTruthy()
+  })
+
+  it('keeps an existing notification when the day is saved with others', async () => {
+    const watches = [{ date: '2026-10-25', group: null, notify: true, notified: false }]
+    render(<HostCalendar {...base} alerts={{ watches, allowed: true }} />)
+    fireEvent.click(screen.getByRole('button', { name: 'Flexible days' }))
+    fireEvent.click(cell('2026-10-25'))
+    fireEvent.click(cell('2026-10-26'))
+    await click('Save days')
+    await click('Not now')
+    expect(cell('2026-10-25').querySelector('[data-bell]')).not.toBeNull()
+    expect(cell('2026-10-26').querySelector('[data-bell]')).toBeNull()
+  })
+
+  it('tells a host in a closed area that alerts wait until it opens', () => {
+    const watches = [{ date: '2026-10-25', group: null, notify: true, notified: false }]
+    render(<HostCalendar {...base} areaClosed alerts={{ watches, allowed: true }} />)
+    fireEvent.click(cell('2026-10-25'))
+    expect(screen.getByText(/once your area is open/)).toBeInTheDocument()
+  })
+
   it('opens the day a notification points to', () => {
     render(<HostCalendar {...base} alerts={none} openDay="2026-10-20" />)
     expect(screen.getByRole('dialog', { name: /20 October/ })).toBeInTheDocument()

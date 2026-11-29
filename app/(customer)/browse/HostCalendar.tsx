@@ -6,7 +6,8 @@ import { useLanguage } from '@/lib/i18n/LanguageContext'
 import { DaySheet } from './DaySheet'
 import { NotifyDialog } from './NotifyDialog'
 import { clearDayWatch, saveDayWatch } from './watchActions'
-import { isArmed, openWatches, type DayWatch } from '@/lib/dayWatches'
+import { addDays } from '@/lib/dateMath'
+import { isArmed, openWatches, MAX_DAYS_PER_SAVE, WATCH_HORIZON_DAYS, type DayWatch } from '@/lib/dayWatches'
 import type { HostDayAlerts } from '@/lib/hostDayAlerts'
 import { bookedHours, buildDayModel, openFrameDates, type DayAvailEntry, type HostBooking, type RebookInfo } from '@/lib/hostCalendar'
 import type { CleanerResult } from '@/lib/types/cleaner'
@@ -51,6 +52,8 @@ export function HostCalendar({ areaClosed, todayStr, hasLocation, locationError,
   const [frameMode, setFrameMode] = useState(false)
   const [frameDays, setFrameDays] = useState<string[]>([])
   const [frameId, setFrameId] = useState<string | undefined>(undefined)
+  // The host tried to pick more days, or days further ahead, than can be saved.
+  const [limited, setLimited] = useState(false)
   const [sheet, setSheet] = useState<{ days: string[]; active: string } | null>(() =>
     liveRebook ? { days: [liveRebook.date], active: liveRebook.date } : null,
   )
@@ -115,10 +118,14 @@ export function HostCalendar({ areaClosed, todayStr, hasLocation, locationError,
     }
   }
 
+  // The same rule as the server: just saving days keeps a notification that is already on.
   const remember = (days: string[], group: string | null, notify: boolean) =>
     setSaved((prev) => [
       ...prev.filter((w) => !days.includes(w.date)),
-      ...days.map((date) => ({ date, group, notify, notified: false })),
+      ...days.map((date) => {
+        const old = notify ? undefined : prev.find((w) => w.date === date && w.notify)
+        return { date, group, notify: notify || !!old, notified: old?.notified ?? false }
+      }),
     ])
 
   function turnOn(days: string[], group: string | null, consent: boolean) {
@@ -134,8 +141,11 @@ export function HostCalendar({ areaClosed, todayStr, hasLocation, locationError,
 
   // "Notify me" in a day's sheet: straight away once allowed, otherwise the approval first.
   function notifyDay(date: string) {
-    const group = watches.get(date)?.group ?? null
-    const days = group ? groupDays(group) : [date]
+    // In flexible mode "these days" are the ones picked right now.
+    const picked = frameMode && frameDays.includes(date)
+    const savedGroup = watches.get(date)?.group ?? null
+    const group = picked ? (frameId ?? null) : savedGroup
+    const days = picked ? frameDays : savedGroup ? groupDays(savedGroup) : [date]
     setFailed(false)
     if (allowed) void turnOn(days, group, false)
     else setAsk({ days, group, saved: false })
@@ -190,6 +200,8 @@ export function HostCalendar({ areaClosed, todayStr, hasLocation, locationError,
   function setMode(next: boolean) {
     setFrameMode(next)
     setFrameDays([])
+    setLimited(false)
+    setFailed(false)
     setFrameId(next ? crypto.randomUUID() : undefined)
   }
 
@@ -200,11 +212,16 @@ export function HostCalendar({ areaClosed, todayStr, hasLocation, locationError,
       return
     }
     if (date < todayStr) return
-    setFrameDays((prev) => (prev.includes(date) ? prev.filter((d) => d !== date) : [...prev, date].sort()))
+    const adding = !frameDays.includes(date)
+    const tooMany = !!alerts && adding && (frameDays.length >= MAX_DAYS_PER_SAVE || date > addDays(todayStr, WATCH_HORIZON_DAYS))
+    setLimited(tooMany)
+    if (tooMany) return
+    setFrameDays((prev) => (adding ? [...prev, date].sort() : prev.filter((d) => d !== date)))
   }
 
   function closeSheet() {
     setSheet(null)
+    setFailed(false)
     // A request may have just been sent — refresh what the calendar shows. When
     // re-requesting a cancelled clean, also drop ?rebook so the details aren't reused.
     if (liveRebook || openDay) router.replace('/browse')
@@ -314,7 +331,7 @@ export function HostCalendar({ areaClosed, todayStr, hasLocation, locationError,
               <span className="text-sm font-semibold text-blue-900">{t('browse.frameSelected', { n: frameDays.length })}</span>
               <span className="flex gap-2">
                 {frameDays.length > 0 && (
-                  <button type="button" onClick={() => setFrameDays([])} className="text-sm text-blue-700 underline">{t('browse.frameClear')}</button>
+                  <button type="button" onClick={() => { setFrameDays([]); setLimited(false) }} className="text-sm text-blue-700 underline">{t('browse.frameClear')}</button>
                 )}
                 {alerts && (
                   <button
@@ -336,6 +353,7 @@ export function HostCalendar({ areaClosed, todayStr, hasLocation, locationError,
                 </button>
               </span>
             </div>
+            {limited && <p role="alert" className="mt-1 text-xs text-amber-800">{t('browse.frameLimit', { n: MAX_DAYS_PER_SAVE })}</p>}
             {failed && !ask && <p role="alert" className="mt-1 text-xs text-red-600">{t('browse.watchError')}</p>}
           </div>
         )}
@@ -366,7 +384,10 @@ export function HostCalendar({ areaClosed, todayStr, hasLocation, locationError,
               : undefined
           }
           rebook={liveRebook}
-          onPick={(day) => setSheet({ days: sheet.days, active: day })}
+          onPick={(day) => {
+            setFailed(false)
+            setSheet({ days: sheet.days, active: day })
+          }}
           onClose={closeSheet}
           onRequestSent={() => router.refresh()}
         />
@@ -376,6 +397,7 @@ export function HostCalendar({ areaClosed, todayStr, hasLocation, locationError,
         <NotifyDialog
           saved={ask.saved}
           allowed={allowed}
+          areaClosed={areaClosed}
           someFree={ask.days.some((d) => buildDayModel(d, bookings, dayAvail).free.length > 0)}
           busy={busy}
           failed={failed}

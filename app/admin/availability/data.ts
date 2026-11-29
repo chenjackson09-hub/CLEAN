@@ -68,6 +68,19 @@ async function readWatches(admin: SupabaseClient, from: string, to: string, host
   }
 }
 
+// A clean confirmed from a flexible set answers the whole set, even when its day is outside
+// the dates being read — so those cleans are fetched as well. Nothing outside the range is
+// ever drawn.
+async function answeringBookings(admin: SupabaseClient, watches: WatchRow[], from: string, to: string): Promise<BookingRow[]> {
+  const groups = Array.from(new Set(watches.flatMap((w) => (w.flex_group ? [w.flex_group] : []))))
+  const rows = await inChunks(groups, (chunk) =>
+    readAll<BookingRow>((a, b) =>
+      admin.from('bookings').select(BOOKING_COLUMNS).in('clean_group_id', chunk).in('status', ['accepted', 'completed']).order('id').range(a, b),
+    ),
+  )
+  return rows.filter((r) => r.scheduled_date < from || r.scheduled_date > to)
+}
+
 type RoleRow = { id: string; status: string | null }
 
 // Turns cleaners/customers rows into people. `listedOnly` leaves out suspended, rejected and
@@ -128,7 +141,8 @@ async function upcomingRecords(admin: SupabaseClient, today: string) {
     ),
     readWatches(admin, today, '2999-12-31'),
   ])
-  return { slots, weekly, bookings, watches }
+  const answered = await answeringBookings(admin, watches, today, '2999-12-31')
+  return { slots, weekly, bookings: [...bookings, ...answered], watches }
 }
 
 export type MissingCounts = Record<PersonRole, number>
@@ -193,7 +207,8 @@ export async function loadRange(from: string, to: string): Promise<RangeData> {
     ),
     readWatches(admin, from, to),
   ])
-  const blocks = buildBlocks({ from, to, now: Date.now(), slots, weekly, bookings, watches })
+  const answered = await answeringBookings(admin, watches, from, to)
+  const blocks = buildBlocks({ from, to, now: Date.now(), slots, weekly, bookings: [...bookings, ...answered], watches })
 
   const ids = Array.from(new Set(blocks.map((b) => b.personId)))
   const roleRows = (table: 'cleaners' | 'customers') =>
@@ -254,7 +269,8 @@ export async function loadPerson(userId: string, month: string): Promise<PersonA
       ),
       isCleaner ? Promise.resolve([] as WatchRow[]) : readWatches(admin, from, to, userId),
     ])
-    return buildBlocks({ from, to, now: Date.now(), slots, weekly, bookings, watches }).filter((b) => b.personId === userId)
+    const answered = await answeringBookings(admin, watches, from, to)
+    return buildBlocks({ from, to, now: Date.now(), slots, weekly, bookings: [...bookings, ...answered], watches }).filter((b) => b.personId === userId)
   }
 
   const [monthBlocks, upcoming] = await Promise.all([read(range.from, range.to), read(today, horizon)])
