@@ -265,7 +265,7 @@ export default async function BrowsePage(props: { searchParams?: Promise<{ reboo
             hourly_rate: c.hourly_rate ?? 0,
             years_experience: c.years_experience ?? 0,
             languages: (c.languages ?? []) as string[],
-            area: extractArea((c as { address?: string | null }).address ?? '') ?? undefined,
+            area: towns.get(c.id)?.he ?? extractArea((c as { address?: string | null }).address ?? '') ?? undefined,
             area_en: towns.get(c.id)?.en,
             distance_km: distanceById.get(c.id) ?? 0,
             rating_avg: (c as { rating_avg?: number | null }).rating_avg ?? null,

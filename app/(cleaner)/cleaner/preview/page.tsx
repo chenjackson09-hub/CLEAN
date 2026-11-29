@@ -8,6 +8,7 @@ import type { CleanerResult } from "@/lib/types/cleaner";
 import type { Lang } from "@/lib/lang";
 import { t } from "@/lib/lang";
 import { computeProfileMissing, profileCompletionPct } from "@/lib/profileCompleteness";
+import { ageFromBirthdate } from "@/lib/age";
 import { extractArea } from "@/lib/bookingArea";
 import { fetchCleanerAreas } from "@/lib/localities/areaNames";
 import { fetchCindyVerified } from "@/lib/cindyVerified";
@@ -70,14 +71,14 @@ export default async function PreviewPage() {
     hourly_rate: cleaner?.hourly_rate ?? 0,
     years_experience: cleaner?.years_experience ?? 0,
     languages: (cleaner?.languages ?? []) as string[],
-    area: extractArea(cleaner?.address ?? '') ?? undefined,
+    area: town?.he ?? extractArea(cleaner?.address ?? '') ?? undefined,
     area_en: town?.en,
     distance_km: 0,
     rating_avg: cleaner?.rating_avg ?? null,
     rating_count: cleaner?.rating_count ?? 0,
     min_hours: cleaner?.min_hours ?? null,
     max_hours: cleaner?.max_hours ?? null,
-    birthdate: cleaner?.birthdate ?? null,
+    age: ageFromBirthdate(cleaner?.birthdate),
     cleaning_categories: (cleaner?.cleaning_categories ?? []) as string[],
     cleaning_category_other: cleaner?.cleaning_category_other ?? null,
     match_preferences: (cleaner?.match_preferences ?? []) as string[],

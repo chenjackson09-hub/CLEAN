@@ -1,6 +1,8 @@
 import { notFound } from 'next/navigation'
-import { createClient } from '@/lib/supabase/server'
+import { createClient, getCurrentUser } from '@/lib/supabase/server'
 import { createAdminClient } from '@/lib/supabase/admin'
+import { isAdmin } from '@/app/admin/requireAdmin'
+import { ageFromBirthdate } from '@/lib/age'
 import { CleanerProfile } from './CleanerProfile'
 import { extractArea } from '@/lib/bookingArea'
 import { fetchCleanerAreas } from '@/lib/localities/areaNames'
@@ -17,6 +19,8 @@ type Props = {
 export default async function CleanerProfilePage(props: Props) {
   const params = await props.params
   const searchParams = await props.searchParams
+  if (!(await getCurrentUser())) notFound()
+  const viewerIsAdmin = await isAdmin()
   const supabase = await createClient()
   const admin = createAdminClient()
 
@@ -29,11 +33,12 @@ export default async function CleanerProfilePage(props: Props) {
     { data: weeklyAvailability },
     { data: dateAvailability },
   ] = await Promise.all([
-    supabase
+    // Read with the service role: who may see this profile is checked below, and only what is
+    // built below leaves the server (the age and town, not the birth date or address).
+    admin
       .from('cleaners')
-      .select('id, address, bio, service_types, hourly_rate, years_experience, languages, rating_avg, rating_count, cleans_completed, min_hours, max_hours, birthdate, cleaning_categories, cleaning_category_other, match_preferences, match_preference_other, has_car, gas_return_enabled, gas_return_rate')
+      .select('id, status, address, bio, service_types, hourly_rate, years_experience, languages, rating_avg, rating_count, cleans_completed, min_hours, max_hours, birthdate, cleaning_categories, cleaning_category_other, match_preferences, match_preference_other, has_car, gas_return_enabled, gas_return_rate')
       .eq('id', params.id)
-      .neq('status', 'rejected')
       .single(),
     admin
       .from('profiles')
@@ -56,7 +61,9 @@ export default async function CleanerProfilePage(props: Props) {
       .gte('date', today),
   ])
 
-  if (error || !cleaner) notFound()
+  // The service role sees every row, so the rule lives here: approved cleaners only, except
+  // for an admin reviewing a sign-up.
+  if (error || !cleaner || (!viewerIsAdmin && cleaner.status !== 'approved')) notFound()
 
   // A concrete duration carried over from the browse search locks the booking
   // form's duration field. "Not sure" (duration=any) or unset leaves it editable.
@@ -75,7 +82,7 @@ export default async function CleanerProfilePage(props: Props) {
     hourly_rate: cleaner.hourly_rate ?? 0,
     years_experience: cleaner.years_experience ?? 0,
     languages: (cleaner.languages ?? []) as string[],
-    area: extractArea((cleaner as { address?: string | null }).address ?? '') ?? undefined,
+    area: town?.he ?? extractArea((cleaner as { address?: string | null }).address ?? '') ?? undefined,
     area_en: town?.en,
     distance_km: 0,
     rating_avg: (cleaner as { rating_avg?: number | null }).rating_avg ?? null,
@@ -83,7 +90,7 @@ export default async function CleanerProfilePage(props: Props) {
     cleans_completed: (cleaner as { cleans_completed?: number }).cleans_completed ?? 0,
     min_hours: (cleaner as { min_hours?: number | null }).min_hours ?? null,
     max_hours: (cleaner as { max_hours?: number | null }).max_hours ?? null,
-    birthdate: (cleaner as { birthdate?: string | null }).birthdate ?? null,
+    age: ageFromBirthdate((cleaner as { birthdate?: string | null }).birthdate),
     cleaning_categories: ((cleaner as { cleaning_categories?: string[] }).cleaning_categories ?? []) as string[],
     cleaning_category_other: (cleaner as { cleaning_category_other?: string | null }).cleaning_category_other ?? null,
     match_preferences: ((cleaner as { match_preferences?: string[] }).match_preferences ?? []) as string[],

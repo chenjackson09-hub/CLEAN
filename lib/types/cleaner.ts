@@ -37,7 +37,8 @@ export type CleanerResult = {
   max_hours?: number | null
   // Richer profile fields from the redesigned signup (migration 0018) — all
   // optional/additive, purely for display. Not read by any matching/filter logic.
-  birthdate?: string | null
+  // Worked out on the server: the birth date itself is never sent to a browser.
+  age?: number | null
   cleaning_categories?: string[]
   cleaning_category_other?: string | null
   match_preferences?: string[]

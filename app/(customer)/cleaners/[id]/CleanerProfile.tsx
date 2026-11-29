@@ -41,16 +41,6 @@ function IconClock({ className = 'w-5 h-5' }: { className?: string }) {
   return <svg xmlns="http://www.w3.org/2000/svg" className={className} {...ICON}><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" /></svg>
 }
 
-function ageFromBirthdate(birthdate: string | null | undefined): number | null {
-  if (!birthdate) return null
-  const birth = new Date(birthdate)
-  const today = new Date()
-  let age = today.getFullYear() - birth.getFullYear()
-  const mDiff = today.getMonth() - birth.getMonth()
-  if (mDiff < 0 || (mDiff === 0 && today.getDate() < birth.getDate())) age--
-  return age
-}
-
 export function CleanerProfile({ cleaner, gallery = [], weeklyAvailability = [], dateAvailability = [], presetDate, presetAddress, presetDuration, presetAvailFrom, presetAvailTo, cleanGroupId, bookingDisabled = false, completionPct, missingSummary, editHref, reviews = [] }: {
   cleaner: CleanerResult
   gallery?: string[]
@@ -83,7 +73,7 @@ export function CleanerProfile({ cleaner, gallery = [], weeklyAvailability = [],
   const { t, lang } = useLanguage()
   const router = useRouter()
   const initial = cleaner.full_name.charAt(0).toUpperCase()
-  const age = ageFromBirthdate(cleaner.birthdate)
+  const age = cleaner.age ?? null
   const [bioOpen, setBioOpen] = useState(false)
 
   // Availability badges shown next to the "Book {name}" header — the cleaner's
