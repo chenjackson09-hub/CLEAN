@@ -43,7 +43,7 @@ export function AvailabilityNotice({ bookingId, name, times }: { bookingId: stri
           onClick={() => answer('keep')}
           aria-label={t('bookingCard.noticeKeep')}
           title={t('bookingCard.noticeKeep')}
-          className="w-10 h-10 rounded-full bg-green-600 text-white text-lg font-bold hover:bg-green-700 disabled:opacity-50"
+          className="w-10 h-10 rounded-xl bg-green-600 text-white text-lg font-bold hover:bg-green-700 disabled:opacity-50"
         >
           ✓
         </button>
@@ -53,7 +53,7 @@ export function AvailabilityNotice({ bookingId, name, times }: { bookingId: stri
           onClick={() => answer('cancel')}
           aria-label={t('bookingCard.noticeCancel')}
           title={t('bookingCard.noticeCancel')}
-          className="w-10 h-10 rounded-full bg-red-600 text-white text-lg font-bold hover:bg-red-700 disabled:opacity-50"
+          className="w-10 h-10 rounded-xl bg-red-600 text-white text-lg font-bold hover:bg-red-700 disabled:opacity-50"
         >
           ✕
         </button>

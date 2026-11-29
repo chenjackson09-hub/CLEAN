@@ -57,7 +57,7 @@ export function UpcomingCleanRow({
         trailing={
           <div className="text-end">
             {!inStrip && (
-              <span className="inline-block rounded-full bg-blue-50 px-2 py-0.5 text-[11px] font-semibold text-blue-700 whitespace-nowrap">
+              <span className="text-[13.5px] font-semibold text-green-800 whitespace-nowrap">
                 {countdownLabel(daysUntil, lang)}
               </span>
             )}
@@ -119,7 +119,7 @@ export function PastCleanRow({
         subtitle={detailLine(booking, t("req_h"), lang)}
         trailing={
           cancelled ? (
-            <span className="inline-block rounded-full bg-gray-200 px-2 py-0.5 text-[11px] font-semibold text-gray-600 whitespace-nowrap">
+            <span className="text-[13.5px] font-semibold text-gray-600 whitespace-nowrap">
               {t("dash_cancelled")}
             </span>
           ) : !completed ? (

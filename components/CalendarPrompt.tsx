@@ -49,7 +49,7 @@ export function CalendarPrompt({ offers }: { offers: CalendarOffer[] }) {
 
   return (
     <div className="fixed inset-0 z-[55] flex items-center justify-center bg-black/50 px-4">
-      <div role="alertdialog" aria-label={title} className="w-full max-w-sm rounded-2xl bg-white p-5 text-center shadow-2xl">
+      <div role="alertdialog" aria-label={title} className="w-full max-w-sm rounded-3xl bg-white p-5 text-center shadow-2xl">
         <p aria-hidden="true" className="text-3xl">📅</p>
         <h2 className="mt-1 text-lg font-bold text-gray-900">{title}</h2>
         <p className="mt-2 text-sm font-semibold text-gray-900">
@@ -68,7 +68,7 @@ export function CalendarPrompt({ offers }: { offers: CalendarOffer[] }) {
             fullWidth
           />
         </div>
-        <button type="button" onClick={done} className="mt-3 w-full rounded-full px-4 py-2 text-sm font-semibold text-gray-500 hover:bg-gray-50">
+        <button type="button" onClick={done} className="mt-3 w-full rounded-xl px-4 py-2 text-sm font-semibold text-gray-500 hover:bg-gray-50">
           {opened ? t('calendarAsk.done') : t('calendarAsk.notNow')}
         </button>
       </div>

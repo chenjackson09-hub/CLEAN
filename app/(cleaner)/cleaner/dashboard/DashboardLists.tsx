@@ -58,13 +58,13 @@ export default function DashboardLists({
   const historyOpen = showPast || query.trim() !== "";
 
   return (
-    <>
+    <div className="max-w-xl mx-auto px-2 sm:px-0 pb-8">
       <DashboardGreeting name={name} />
 
-      <div className="relative mb-5 shrink-0">
+      <div className="relative mb-6 shrink-0">
         <svg
           xmlns="http://www.w3.org/2000/svg"
-          className="w-5 h-5 absolute top-1/2 -translate-y-1/2 start-3.5 text-gray-400 pointer-events-none"
+          className="w-[18px] h-[18px] absolute top-1/2 -translate-y-1/2 start-3 text-gray-500 pointer-events-none"
           fill="none"
           viewBox="0 0 24 24"
           stroke="currentColor"
@@ -78,17 +78,19 @@ export default function DashboardLists({
           onChange={(e) => setQuery(e.target.value)}
           placeholder={t("dash_search_placeholder")}
           aria-label={t("dash_search_placeholder")}
-          className="w-full rounded-2xl border border-gray-200 bg-white ps-11 pe-4 py-2.5 text-base text-gray-700 placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-400"
+          className="w-full rounded-xl bg-gray-100 ps-10 pe-4 py-2.5 text-base text-gray-900 placeholder:text-gray-500 focus:outline-none focus:ring-2 focus:ring-blue-500"
         />
       </div>
 
       {waitingRequests > 0 && !query && (
         <Link
           href="/cleaner/requests"
-          className="mb-4 flex items-center justify-between gap-3 rounded-2xl bg-amber-50 px-4 py-3 text-sm font-semibold text-amber-900 ring-1 ring-amber-200 hover:bg-amber-100"
+          className="mb-6 flex items-center justify-between gap-3 rounded-xl bg-amber-100 px-3.5 py-3 text-[15px] font-bold text-amber-700 hover:bg-amber-200"
         >
           <span>{waitingRequests === 1 ? t("dash_waiting_one") : t("dash_waiting_many", { n: waitingRequests })}</span>
-          <span aria-hidden>→</span>
+          <svg aria-hidden viewBox="0 0 24 24" className="w-[18px] h-[18px] shrink-0 rtl:rotate-180" fill="none" stroke="currentColor" strokeWidth={2.2}>
+            <path strokeLinecap="round" strokeLinejoin="round" d="M9 5l7 7-7 7" />
+          </svg>
         </Link>
       )}
 
@@ -131,13 +133,15 @@ export default function DashboardLists({
             type="button"
             onClick={() => setShowPast((o) => !o)}
             aria-expanded={historyOpen}
-            className="flex items-center gap-1 px-1 text-xs font-semibold text-gray-500 uppercase tracking-wide"
+            className="flex items-center gap-1.5 text-[15px] font-semibold text-gray-700"
           >
             {t("dash_past_count", { n: history.length })}
-            <span aria-hidden>{historyOpen ? "▴" : "▾"}</span>
+            <svg aria-hidden viewBox="0 0 24 24" className={`w-4 h-4 transition-transform ${historyOpen ? "rotate-180" : ""}`} fill="none" stroke="currentColor" strokeWidth={2}>
+              <path strokeLinecap="round" strokeLinejoin="round" d="M6 9l6 6 6-6" />
+            </svg>
           </button>
           {historyOpen && (
-            <div className="mt-1.5 max-h-[40vh] overflow-y-auto overscroll-contain rounded-2xl bg-white shadow-sm divide-y divide-gray-100">
+            <div className="mt-2 max-h-[40vh] overflow-y-auto overscroll-contain border-y border-gray-200 divide-y divide-gray-200">
               {history.map((b) => (
                 <PastCleanRow key={b.id} booking={b} todayStr={todayStr} hourlyRate={hourlyRate} />
               ))}
@@ -145,8 +149,8 @@ export default function DashboardLists({
           )}
         </section>
       ) : toComplete.length === 0 ? (
-        <p className="px-1 text-xs text-gray-400">{query ? noResults : t("dash_past_count", { n: 0 })}</p>
+        <p className="text-sm text-gray-500">{query ? noResults : t("dash_past_count", { n: 0 })}</p>
       ) : null}
-    </>
+    </div>
   );
 }

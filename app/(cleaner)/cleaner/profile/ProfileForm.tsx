@@ -303,7 +303,7 @@ export default function ProfileForm({ profile, cleaner, onSaved, center = null, 
         <span className="block text-base font-medium text-gray-700 mb-2">{t("prof_service_types")}</span>
         <div className="flex flex-wrap gap-2">
           {CLEANER_SERVICES.map((s) => s.value).map((cat) => (
-            <label key={cat} className={`px-3 py-1.5 rounded-full border text-sm cursor-pointer ${cleaningCategories.includes(cat) ? "border-blue-500 bg-blue-50 text-blue-700" : "border-gray-300 text-gray-700"}`}>
+            <label key={cat} className={`px-3 py-1.5 rounded-md border text-sm cursor-pointer ${cleaningCategories.includes(cat) ? "border-blue-500 bg-blue-50 text-blue-700" : "border-gray-300 text-gray-700"}`}>
               <input
                 type="checkbox"
                 name="cleaning_categories"
@@ -406,7 +406,7 @@ export default function ProfileForm({ profile, cleaner, onSaved, center = null, 
           <span className="block text-base font-medium text-gray-700 mb-1">{t("prof_weekly_freq")}</span>
           <div className="flex gap-1.5 flex-wrap items-center">
             {[1, 2, 3, 4, 5, 6, 7].map((n) => (
-              <label key={n} className={`w-9 h-9 flex items-center justify-center rounded-full border text-sm cursor-pointer ${freqType === "num" && freqVal === n ? "border-blue-500 bg-blue-50 text-blue-700" : "border-gray-300 text-gray-700"}`}>
+              <label key={n} className={`w-9 h-9 flex items-center justify-center rounded-lg border text-sm cursor-pointer ${freqType === "num" && freqVal === n ? "border-blue-500 bg-blue-50 text-blue-700" : "border-gray-300 text-gray-700"}`}>
                 <input
                   type="radio"
                   name="freq_val"
@@ -424,11 +424,11 @@ export default function ProfileForm({ profile, cleaner, onSaved, center = null, 
             <input type="hidden" name="freq_type" value={freqType} />
           </div>
           <div className="flex gap-2 mt-2">
-            <label className={`px-3 py-1.5 rounded-full border text-sm cursor-pointer ${freqType === "monthly" ? "border-blue-500 bg-blue-50 text-blue-700" : "border-gray-300 text-gray-700"}`}>
+            <label className={`px-3 py-1.5 rounded-md border text-sm cursor-pointer ${freqType === "monthly" ? "border-blue-500 bg-blue-50 text-blue-700" : "border-gray-300 text-gray-700"}`}>
               <input type="radio" name="freq_type_monthly" checked={freqType === "monthly"} onChange={() => setFreqType("monthly")} className="sr-only" />
               A few times a month
             </label>
-            <label className={`px-3 py-1.5 rounded-full border text-sm cursor-pointer ${freqType === "other" ? "border-blue-500 bg-blue-50 text-blue-700" : "border-gray-300 text-gray-700"}`}>
+            <label className={`px-3 py-1.5 rounded-md border text-sm cursor-pointer ${freqType === "other" ? "border-blue-500 bg-blue-50 text-blue-700" : "border-gray-300 text-gray-700"}`}>
               <input type="radio" name="freq_type_other" checked={freqType === "other"} onChange={() => setFreqType("other")} className="sr-only" />
               Other
             </label>

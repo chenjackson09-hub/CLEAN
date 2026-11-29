@@ -60,7 +60,7 @@ export default async function RequestsPage() {
         <p className="mt-1 text-base text-gray-500">{t(lang, "req_empty_hint")}</p>
         <Link
           href="/cleaner/availability"
-          className="mt-5 inline-flex items-center rounded-full bg-blue-600 px-5 py-2.5 text-base font-semibold text-white hover:bg-blue-700 transition-colors"
+          className="mt-5 inline-flex items-center rounded-xl bg-blue-600 px-5 py-2.5 text-base font-semibold text-white hover:bg-blue-700 transition-colors"
         >
           {t(lang, "req_empty_cta")}
         </Link>
@@ -89,15 +89,15 @@ export default async function RequestsPage() {
   const list = Array.from(groups.values());
 
   return (
-    <div className="max-w-3xl mx-auto pt-4">
-      <h1 className="text-2xl font-bold text-gray-900">{t(lang, "req_title")}</h1>
-      <p className="text-sm text-gray-500 mb-4">{t(lang, "req_subtitle")}</p>
+    <div className="max-w-3xl mx-auto px-2 sm:px-0 pt-4">
+      <h1 className="text-[26px] leading-tight font-bold tracking-tight text-gray-900">{t(lang, "req_title")}</h1>
+      <p className="text-sm text-gray-500 mb-6">{t(lang, "req_subtitle")}</p>
 
-      <h2 className="flex items-center gap-2 px-1 mb-1.5 text-xs font-semibold text-gray-500 uppercase tracking-wide">
+      <h2 className="flex items-center gap-1.5 mb-1.5 text-[15px] font-bold text-gray-900">
         {t(lang, "req_awaiting")}
-        <span className="rounded-full bg-gray-200 px-1.5 py-0.5 text-[10px] text-gray-600 normal-case">{list.length}</span>
+        <span className="font-normal text-gray-500">({list.length})</span>
       </h2>
-      <div className="rounded-2xl bg-white shadow-sm divide-y divide-gray-100 overflow-hidden">
+      <div className="border-y border-gray-200 divide-y divide-gray-200">
         {list.map((g) => (
           <RequestGroupRow key={g.key} group={g} homeInfo={homeInfoMap.get(g.customerId) ?? null} hourlyRate={hourlyRate} />
         ))}

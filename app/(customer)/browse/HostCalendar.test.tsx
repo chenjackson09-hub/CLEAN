@@ -42,8 +42,8 @@ describe('HostCalendar', () => {
   it('shows a booked day in green with the whole block, and requested days as asked', () => {
     render(<HostCalendar {...base} />)
     expect(within(cell('2026-10-15')).getByText('9-15')).toBeInTheDocument()
-    expect(cell('2026-10-15').className).toContain('bg-green-100')
-    expect(cell('2026-10-16').className).toContain('bg-orange-100')
+    expect(cell('2026-10-15').className).toContain('bg-green-600')
+    expect(cell('2026-10-16').className).toContain('bg-amber-100')
   })
 
   it('opens the day sheet with the booked cleaner linking to their profile and chat', () => {

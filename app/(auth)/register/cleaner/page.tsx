@@ -442,7 +442,7 @@ export default function CleanerRegisterPage() {
             <p className={sub}>{tr("s4Sub")}</p>
             {SERVICE_GROUPS.map((g) => (
               <div key={g.group} className="mb-4">
-                <p className="text-xs font-semibold uppercase tracking-wide text-gray-400 mb-2">{tr(g.key)}</p>
+                <p className="text-sm font-semibold text-gray-500 mb-2">{tr(g.key)}</p>
                 <div className="flex gap-1.5 flex-wrap">
                   {CLEANER_SERVICES.filter((s) => s.group === g.group).map((s) => (
                     <Chip key={s.value} selected={answers.services.includes(s.value)} onClick={() => toggle("services", s.value)}>{tr(s.key)}</Chip>
@@ -566,7 +566,7 @@ export default function CleanerRegisterPage() {
             <PreviewSection title={tr("previewServices")} editLabel={tr("edit")} onEdit={() => editSection("services")}>
               <div className="flex gap-1.5 flex-wrap">
                 {answers.services.map((s) => (
-                  <span key={s} className="px-2.5 py-1 rounded-full bg-gray-100 text-xs text-gray-700">{s === "Other" ? answers.serviceOtherText || serviceLabel(s) : serviceLabel(s)}</span>
+                  <span key={s} className="px-2.5 py-1 rounded-md bg-gray-100 text-xs text-gray-700">{s === "Other" ? answers.serviceOtherText || serviceLabel(s) : serviceLabel(s)}</span>
                 ))}
               </div>
             </PreviewSection>

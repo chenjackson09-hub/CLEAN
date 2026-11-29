@@ -73,9 +73,9 @@ describe('ChatView', () => {
 
   it('right-aligns host messages in #E8E4DC and left-aligns cleaner messages in white', () => {
     renderChat('host')
-    expect(screen.getByText('It is 4821').className).toContain('bg-[#E8E4DC]')
+    expect(screen.getByText('It is 4821').className).toContain('bg-blue-50')
     expect(screen.getByText('It is 4821').parentElement?.className).toContain('items-end')
-    expect(screen.getByText('Entry code?').className).toContain('bg-white')
+    expect(screen.getByText('Entry code?').className).toContain('bg-gray-100')
     expect(screen.getByText('Entry code?').parentElement?.className).toContain('items-start')
   })
 
@@ -93,7 +93,7 @@ describe('ChatView', () => {
     expect(screen.queryByText(/Upcoming Clean/)).not.toBeInTheDocument()
     expect(screen.queryByText(/Clean Completed/)).not.toBeInTheDocument()
     expect(screen.getByText('Entry code?')).toBeInTheDocument()
-    expect(screen.getAllByText(/^—.*—$/).length).toBeGreaterThan(0) // the message's day divider stays
+    expect(document.querySelectorAll('[data-divider]').length).toBeGreaterThan(0) // the message's day divider stays
     expect(localStorage.getItem('chatHideBookings')).toBe('1')
     await userEvent.click(screen.getByRole('button', { name: 'Show booking summaries' }))
     expect(screen.getByText(/Upcoming Clean/)).toBeInTheDocument()

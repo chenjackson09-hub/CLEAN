@@ -75,8 +75,8 @@ function VerifyForm() {
 
   if (!email) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-gray-50 px-4">
-        <div className="w-full max-w-md bg-white rounded-2xl shadow p-8 text-center">
+      <div className="min-h-screen flex items-center justify-center bg-white px-7 py-8">
+        <div className="w-full max-w-sm text-center">
           <p className="text-sm text-gray-600 mb-4">{t("auth.verify.noEmail")}</p>
           <Link href="/register" className="text-blue-600 hover:underline text-sm">{t("auth.verify.startOver")}</Link>
         </div>
@@ -85,13 +85,13 @@ function VerifyForm() {
   }
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gray-50 px-4">
-      <div className="w-full max-w-md bg-white rounded-2xl shadow p-8">
-        <div className="flex items-center justify-between mb-2">
+    <div className="min-h-screen flex items-center justify-center bg-white px-7 py-8">
+      <div className="w-full max-w-sm">
+        <div className="flex items-center justify-between mb-9">
           <BrandMark />
           <LanguageToggle />
         </div>
-        <h1 className="text-2xl font-bold text-gray-900 mb-2">{t("auth.verify.title")}</h1>
+        <h1 className="text-[26px] leading-tight font-bold text-gray-900 mb-2">{t("auth.verify.title")}</h1>
         <p className="text-sm text-gray-600 mb-6">{t("auth.verify.subtitle", { email })}</p>
 
         <form onSubmit={handleSubmit} className="space-y-4">
@@ -108,17 +108,17 @@ function VerifyForm() {
               onChange={(e) => { setCode(e.target.value.replace(/[^0-9 ]/g, "")); if (error) setError(null); }}
               disabled={loading}
               dir="ltr"
-              className="w-full border border-gray-300 rounded-lg px-3 py-3 text-center text-2xl tracking-[0.4em] focus:outline-none focus:ring-2 focus:ring-blue-500 disabled:bg-gray-50"
+              className="w-full border border-gray-300 rounded-xl px-3 py-3 text-center text-2xl tracking-[0.4em] focus:outline-none focus:ring-2 focus:ring-blue-500 disabled:bg-gray-50"
             />
           </div>
 
-          {error && <p className="text-sm text-red-600 bg-red-50 rounded-lg px-3 py-2">{error}</p>}
-          {info && !error && <p className="text-sm text-green-700 bg-green-50 rounded-lg px-3 py-2">{info}</p>}
+          {error && <p className="text-sm text-red-600 bg-red-50 rounded-xl px-3 py-2">{error}</p>}
+          {info && !error && <p className="text-sm text-green-700 bg-green-50 rounded-xl px-3 py-2">{info}</p>}
 
           <button
             type="submit"
             disabled={loading || code.replace(/\s+/g, "").length < 6}
-            className="w-full bg-blue-600 text-white rounded-lg py-2.5 text-sm font-medium hover:bg-blue-700 disabled:opacity-50 transition-colors"
+            className="w-full bg-blue-600 text-white rounded-xl py-3 text-base font-bold hover:bg-blue-700 disabled:opacity-50 transition-colors"
           >
             {loading ? t("auth.verify.verifying") : t("auth.verify.verify")}
           </button>

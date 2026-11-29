@@ -179,7 +179,7 @@ export default function HelpWidget() {
           role="dialog"
           aria-label={t.title}
           style={panelStyle}
-          className="fixed z-30 w-[calc(100vw-2rem)] max-w-sm rounded-2xl border border-gray-200 bg-white shadow-2xl print:hidden"
+          className="fixed z-30 w-[calc(100vw-2rem)] max-w-sm rounded-3xl border border-gray-200 bg-white shadow-2xl print:hidden"
         >
           <div className="flex items-start justify-between gap-3 border-b border-gray-100 p-4">
             <div>
@@ -249,9 +249,9 @@ export default function HelpWidget() {
           onPointerCancel={onPointerUp}
           style={pos ? { left: pos.x, top: pos.y, touchAction: "none" } : { touchAction: "none" }}
           aria-label={t.open}
-          className={`fixed z-30 flex h-11 w-11 sm:h-14 sm:w-14 opacity-90 cursor-grab items-center justify-center rounded-full bg-blue-600 text-white shadow-lg transition-transform hover:scale-105 hover:bg-blue-700 active:scale-95 active:cursor-grabbing print:hidden ${pos ? "" : "bottom-[calc(1rem+env(safe-area-inset-bottom))] end-4"}`}
+          className={`fixed z-30 flex h-11 w-11 sm:h-14 sm:w-14 cursor-grab items-center justify-center rounded-full border border-gray-200 bg-white text-gray-900 shadow-lg transition-transform hover:bg-gray-50 active:scale-95 active:cursor-grabbing print:hidden ${pos ? "" : "bottom-[calc(1rem+env(safe-area-inset-bottom))] end-4"}`}
         >
-          <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5 sm:h-7 sm:w-7" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+          <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5 sm:h-6 sm:w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.8}>
             <path strokeLinecap="round" strokeLinejoin="round" d="M8.228 9c.549-1.165 2.03-2 3.772-2 2.21 0 4 1.343 4 3 0 1.4-1.278 2.575-3.006 2.907-.542.104-.994.54-.994 1.093m0 3h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
           </svg>
         </button>

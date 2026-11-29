@@ -41,14 +41,14 @@ function Countdown({ deadline }: { deadline: string }) {
   }
   const text = (label.kind === "hours" ? t("req_to_accept_h") : t("req_to_accept_m")).replace("{n}", String(label.n));
   const tone =
-    label.tone === "calm" ? "text-gray-500" : label.tone === "soon" ? "text-orange-500" : "text-red-600 font-semibold";
+    label.tone === "calm" ? "text-gray-500" : label.tone === "soon" ? "text-amber-700" : "text-red-600 font-semibold";
   return <span className={`text-xs font-medium whitespace-nowrap ${tone}`}>{text}</span>;
 }
 
 function Avatar({ url, name, size }: { url: string | null; name: string; size: number }) {
   return (
     <div
-      className="shrink-0 rounded-full bg-blue-100 overflow-hidden flex items-center justify-center text-blue-600 font-bold"
+      className="shrink-0 rounded-full bg-gray-100 overflow-hidden flex items-center justify-center text-gray-700 font-semibold"
       style={{ width: size, height: size }}
     >
       {url ? (
@@ -128,16 +128,16 @@ export default function RequestGroupRow({
       <button
         type="button"
         onClick={() => setOpen(true)}
-        className="w-full flex items-center gap-3 px-3 py-3 text-start hover:bg-gray-50 transition-colors"
+        className="w-full flex items-center gap-3.5 py-3 text-start hover:bg-gray-50 transition-colors"
       >
         <Avatar url={group.avatarUrl} name={group.name} size={44} />
         <span className="min-w-0 flex-1">
-          <span className="block font-semibold text-gray-900 truncate">{group.name}</span>
+          <span className="block text-[16.5px] font-semibold text-gray-900 truncate">{group.name}</span>
           <span className="block text-sm text-gray-500 truncate">{subtitle}</span>
         </span>
         <span className="shrink-0 text-end">
           {group.bookings.length > 1 && (
-            <span className="block mb-0.5 rounded-full bg-blue-50 px-2 py-0.5 text-[11px] font-semibold text-blue-700 whitespace-nowrap">
+            <span className="block mb-0.5 text-[13.5px] font-semibold text-blue-700 whitespace-nowrap">
               {t("req_days_n").replace("{n}", String(group.bookings.length))}
             </span>
           )}
@@ -148,23 +148,23 @@ export default function RequestGroupRow({
       {open && (
         <div className="fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4" onClick={close}>
           <div
-            className="bg-white rounded-2xl shadow-2xl w-full max-w-md max-h-[92vh] overflow-y-auto"
+            className="bg-white rounded-3xl shadow-2xl w-full max-w-md max-h-[92vh] overflow-y-auto"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="flex items-center justify-between gap-3 px-5 pt-5 pb-3">
+            <div className="flex items-center justify-between gap-3 ps-5 pe-3 pt-4 pb-3">
               <div className="flex items-center gap-3 min-w-0">
                 <Avatar url={group.avatarUrl} name={group.name} size={48} />
                 <div className="min-w-0">
                   <h2 className="text-xl font-bold text-gray-900 truncate">{group.name}</h2>
                   <Link
                     href={`/cleaner/customers/${group.customerId}`}
-                    className="inline-flex items-center rounded-full bg-blue-600 px-2.5 py-0.5 text-xs font-semibold text-white hover:bg-blue-700"
+                    className="inline-block text-sm font-semibold text-blue-700 underline underline-offset-[3px] hover:text-blue-900"
                   >
                     {t("req_view_profile")}
                   </Link>
                 </div>
               </div>
-              <button onClick={close} aria-label={t("nav_cancel")} className="text-2xl leading-none text-gray-400 hover:text-gray-700">
+              <button onClick={close} aria-label={t("nav_cancel")} className="w-11 h-11 shrink-0 self-start rounded-xl text-xl leading-none text-gray-700 hover:bg-gray-100">
                 ✕
               </button>
             </div>
@@ -175,7 +175,7 @@ export default function RequestGroupRow({
                 <p className="text-gray-600">{t("req_accepted_body").replace("{name}", group.name)}</p>
                 <Link
                   href={`/cleaner/chat/${group.customerId}`}
-                  className="block w-full rounded-full bg-blue-600 py-3 text-lg font-semibold text-white hover:bg-blue-700"
+                  className="block w-full rounded-xl bg-blue-600 py-3 text-[17px] font-bold text-white hover:bg-blue-700"
                 >
                   {t("req_open_chat")}
                 </Link>
@@ -190,14 +190,14 @@ export default function RequestGroupRow({
                   otherUserId={group.customerId}
                   fullWidth
                 />
-                <button onClick={close} className="w-full rounded-full bg-gray-100 py-3 text-lg font-semibold text-gray-700 hover:bg-gray-200">
+                <button onClick={close} className="w-full rounded-xl border border-field bg-white py-3 text-[17px] font-bold text-gray-900 hover:bg-gray-100">
                   {t("req_done")}
                 </button>
               </div>
             ) : selected ? (
-              <div className="px-5 pb-5 space-y-4">
+              <div className="px-5 pb-3">
                 {remaining.length > 1 && (
-                  <div>
+                  <div className="border-t border-gray-200 py-3">
                     <p className="text-sm font-bold text-gray-900 mb-1.5">{t("req_days_title")}</p>
                     <div className="flex flex-wrap gap-2">
                       {remaining.map((b) => (
@@ -209,8 +209,9 @@ export default function RequestGroupRow({
                             setConfirmingDecline(false);
                             setError(null);
                           }}
-                          className={`rounded-full px-3 py-1.5 text-sm font-semibold transition-colors ${
-                            b.id === selected.id ? "bg-blue-600 text-white" : "bg-gray-100 text-gray-700 hover:bg-gray-200"
+                          aria-pressed={b.id === selected.id}
+                          className={`flex-1 min-h-10 whitespace-nowrap rounded-lg border px-3 py-1.5 text-sm font-bold transition-colors ${
+                            b.id === selected.id ? "border-blue-600 bg-blue-600 text-white" : "border-field bg-white text-gray-900 hover:bg-gray-100"
                           }`}
                         >
                           {dayLabel(b)} · {b.scheduled_start.slice(0, 5)}
@@ -221,16 +222,17 @@ export default function RequestGroupRow({
                   </div>
                 )}
 
-                <BookingRequestSummary
-                  data={buildBookingSummaryData(selected, homeInfo, hourlyRate)}
-                  cleanerName={group.name}
-                  lang={lang}
-                  readerIsHost={false}
-                />
+                <div className="border-t border-gray-200 py-3">
+                  <BookingRequestSummary
+                    data={buildBookingSummaryData(selected, homeInfo, hourlyRate)}
+                    cleanerName={group.name}
+                    lang={lang}
+                    readerIsHost={false}
+                  />
+                  {selected.duration_flexible && <p className="mt-3 text-sm font-semibold text-red-600">{t("req_duration_not_sure")}</p>}
+                </div>
 
-                {selected.duration_flexible && <p className="text-sm font-semibold text-red-600">{t("req_duration_not_sure")}</p>}
-
-                <div>
+                <div className="border-t border-gray-200 py-3">
                   <p className="text-sm font-bold text-gray-900 mb-0.5">{t("req_address")}</p>
                   <p className="text-base text-gray-700">{selected.address}</p>
                 </div>
@@ -238,7 +240,7 @@ export default function RequestGroupRow({
                 {error && <p className="text-base text-red-600 bg-red-50 rounded-xl px-4 py-3">{error}</p>}
 
                 {/* Pinned to the bottom of the modal so Accept/Decline never scroll out of reach. */}
-                <div className="sticky bottom-0 -mx-5 border-t border-gray-100 bg-white px-5 pt-3 pb-1">
+                <div className="sticky bottom-0 -mx-5 border-t border-gray-200 bg-white px-5 pt-3 pb-1">
                 {confirmingDecline ? (
                     <div className="space-y-2">
                       <p className="text-sm text-gray-600 text-center">{t("req_decline_confirm")}</p>
@@ -246,14 +248,14 @@ export default function RequestGroupRow({
                         <button
                           onClick={() => setConfirmingDecline(false)}
                           disabled={!!loading}
-                          className="flex-1 rounded-full bg-gray-100 py-3 text-lg font-semibold text-gray-700 hover:bg-gray-200 disabled:opacity-50"
+                          className="flex-1 min-h-[50px] rounded-xl border border-field bg-white py-3 text-[17px] font-bold text-gray-900 hover:bg-gray-100 disabled:opacity-50"
                         >
                           {t("req_decline_no")}
                         </button>
                         <button
                           onClick={() => respond("declined")}
                           disabled={!!loading}
-                          className="flex-1 rounded-full bg-red-500 py-3 text-lg font-semibold text-white hover:bg-red-600 disabled:opacity-50"
+                          className="flex-1 min-h-[50px] rounded-xl bg-red-600 py-3 text-[17px] font-bold text-white hover:bg-red-700 disabled:opacity-50"
                         >
                           {loading === "declined" ? t("req_declining") : t("req_decline_yes")}
                         </button>
@@ -264,14 +266,14 @@ export default function RequestGroupRow({
                       <button
                         onClick={() => respond("accepted")}
                         disabled={!!loading}
-                        className="flex-1 rounded-full bg-green-600 py-3 text-lg font-semibold text-white hover:bg-green-700 disabled:opacity-50"
+                        className="flex-1 min-h-[50px] rounded-xl bg-green-600 py-3 text-[17px] font-bold text-white hover:bg-green-700 disabled:opacity-50"
                       >
                         {loading === "accepted" ? t("req_accepting") : t("req_accept")}
                       </button>
                       <button
                         onClick={() => setConfirmingDecline(true)}
                         disabled={!!loading}
-                        className="flex-1 rounded-full bg-red-500 py-3 text-lg font-semibold text-white hover:bg-red-600 disabled:opacity-50"
+                        className="flex-1 min-h-[50px] rounded-xl border border-field bg-white py-3 text-[17px] font-bold text-red-600 hover:bg-red-50 disabled:opacity-50"
                       >
                         {t("req_decline")}
                       </button>

@@ -85,7 +85,7 @@ export default function HomePhotosManager() {
     <section className="rounded-2xl bg-white shadow-sm ring-1 ring-gray-100 p-4" aria-labelledby="home-photos-title">
       <div className="flex flex-wrap items-center gap-2">
         <h2 id="home-photos-title" className="text-base font-semibold text-gray-900">{t("homePhotos.title")}</h2>
-        <span className="text-xs rounded-full bg-blue-50 text-blue-700 px-2 py-0.5">{t("homePhotos.optional")}</span>
+        <span className="text-xs rounded-md bg-blue-50 text-blue-700 px-2 py-0.5">{t("homePhotos.optional")}</span>
       </div>
       <p className="text-sm text-gray-600 mt-1">{t("homePhotos.why")}</p>
       <p className="text-sm text-gray-800 bg-gray-50 rounded-xl px-3 py-2 mt-2">

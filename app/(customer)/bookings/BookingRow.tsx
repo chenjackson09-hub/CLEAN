@@ -32,7 +32,7 @@ export function BookingRow({ booking, todayStr }: { booking: BookingResult; toda
   const days = daysBetween(todayStr, booking.scheduled_date)
 
   const bar =
-    booking.status === 'pending' ? 'border-orange-300'
+    booking.status === 'pending' ? 'border-amber-300'
     : booking.status === 'accepted' && !stale ? 'border-green-500'
     : 'border-gray-200'
   const quiet = booking.status !== 'pending' && !(booking.status === 'accepted' && !stale)
@@ -40,17 +40,17 @@ export function BookingRow({ booking, todayStr }: { booking: BookingResult; toda
   // The single status on the right.
   let status: React.ReactNode = null
   if (booking.status === 'accepted' && !stale) {
-    status = <span className="text-xs font-semibold text-green-700">{countdownLabel(days, l)}</span>
+    status = <span className="text-[13.5px] font-semibold text-green-800">{countdownLabel(days, l)}</span>
   } else if (booking.status === 'pending') {
-    status = <span className="text-xs font-semibold text-orange-600">{t('bookings.awaitingReply')}</span>
+    status = <span className="text-[13.5px] font-semibold text-amber-700">{t('bookings.awaitingReply')}</span>
   } else if (booking.status === 'completed') {
     status = booking.my_rating
       ? <StarRatingDisplay value={booking.my_rating} showNumber={false} size="sm" />
-      : <span className="text-xs font-semibold text-blue-600">{t('bookings.rate')}</span>
+      : <span className="text-[13.5px] font-semibold text-blue-700">{t('bookings.rate')}</span>
   } else if (cancelledClean) {
-    status = <span className="text-xs font-semibold text-gray-500">{t('bookings.tagCancelled')}</span>
+    status = <span className="text-[13.5px] font-semibold text-gray-600">{t('bookings.tagCancelled')}</span>
   } else if (stale) {
-    status = <span className="text-xs font-semibold text-gray-500">{t('bookings.tagPast')}</span>
+    status = <span className="text-[13.5px] font-semibold text-gray-600">{t('bookings.tagPast')}</span>
   }
 
   // A second line only when there is something worth saying about the state.
@@ -65,22 +65,22 @@ export function BookingRow({ booking, todayStr }: { booking: BookingResult; toda
     cancelledClean && booking.cancelled_by === 'cleaner' && booking.scheduled_date >= todayStr
 
   return (
-    <div className="space-y-1.5">
+    <div className={`space-y-1.5 ${canRebook || (booking.status === 'pending' && booking.availability_notice) ? 'pb-3' : ''}`}>
       <button
         type="button"
         onClick={() => setOpen(true)}
-        className={`w-full text-start flex items-center gap-3 rounded-2xl bg-white border-s-4 ${bar} shadow-sm p-3 hover:shadow-md transition-shadow ${quiet ? 'opacity-80' : ''}`}
+        className={`w-full text-start flex items-center gap-3 border-s-[3px] ${bar} ps-3 py-3 hover:bg-gray-50 transition-colors ${quiet ? 'opacity-80' : ''}`}
       >
         {booking.cleaner_avatar_url ? (
           // eslint-disable-next-line @next/next/no-img-element
           <img src={booking.cleaner_avatar_url} alt="" className="w-11 h-11 rounded-full object-cover shrink-0" />
         ) : (
-          <div className="w-11 h-11 rounded-full bg-blue-100 flex items-center justify-center font-bold text-blue-600 shrink-0">
+          <div className="w-11 h-11 rounded-full bg-gray-100 flex items-center justify-center font-semibold text-gray-700 shrink-0">
             {booking.cleaner_name.trim().charAt(0).toUpperCase() || '?'}
           </div>
         )}
         <div className="min-w-0 flex-1">
-          <p className="font-semibold text-gray-900 truncate">{name}</p>
+          <p className="text-[16.5px] font-semibold text-gray-900 truncate">{name}</p>
           <p className="text-sm text-gray-500 truncate">
             {shortDateLabel(booking.scheduled_date, l)} · {booking.scheduled_start.slice(0, 5)} · {t('bookings.aboutHours', { n: String(booking.duration_hours) })}
           </p>
@@ -100,7 +100,7 @@ export function BookingRow({ booking, todayStr }: { booking: BookingResult; toda
       {canRebook && (
         <Link
           href={`/browse?rebook=${booking.id}`}
-          className="ms-3 inline-block rounded-full bg-gray-900 px-4 py-1.5 text-xs font-semibold text-white hover:bg-gray-700"
+          className="ms-3 inline-block rounded-lg bg-blue-600 px-4 py-2 text-sm font-bold text-white hover:bg-blue-700"
         >
           {t('bookingCard.findAnother')}
         </Link>

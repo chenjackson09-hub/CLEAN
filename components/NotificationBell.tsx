@@ -39,7 +39,7 @@ function NotificationAvatar({ item }: { item: Item }) {
   const name = typeof item.data?.name === "string" ? item.data.name.trim() : "";
   const isSystem = item.kind.startsWith("account_") || !name;
   return (
-    <span className="relative shrink-0 w-11 h-11 rounded-full overflow-hidden bg-blue-100 flex items-center justify-center text-blue-600 font-bold">
+    <span className="relative shrink-0 w-11 h-11 rounded-full overflow-hidden bg-gray-100 flex items-center justify-center text-gray-700 font-bold">
       {avatar ? (
         <Image src={avatar} alt="" width={44} height={44} className="object-cover w-full h-full" />
       ) : isSystem ? (
@@ -194,15 +194,15 @@ export default function NotificationBell({
         onClick={onToggle}
         aria-label={unread > 0 ? `${s.bell} (${unread})` : s.bell}
         aria-expanded={open}
-        className={`relative w-9 h-9 rounded-full flex items-center justify-center border transition-colors ${
-          open ? "bg-blue-50 border-blue-200 text-blue-700" : "border-gray-200 text-gray-600 hover:bg-gray-100"
+        className={`relative w-10 h-10 rounded-xl flex items-center justify-center text-gray-900 transition-colors ${
+          open ? "bg-gray-100" : "hover:bg-gray-100"
         }`}
       >
-        <svg xmlns="http://www.w3.org/2000/svg" className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+        <svg xmlns="http://www.w3.org/2000/svg" className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.8}>
           <path strokeLinecap="round" strokeLinejoin="round" d="M15 17h5l-1.4-1.4A2 2 0 0118 14.2V11a6 6 0 10-12 0v3.2a2 2 0 01-.6 1.4L4 17h5m6 0a3 3 0 11-6 0" />
         </svg>
         {unread > 0 && (
-          <span className="absolute -top-1 -end-1 min-w-[18px] h-[18px] px-1 flex items-center justify-center text-[10px] font-bold text-white bg-red-600 rounded-full">
+          <span className="absolute top-1 end-1 min-w-[18px] h-[18px] px-1 flex items-center justify-center text-[10px] font-bold text-white bg-red-600 rounded-full">
             {unread > 99 ? "99+" : unread}
           </span>
         )}
@@ -234,8 +234,8 @@ export default function NotificationBell({
                   type="button"
                   onClick={() => setFilter(f)}
                   aria-pressed={filter === f}
-                  className={`rounded-full px-3.5 py-1.5 text-sm font-semibold transition-colors ${
-                    filter === f ? "bg-blue-50 text-blue-700" : "text-gray-700 hover:bg-gray-100"
+                  className={`rounded-lg px-3.5 py-1.5 text-sm font-semibold transition-colors ${
+                    filter === f ? "bg-gray-100 text-gray-900" : "text-gray-600 hover:bg-gray-100"
                   }`}
                 >
                   {f === "all" ? s.all : s.unread}

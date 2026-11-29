@@ -27,7 +27,7 @@ export default function WelcomeBubble({ name }: { name: string }) {
 
   return (
     <div className="px-6 md:px-0 md:w-[45vw] md:mx-auto mb-2">
-      <div className="relative bg-white border border-gray-200 rounded-2xl shadow-lg p-4">
+      <div className="relative bg-white border border-gray-200 rounded-2xl p-4">
         <button
           type="button"
           onClick={dismiss}

@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
+import Image from "next/image";
 import AlreadyInstalledConfirm from "@/components/AlreadyInstalledConfirm";
 import InstallGuide from "@/components/InstallGuide";
 import { useLanguage } from "@/lib/i18n/LanguageContext";
@@ -9,8 +10,7 @@ import { LanguageToggle } from "@/lib/i18n/LanguageToggle";
 import { markInstalledHere, useInstall, wasInstalledHere } from "@/lib/installState";
 
 // The first screen at the website's address for someone who is not signed in:
-//   1. a splash with the app icon (a "C" for now — it is the same picture as the home-screen icon,
-//      public/icons/icon-512.png, so replacing that file changes this too) and the name,
+//   1. a splash with the logo (public/brand/cindy-mark.svg) and the name, on cream,
 //   2. "Welcome to Cindy!": install the app on the Home Screen (recommended) or continue online.
 //      The person has to pick one.
 //        - Continue online → goes to the login page. NOT remembered: the welcome screen shows again
@@ -93,7 +93,7 @@ export default function Welcome({ signedIn = false }: { signedIn?: boolean }) {
   };
 
   return (
-    <div className="min-h-screen bg-gray-50 flex flex-col items-center justify-center px-6">
+    <div className="min-h-screen bg-cream flex flex-col items-center justify-center px-6">
       {phase !== "splash" && (
         <div className="absolute top-4 end-4">
           <LanguageToggle />
@@ -102,35 +102,33 @@ export default function Welcome({ signedIn = false }: { signedIn?: boolean }) {
 
       {phase === "splash" && (
         <div
-          className={`flex flex-col items-center gap-4 transition-all duration-500 ease-out motion-reduce:transition-none ${leaving ? "scale-95 opacity-0" : "scale-100 opacity-100"}`}
+          className={`flex flex-col items-center gap-6 transition-all duration-500 ease-out motion-reduce:transition-none ${leaving ? "scale-95 opacity-0" : "scale-100 opacity-100"}`}
           aria-label="Cindy"
         >
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/icons/icon-512.png" alt="" className="cindy-pop h-28 w-28 rounded-[28px] shadow-lg" />
-          <p className="cindy-fade text-4xl font-bold tracking-tight text-gray-900">Cindy</p>
+          <Image src="/brand/cindy-mark.svg" alt="" width={142} height={80} priority className="cindy-pop" />
+          <p className="cindy-fade text-[38px] leading-none font-bold tracking-tight text-gray-900">Cindy</p>
         </div>
       )}
 
       {phase === "choose" && (
         <div className="cindy-rise w-full max-w-sm text-center">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/icons/icon-192.png" alt="" className="mx-auto mb-5 h-16 w-16 rounded-2xl shadow" />
-          <h1 className="text-2xl font-bold text-gray-900">{t("welcome.title")}</h1>
-          <p className="mt-2 text-sm text-gray-600">{t("welcome.subtitle")}</p>
+          <Image src="/brand/cindy-mark.svg" alt="" width={100} height={56} priority className="mx-auto mb-7" />
+          <h1 className="text-[28px] leading-tight font-bold tracking-tight text-gray-900">{t("welcome.title")}</h1>
+          <p className="mt-1.5 text-base text-gray-700">{t("welcome.subtitle")}</p>
 
           <button
             type="button"
             onClick={install}
-            className="relative mt-8 w-full rounded-2xl bg-blue-600 px-4 py-4 text-start text-white shadow hover:bg-blue-700"
+            className="mt-9 w-full rounded-2xl bg-blue-600 px-[18px] py-4 text-start text-white hover:bg-blue-700"
           >
-            <span className="block pe-24 text-base font-semibold">{t("welcome.install")}</span>
-            <span className="mt-0.5 block text-xs text-blue-100">{t("welcome.installHint")}</span>
-            <span className="absolute end-3 top-3 rounded-full bg-white px-2 py-0.5 text-[11px] font-bold text-blue-700">{t("welcome.recommended")}</span>
+            <span className="block text-[12.5px] font-bold text-blue-200">{t("welcome.recommended")}</span>
+            <span className="mt-0.5 block text-[17px] font-bold leading-snug">{t("welcome.install")}</span>
+            <span className="mt-0.5 block text-sm text-blue-100">{t("welcome.installHint")}</span>
           </button>
           <button
             type="button"
             onClick={continueOnline}
-            className="mt-3 w-full rounded-2xl border border-gray-300 bg-white px-4 py-4 text-base font-semibold text-gray-800 hover:bg-gray-100"
+            className="mt-2.5 w-full min-h-[54px] rounded-2xl border border-field bg-white px-4 py-3 text-[17px] font-bold text-gray-900 hover:bg-gray-100"
           >
             {t("welcome.online")}
           </button>
@@ -139,8 +137,7 @@ export default function Welcome({ signedIn = false }: { signedIn?: boolean }) {
 
       {phase === "installed" && (
         <div className="cindy-rise w-full max-w-sm text-center">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/icons/icon-192.png" alt="" className="mx-auto mb-5 h-16 w-16 rounded-2xl shadow" />
+          <Image src="/brand/cindy-mark.svg" alt="" width={100} height={56} priority className="mx-auto mb-7" />
           <h1 className="text-2xl font-bold text-gray-900">{t("welcome.installedTitle")}</h1>
           <p className="mt-3 text-base text-gray-700">{t("welcome.installedBody")}</p>
           <button type="button" onClick={continueOnline} className="mt-8 text-sm text-gray-500 underline">

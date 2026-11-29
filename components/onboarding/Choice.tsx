@@ -7,7 +7,7 @@ const OFF = "border-gray-300 bg-white text-gray-700"
 
 export function Chip({ selected, onClick, children }: { selected: boolean; onClick: () => void; children: ReactNode }) {
   return (
-    <button type="button" aria-pressed={selected} onClick={onClick} className={`px-3 py-1.5 rounded-full border text-sm ${selected ? ON : OFF}`}>
+    <button type="button" aria-pressed={selected} onClick={onClick} className={`px-3 py-1.5 rounded-lg border text-sm ${selected ? ON : OFF}`}>
       {children}
     </button>
   )
@@ -27,9 +27,9 @@ export function Stepper({ value, onChange, min = 0, max = 50, step = 1, stepFn, 
   const set = (next: number) => onChange(String(Math.min(max, Math.max(min, next))))
   return (
     <div className="inline-flex items-center gap-2" role="group" aria-label={label}>
-      <button type="button" aria-label={`${label} −`} onClick={() => set(n === null ? min : stepFn ? stepFn(n, -1) : n - step)} className="w-9 h-9 rounded-full border border-gray-300 text-lg leading-none text-gray-700 hover:bg-gray-50">−</button>
+      <button type="button" aria-label={`${label} −`} onClick={() => set(n === null ? min : stepFn ? stepFn(n, -1) : n - step)} className="w-9 h-9 rounded-xl border border-gray-300 text-lg leading-none text-gray-700 hover:bg-gray-50">−</button>
       <span className="min-w-[5.5rem] text-center text-base font-semibold text-gray-900">{n === null ? "–" : format ? format(n) : n}{!format && suffix ? ` ${suffix}` : ""}</span>
-      <button type="button" aria-label={`${label} +`} onClick={() => set(n === null ? Math.max(min, step) : stepFn ? stepFn(n, 1) : n + step)} className="w-9 h-9 rounded-full border border-gray-300 text-lg leading-none text-gray-700 hover:bg-gray-50">+</button>
+      <button type="button" aria-label={`${label} +`} onClick={() => set(n === null ? Math.max(min, step) : stepFn ? stepFn(n, 1) : n + step)} className="w-9 h-9 rounded-xl border border-gray-300 text-lg leading-none text-gray-700 hover:bg-gray-50">+</button>
     </div>
   )
 }

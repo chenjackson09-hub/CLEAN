@@ -22,18 +22,18 @@ export default function ConversationListView({
 }) {
   const s = STRINGS[useDocLang()];
   return (
-    <div className="max-w-xl mx-auto">
-      <h1 className="text-2xl font-bold text-gray-900 mb-4">{s.title}</h1>
+    <div className="max-w-xl mx-auto px-2 sm:px-0 pt-4">
+      <h1 className="text-[26px] leading-tight font-bold tracking-tight text-gray-900 mb-4">{s.title}</h1>
       {rows.length === 0 ? (
-        <p className="text-sm text-gray-500 bg-white rounded-2xl shadow-sm p-6 text-center">{s.empty}</p>
+        <p className="border-y border-gray-200 text-sm text-gray-500 py-6 text-center">{s.empty}</p>
       ) : (
-        <ul className="bg-white rounded-2xl shadow-sm divide-y divide-gray-100 overflow-hidden">
+        <ul className="border-y border-gray-200 divide-y divide-gray-200">
           {rows.map((r) => {
             const name = role === "host" ? shortName(r.name) : r.name;
             return (
               <li key={r.otherId}>
-                <Link href={`${basePath}/${r.otherId}`} className="flex items-center gap-3 px-4 py-3 hover:bg-gray-50">
-                  <div className="w-11 h-11 rounded-full bg-blue-100 overflow-hidden shrink-0 flex items-center justify-center text-blue-600 font-bold">
+                <Link href={`${basePath}/${r.otherId}`} className="flex items-center gap-3.5 py-3 hover:bg-gray-50">
+                  <div className="w-11 h-11 rounded-full bg-gray-100 overflow-hidden shrink-0 flex items-center justify-center text-gray-700 font-semibold">
                     {r.avatarUrl ? (
                       <Image src={r.avatarUrl} alt="" width={44} height={44} className="object-cover w-full h-full" />
                     ) : (
@@ -41,7 +41,7 @@ export default function ConversationListView({
                     )}
                   </div>
                   <div className="min-w-0">
-                    <p className="font-semibold text-gray-900 truncate">{name}</p>
+                    <p className="text-[16.5px] font-semibold text-gray-900 truncate">{name}</p>
                     <p className="text-sm text-gray-500 truncate">{r.lastBody ?? s.noMessages}</p>
                   </div>
                 </Link>

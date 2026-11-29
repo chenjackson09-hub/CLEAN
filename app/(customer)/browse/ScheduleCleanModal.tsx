@@ -50,7 +50,7 @@ export function ScheduleCleanModal({
       onClick={onClose}
     >
       <div
-        className="w-full max-w-lg max-h-[90vh] overflow-y-auto bg-white rounded-2xl shadow-xl p-6"
+        className="w-full max-w-lg max-h-[90vh] overflow-y-auto bg-white rounded-3xl shadow-xl p-6"
         onClick={e => e.stopPropagation()}
       >
         <div className="flex items-center justify-between">

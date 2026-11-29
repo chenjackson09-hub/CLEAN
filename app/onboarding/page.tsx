@@ -64,7 +64,7 @@ export default function OnboardingPage() {
       type="button"
       onClick={() => setRole(value)}
       className={`flex-1 text-start rounded-2xl border-2 p-4 transition-colors ${
-        role === value ? 'border-[#75C9C8] bg-[#75C9C8]/10' : 'border-gray-200 hover:border-gray-300'
+        role === value ? 'border-blue-600 bg-blue-50' : 'border-gray-200 hover:border-gray-300'
       }`}
     >
       <p className="font-semibold text-gray-900">{title}</p>
@@ -73,9 +73,9 @@ export default function OnboardingPage() {
   )
 
   return (
-    <div className="min-h-screen flex items-center justify-center px-4 py-12 bg-gradient-to-br from-[#75C9C8]/20 via-white to-[#80A1D4]/20">
-      <div className="w-full max-w-md bg-white rounded-3xl shadow p-8">
-        <div className="flex items-center justify-between mb-2">
+    <div className="min-h-screen flex items-center justify-center px-7 py-12 bg-white">
+      <div className="w-full max-w-sm">
+        <div className="flex items-center justify-between mb-9">
           <BrandMark />
           <LanguageToggle />
         </div>
@@ -102,7 +102,7 @@ export default function OnboardingPage() {
               onChange={(e) => setFullName(e.target.value)}
               autoComplete="name"
               required
-              className="w-full border border-gray-300 rounded-full px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#75C9C8]"
+              className="w-full border border-gray-300 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
             />
           </div>
 
@@ -116,18 +116,18 @@ export default function OnboardingPage() {
               value={phone}
               onChange={(e) => setPhone(e.target.value)}
               autoComplete="tel"
-              className="w-full border border-gray-300 rounded-full px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#75C9C8]"
+              className="w-full border border-gray-300 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
             />
           </div>
 
           <TermsConsent checked={agreed} onChange={(v) => { setAgreed(v); if (error) setError(null) }} disabled={loading} />
 
-          {error && <p className="text-sm text-red-600 bg-red-50 rounded-full px-3 py-2">{error}</p>}
+          {error && <p className="text-sm text-red-600 bg-red-50 rounded-xl px-3 py-2">{error}</p>}
 
           <button
             type="submit"
             disabled={loading || !agreed}
-            className="w-full bg-[#75C9C8] text-white rounded-full py-2.5 text-sm font-semibold hover:brightness-95 disabled:opacity-50 transition"
+            className="w-full bg-blue-600 text-white rounded-xl py-3 text-base font-bold hover:bg-blue-700 disabled:opacity-50 transition-colors"
           >
             {loading ? t('onboarding.finishing') : t('onboarding.finish')}
           </button>

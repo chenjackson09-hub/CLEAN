@@ -54,7 +54,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
   const pendingApplicationsCount = unseenCleanerApps + unseenCustomerApps
 
   return (
-    <div className="min-h-screen bg-[#EFEFEF]">
+    <div className="admin-theme min-h-screen bg-[#EFEFEF]">
       <Nav
         currentUserName={profile.full_name ?? user.email ?? ''}
         currentUserAvatarUrl={profile.avatar_url}

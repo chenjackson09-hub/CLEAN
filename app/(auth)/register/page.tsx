@@ -136,7 +136,7 @@ export default function RegisterPage() {
   }
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gray-50 px-4">
+    <div className="min-h-screen flex items-center justify-center bg-white px-7 py-8">
       {loading && (
         <div className="fixed inset-0 z-50 flex flex-col items-center justify-center bg-white/80 backdrop-blur-sm">
           <svg
@@ -163,12 +163,12 @@ export default function RegisterPage() {
         </div>
       )}
 
-      <div className="w-full max-w-md bg-white rounded-2xl shadow p-8">
-        <div className="flex items-center justify-between mb-2">
+      <div className="w-full max-w-sm">
+        <div className="flex items-center justify-between mb-9">
           <BrandMark />
           <LanguageToggle />
         </div>
-        <h1 className="text-2xl font-bold text-gray-900 mb-2">{t("auth.register.title")}</h1>
+        <h1 className="text-[26px] leading-tight font-bold text-gray-900 mb-2">{t("auth.register.title")}</h1>
         <p className="text-sm text-gray-600 mb-6">{t("auth.register.subtitle")}</p>
 
         <div className="grid grid-cols-2 gap-3 mb-6">
@@ -215,7 +215,7 @@ export default function RegisterPage() {
               onChange={() => {
                 if (error) setError(null);
               }}
-              className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 disabled:bg-gray-50 disabled:text-gray-400"
+              className="w-full border border-gray-300 rounded-xl px-3.5 py-3 text-base focus:outline-none focus:ring-2 focus:ring-blue-500 disabled:bg-gray-50 disabled:text-gray-400"
             />
           </div>
           <div>
@@ -228,7 +228,7 @@ export default function RegisterPage() {
               required
               minLength={MIN_PASSWORD_LENGTH}
               disabled={loading}
-              className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 disabled:bg-gray-50 disabled:text-gray-400"
+              className="w-full border border-gray-300 rounded-xl px-3.5 py-3 text-base focus:outline-none focus:ring-2 focus:ring-blue-500 disabled:bg-gray-50 disabled:text-gray-400"
             />
             <p className="mt-1 text-xs text-gray-500">{t("auth.register.passwordHint", { n: MIN_PASSWORD_LENGTH })}</p>
           </div>
@@ -242,20 +242,20 @@ export default function RegisterPage() {
               required
               minLength={MIN_PASSWORD_LENGTH}
               disabled={loading}
-              className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 disabled:bg-gray-50 disabled:text-gray-400"
+              className="w-full border border-gray-300 rounded-xl px-3.5 py-3 text-base focus:outline-none focus:ring-2 focus:ring-blue-500 disabled:bg-gray-50 disabled:text-gray-400"
             />
           </div>
 
           <TermsConsent checked={agreed} onChange={(v) => { setAgreed(v); if (error) setError(null); }} disabled={loading} />
 
           {error && (
-            <p className="text-sm text-red-600 bg-red-50 rounded-lg px-3 py-2">{error}</p>
+            <p className="text-sm text-red-600 bg-red-50 rounded-xl px-3 py-2">{error}</p>
           )}
 
           <button
             type="submit"
             disabled={!role || loading || !agreed}
-            className="w-full bg-blue-600 text-white rounded-lg py-2.5 text-sm font-medium hover:bg-blue-700 disabled:opacity-50 transition-colors flex items-center justify-center"
+            className="w-full bg-blue-600 text-white rounded-xl py-3 text-base font-bold hover:bg-blue-700 disabled:opacity-50 transition-colors flex items-center justify-center"
           >
             {loading ? (
               <>
@@ -270,7 +270,7 @@ export default function RegisterPage() {
 
         <div className="my-5 flex items-center gap-3">
           <span className="h-px flex-1 bg-gray-200" />
-          <span className="text-xs uppercase tracking-wide text-gray-400">{t("auth.register.or")}</span>
+          <span className="text-sm text-gray-500">{t("auth.register.or")}</span>
           <span className="h-px flex-1 bg-gray-200" />
         </div>
 
@@ -278,7 +278,7 @@ export default function RegisterPage() {
           type="button"
           onClick={handleGoogle}
           disabled={loading}
-          className="w-full flex items-center justify-center gap-3 border border-gray-300 rounded-full py-2.5 text-sm font-medium text-gray-700 hover:bg-gray-50 disabled:opacity-50 transition-colors"
+          className="w-full flex items-center justify-center gap-3 border border-field bg-white rounded-xl py-3 text-base font-bold text-gray-900 hover:bg-gray-100 disabled:opacity-50 transition-colors"
         >
           <GoogleIcon />
           {t("auth.register.google")}

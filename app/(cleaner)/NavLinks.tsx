@@ -114,7 +114,7 @@ export default function NavLinks({ signOut, userId, userName, avatarUrl = null, 
             <LegalLinks lang={lang === "he" ? "he" : "en"} />
             <button
               onClick={() => { close(); setConfirmSignOut(true); }}
-              className="w-full text-sm text-white bg-[#dc2626] hover:bg-red-700 transition-colors rounded-lg px-3 py-2 font-medium"
+              className="w-full text-sm text-white bg-red-600 hover:bg-red-700 transition-colors rounded-lg px-3 py-2 font-medium"
             >
               {t("nav_signout")}
             </button>
@@ -124,10 +124,10 @@ export default function NavLinks({ signOut, userId, userName, avatarUrl = null, 
 
       {confirmSignOut && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40" onClick={() => setConfirmSignOut(false)}>
-          <div className="bg-white rounded-2xl shadow-2xl p-6 w-72 flex flex-col gap-4" onClick={(e) => e.stopPropagation()}>
+          <div className="bg-white rounded-3xl shadow-2xl p-6 w-72 flex flex-col gap-4" onClick={(e) => e.stopPropagation()}>
             <p className="text-lg font-semibold text-gray-900 text-center">{t("nav_areyousure")}</p>
             <form action={signOut} className="flex flex-col gap-2">
-              <button type="submit" className="w-full bg-[#dc2626] hover:bg-red-700 text-white font-semibold rounded-xl py-2.5 transition-colors">
+              <button type="submit" className="w-full bg-red-600 hover:bg-red-700 text-white font-semibold rounded-xl py-2.5 transition-colors">
                 {t("nav_yes_signout")}
               </button>
               <button type="button" onClick={() => setConfirmSignOut(false)} className="w-full bg-gray-100 hover:bg-gray-200 text-gray-700 font-semibold rounded-xl py-2.5 transition-colors">

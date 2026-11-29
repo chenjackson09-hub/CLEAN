@@ -20,8 +20,8 @@ export default function WizardShell({
   children: ReactNode
 }) {
   return (
-    <div className="min-h-screen bg-gray-50 flex flex-col">
-      <div className="w-full max-w-lg mx-auto flex-1 flex flex-col px-4 pt-4 pb-[calc(10rem+var(--sab))]">
+    <div className="min-h-screen bg-white flex flex-col">
+      <div className="w-full max-w-lg mx-auto flex-1 flex flex-col px-5 pt-4 pb-[calc(10rem+var(--sab))]">
         <div className="flex items-center justify-between mb-3">
           <span className="text-sm font-semibold text-gray-900">{stepLabel}</span>
           <div className="flex items-center gap-2">
@@ -34,7 +34,7 @@ export default function WizardShell({
         <div className="h-2 rounded-full bg-gray-200 overflow-hidden mb-6" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(progress * 100)}>
           <div className="h-full rounded-full bg-blue-600 transition-all" style={{ width: `${Math.round(progress * 100)}%` }} />
         </div>
-        <div className="bg-white rounded-2xl shadow p-5 sm:p-6 flex-1">
+        <div className="flex-1">
           {children}
           {error && (
             <p role="alert" className="text-sm text-red-600 bg-red-50 rounded-lg px-3 py-2 mt-4">

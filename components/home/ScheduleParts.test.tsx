@@ -21,11 +21,11 @@ describe('DateChip', () => {
     expect(screen.getByText('Oct')).toBeInTheDocument()
   })
 
-  it('an upcoming ("active") chip is a darker grey than the default/past one', () => {
+  it('an upcoming ("active") date is darker than the default/past one', () => {
     const { container, rerender } = render(<DateChip dateStr="2026-10-20" todayStr={TODAY} lang="en" tone="active" />)
-    expect(container.firstElementChild!.className).toContain('bg-gray-300')
+    expect(container.firstElementChild!.className).toContain('text-gray-900')
     rerender(<DateChip dateStr="2026-10-20" todayStr={TODAY} lang="en" />)
-    expect(container.firstElementChild!.className).toContain('bg-gray-100')
+    expect(container.firstElementChild!.className).toContain('text-gray-500')
   })
 
   it('speaks Hebrew', () => {
@@ -44,7 +44,7 @@ describe('ScheduleBox', () => {
     const scroller = container.querySelector('.overflow-y-auto')
     expect(scroller).not.toBeNull()
     expect(scroller!.className).toMatch(/max-h-\[20vh\]/)
-    expect(screen.getByText('3')).toBeInTheDocument()
+    expect(screen.getByText('(3)')).toBeInTheDocument()
   })
 
   it('the fill variant takes the remaining screen height instead of a fixed cap, and still scrolls inside', () => {

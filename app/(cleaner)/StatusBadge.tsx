@@ -5,7 +5,7 @@ import type { Lang, TranslationKey } from "@/lib/lang";
 
 const STATUS_COLOR: Record<string, string> = {
   approved: "bg-green-100 text-green-700",
-  pending: "bg-yellow-100 text-yellow-700",
+  pending: "bg-amber-100 text-amber-700",
   rejected: "bg-red-100 text-red-700",
   suspended: "bg-gray-100 text-gray-600",
 };
@@ -24,7 +24,7 @@ export async function StatusBadge({ userId }: { userId: string }) {
   if (!status) return null;
   return (
     <span
-      className={`hidden lg:inline text-xs font-medium px-2 py-0.5 rounded-full ${
+      className={`hidden lg:inline text-xs font-medium px-2 py-0.5 rounded-md ${
         STATUS_COLOR[status] ?? "bg-gray-100 text-gray-600"
       }`}
     >

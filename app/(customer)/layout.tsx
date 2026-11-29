@@ -48,7 +48,7 @@ export default async function CustomerLayout({ children }: { children: React.Rea
   ])
 
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="min-h-screen bg-white">
       <RealtimeCustomerBookings customerId={user.id} />
       <CustomerNav
         signOut={signOut}

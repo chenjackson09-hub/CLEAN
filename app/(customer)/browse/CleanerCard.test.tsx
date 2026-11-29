@@ -41,7 +41,7 @@ describe('CleanerCard', () => {
 
   it('renders hourly rate', () => {
     render(<CleanerCard cleaner={baseCleaner} />)
-    expect(screen.getByText('₪80/hr')).toBeInTheDocument()
+    expect(screen.getByText('/hr').parentElement).toHaveTextContent('₪80/hr')
   })
 
   it('renders View Profile link pointing to /cleaners/{id}', () => {

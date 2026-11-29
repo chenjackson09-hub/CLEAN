@@ -26,8 +26,8 @@ export default function DashboardGreeting({ name }: { name: string }) {
 
   return (
     <div className="pt-4 mb-4 shrink-0">
-      <p className="text-base text-gray-400">{greetingWord ? `${greetingWord},` : greetingWord}</p>
-      <h1 className="text-2xl font-bold text-black mt-0.5 truncate">{name}</h1>
+      <p className="text-[15.5px] text-gray-500">{greetingWord ? `${greetingWord},` : greetingWord}</p>
+      <h1 className="text-[26px] leading-tight font-bold tracking-tight text-gray-900 truncate">{name}</h1>
     </div>
   );
 }

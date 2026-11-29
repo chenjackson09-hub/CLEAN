@@ -105,7 +105,7 @@ const STR = {
 } satisfies Record<Lang, unknown>;
 
 const LABEL = "text-xs text-gray-400 mb-1.5";
-const PILL = "px-2.5 py-1 rounded-full bg-blue-50 text-blue-700 text-xs";
+const PILL = "px-2.5 py-1 rounded-md bg-blue-50 text-blue-700 text-xs";
 
 // The host profile card — laid out like the cleaner's profile card (one white
 // card, small grey section labels, grey stat tiles, blue pills). Used on the
@@ -190,7 +190,7 @@ export default function HostProfileCard({
       {action && <div className="flex justify-end mb-2">{action}</div>}
 
       <div className="flex items-center gap-4 mb-4">
-        <div className="w-16 h-16 rounded-full bg-blue-100 overflow-hidden shrink-0 flex items-center justify-center text-blue-600 font-bold text-2xl">
+        <div className="w-16 h-16 rounded-full bg-gray-100 overflow-hidden shrink-0 flex items-center justify-center text-gray-700 font-semibold text-2xl">
           {avatarUrl ? (
             <Image src={avatarUrl} alt={fullName} width={64} height={64} className="object-cover w-full h-full" />
           ) : (
@@ -223,9 +223,9 @@ export default function HostProfileCard({
         <div className="mb-4">
           <p className={LABEL}>{t.theHome}</p>
           <div className="flex flex-wrap gap-1.5">
-            {dwellingLabel && <span className="px-2.5 py-1 rounded-full bg-gray-800 text-white text-xs font-medium">{dwellingLabel}</span>}
+            {dwellingLabel && <span className="px-2.5 py-1 rounded-md bg-gray-800 text-white text-xs font-medium">{dwellingLabel}</span>}
             {homeFacts.map((f) => (
-              <span key={f} className="px-2.5 py-1 rounded-full bg-gray-100 text-gray-700 text-xs">{f}</span>
+              <span key={f} className="px-2.5 py-1 rounded-md bg-gray-100 text-gray-700 text-xs">{f}</span>
             ))}
           </div>
         </div>
@@ -295,7 +295,7 @@ export default function HostProfileCard({
               {priorityBubbles.map((label) => (
                 <span key={label} className={PILL}>{label}</span>
               ))}
-              {cleaningTypeLabel && <span className="px-2.5 py-1 rounded-full bg-gray-100 text-gray-600 text-xs">{cleaningTypeLabel}</span>}
+              {cleaningTypeLabel && <span className="px-2.5 py-1 rounded-md bg-gray-100 text-gray-600 text-xs">{cleaningTypeLabel}</span>}
             </div>
           )}
           <p className="text-xs text-gray-400 mt-2">{t.needsNote}</p>

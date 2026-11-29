@@ -8,7 +8,7 @@ export function LanguageToggle() {
     <button
       type="button"
       onClick={toggleLanguage}
-      className="text-sm font-semibold bg-gray-300 text-gray-700 rounded-full px-4 py-1 hover:bg-gray-100 transition-colors"
+      className="text-[15px] font-semibold text-gray-900 rounded-xl px-2 py-2 hover:bg-gray-100 transition-colors"
     >
       {lang === 'en' ? 'עברית' : 'English'}
     </button>

@@ -27,8 +27,8 @@ export default function LegalPage({ kind }: { kind: "terms" | "privacy" }) {
   }
 
   return (
-    <div className="min-h-screen bg-gray-50 px-4 py-8">
-      <article className="w-full max-w-2xl mx-auto bg-white rounded-2xl shadow p-6 sm:p-8">
+    <div className="min-h-screen bg-white px-5 py-8">
+      <article className="w-full max-w-2xl mx-auto">
         <div className="flex items-center justify-between gap-3 mb-4">
           <Link href="/" onClick={goBack} className="text-sm text-blue-600 hover:underline">{t("legal.back")}</Link>
           <LanguageToggle />

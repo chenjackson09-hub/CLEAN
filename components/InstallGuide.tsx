@@ -80,7 +80,7 @@ export default function InstallGuide({ lang, onClose }: { lang: "en" | "he"; onC
     <div className="pointer-events-none fixed inset-0 z-[70] bg-black/35" dir={lang === "he" ? "rtl" : "ltr"}>
       {/* The checklist lives at the TOP on iPhone (Chrome on Android keeps its menu at the top, so there it sits at the bottom): Safari's menu and share sheet open over the bottom part. */}
       <div className={`pointer-events-auto absolute inset-x-3 mx-auto max-w-md ${layout === "android" ? "bottom-3" : "top-3"}`} role="dialog" aria-label={s.title}>
-        <div className="rounded-2xl bg-white p-4 shadow-2xl">
+        <div className="rounded-3xl bg-white p-4 shadow-2xl">
           <div className="flex items-start justify-between gap-2">
             <div className="min-w-0">
               <h2 className="text-base font-bold leading-tight text-gray-900">{s.title}</h2>

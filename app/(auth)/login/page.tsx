@@ -86,7 +86,7 @@ export default function LoginPage() {
   }
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gray-50 px-4">
+    <div className="min-h-screen flex items-center justify-center bg-white px-7 py-8">
       {loading && (
         <div className="fixed inset-0 z-50 flex flex-col items-center justify-center bg-white/80 backdrop-blur-sm">
           <svg className="animate-spin h-10 w-10 text-blue-600 mb-4" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
@@ -96,18 +96,18 @@ export default function LoginPage() {
           <p className="text-sm font-medium text-gray-600">{t("auth.login.signingIn")}</p>
         </div>
       )}
-      <div className="w-full max-w-md bg-white rounded-3xl shadow p-8">
-        <div className="flex items-center justify-between mb-2">
+      <div className="w-full max-w-sm">
+        <div className="flex items-center justify-between mb-9">
           <BrandMark />
           <LanguageToggle />
         </div>
-        <h1 className="text-2xl font-bold text-gray-900 mb-2">{t("auth.login.title")}</h1>
-        <p className="text-sm text-gray-600 mb-6">{t("auth.login.subtitle")}</p>
+        <h1 className="text-[26px] leading-tight font-bold text-gray-900 mb-0.5">{t("auth.login.title")}</h1>
+        <p className="text-[15.5px] text-gray-500 mb-6">{t("auth.login.subtitle")}</p>
 
         <form onSubmit={handleSubmit} className="space-y-4">
           {next && <input type="hidden" name="next" value={next} />}
           <div>
-            <label htmlFor="email" className="block text-sm font-medium text-gray-700 mb-1">
+            <label htmlFor="email" className="block text-[14.5px] font-semibold text-gray-900 mb-1">
             {t("auth.login.email")}
             </label>
             <input
@@ -116,11 +116,11 @@ export default function LoginPage() {
               name="email"
               autoComplete="email"
               required
-              className="w-full border border-gray-300 rounded-full px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+              className="w-full h-12 border border-gray-300 rounded-xl px-3.5 text-base focus:outline-none focus:ring-2 focus:ring-blue-500"
             />
           </div>
           <div>
-            <label htmlFor="password" className="block text-sm font-medium text-gray-700 mb-1">
+            <label htmlFor="password" className="block text-[14.5px] font-semibold text-gray-900 mb-1">
               {t("auth.login.password")}
             </label>
             <input
@@ -129,20 +129,20 @@ export default function LoginPage() {
               name="password"
               autoComplete="current-password"
               required
-              className="w-full border border-gray-300 rounded-full px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+              className="w-full h-12 border border-gray-300 rounded-xl px-3.5 text-base focus:outline-none focus:ring-2 focus:ring-blue-500"
             />
           </div>
 
           <p className="text-end -mt-2">
-            <Link href="/forgot-password" className="text-xs text-blue-600 hover:underline">{t("auth.login.forgot")}</Link>
+            <Link href="/forgot-password" className="text-[13.5px] text-blue-700 underline underline-offset-2">{t("auth.login.forgot")}</Link>
           </p>
 
           {notice && !error && (
-            <p className="text-sm text-green-700 bg-green-50 rounded-full px-3 py-2">{notice}</p>
+            <p className="text-sm text-green-700 bg-green-50 rounded-xl px-3 py-2">{notice}</p>
           )}
 
           {error && (
-            <p className="text-sm text-red-600 bg-red-50 rounded-full px-3 py-2">
+            <p className="text-sm text-red-600 bg-red-50 rounded-xl px-3 py-2">
               {error}
             </p>
           )}
@@ -150,7 +150,7 @@ export default function LoginPage() {
           <button
             type="submit"
             disabled={loading}
-            className="w-full bg-blue-600 text-white rounded-full py-2.5 text-sm font-medium hover:bg-blue-700 disabled:opacity-50 transition-colors flex items-center justify-center"
+            className="w-full h-[50px] bg-blue-600 text-white rounded-xl text-[16.5px] font-bold hover:bg-blue-700 disabled:opacity-50 transition-colors flex items-center justify-center"
           >
             {loading ? <><Spinner />{t("auth.login.signingIn")}</> : t("auth.login.signIn")}
           </button>
@@ -158,7 +158,7 @@ export default function LoginPage() {
 
         <div className="my-5 flex items-center gap-3">
           <span className="h-px flex-1 bg-gray-200" />
-          <span className="text-xs uppercase tracking-wide text-gray-400">{t("auth.login.or")}</span>
+          <span className="text-[13px] text-gray-500">{t("auth.login.or")}</span>
           <span className="h-px flex-1 bg-gray-200" />
         </div>
 
@@ -166,19 +166,19 @@ export default function LoginPage() {
           type="button"
           onClick={handleGoogle}
           disabled={loading}
-          className="w-full flex items-center justify-center gap-3 border border-gray-300 rounded-full py-2.5 text-sm font-medium text-gray-700 hover:bg-gray-50 disabled:opacity-50 transition-colors"
+          className="w-full h-[50px] flex items-center justify-center gap-3 border border-field bg-white rounded-xl text-base font-bold text-gray-900 hover:bg-gray-100 disabled:opacity-50 transition-colors"
         >
           <GoogleIcon />
           {t("auth.login.google")}
         </button>
 
-        <p className="mt-4 text-sm text-center text-gray-600">
+        <p className="mt-5 text-[15px] text-center text-gray-700">
           {t("auth.login.noAccount")}{" "}
-          <Link href="/register" className="text-blue-600 hover:underline">
+          <Link href="/register" className="font-bold text-blue-700 underline underline-offset-2">
             {t("auth.login.register")}
           </Link>
         </p>
-        <p className="mt-3 flex justify-center gap-3 text-xs text-gray-400">
+        <p className="mt-3.5 flex justify-center gap-4 text-[13px] text-gray-500">
           <Link href="/terms" className="hover:underline">{t("legal.termsTitle")}</Link>
           <Link href="/privacy" className="hover:underline">{t("legal.privacyTitle")}</Link>
         </p>

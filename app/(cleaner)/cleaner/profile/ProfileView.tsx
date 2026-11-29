@@ -145,7 +145,7 @@ export default function ProfileView({ profile, cleaner, onEdit, center = null, t
           <p className="text-xs text-gray-400 mb-1.5">{t("prof_languages_label")}</p>
           <div className="flex flex-wrap gap-1.5">
             {cleaner.languages.map((spoken) => (
-              <span key={spoken} className="px-2.5 py-1 rounded-full bg-gray-100 text-gray-700 text-xs">
+              <span key={spoken} className="px-2.5 py-1 rounded-md bg-gray-100 text-gray-700 text-xs">
                 {languageName(spoken, lang === "he" ? "he" : "en")}
               </span>
             ))}
@@ -176,7 +176,7 @@ export default function ProfileView({ profile, cleaner, onEdit, center = null, t
       <div className="flex flex-wrap gap-1.5 mb-4">
         {cleaner?.cleaning_categories && cleaner.cleaning_categories.length > 0 ? (
           cleaner.cleaning_categories.map((s) => (
-            <span key={s} className="px-2.5 py-1 rounded-full bg-blue-50 text-blue-700 text-xs">
+            <span key={s} className="px-2.5 py-1 rounded-md bg-blue-50 text-blue-700 text-xs">
               {s === "Other" ? cleaner.cleaning_category_other || "Other" : s}
             </span>
           ))
@@ -189,7 +189,7 @@ export default function ProfileView({ profile, cleaner, onEdit, center = null, t
       <div className="flex flex-wrap gap-1.5">
         {lookingFor.length > 0 ? (
           lookingFor.map((label) => (
-            <span key={label} className="px-2.5 py-1 rounded-full bg-blue-50 text-blue-700 text-xs">
+            <span key={label} className="px-2.5 py-1 rounded-md bg-blue-50 text-blue-700 text-xs">
               {label}
             </span>
           ))

@@ -108,7 +108,7 @@ describe('HomeContent', () => {
     expect(screen.getByText('in two weeks')).toBeInTheDocument()
   })
 
-  it('keeps past cleans collapsed until opened, and confirmed chips darker than past ones', async () => {
+  it('keeps past cleans collapsed until opened, and confirmed dates darker than past ones', async () => {
     render(
       <HomeContent
         {...props}
@@ -117,10 +117,10 @@ describe('HomeContent', () => {
       />,
     )
     expect(screen.queryByText('Old One')).not.toBeInTheDocument()
-    expect(screen.getByText('Upcoming One').closest('div.flex')!.querySelector('.bg-gray-300')).not.toBeNull()
+    expect(screen.getByText('Upcoming One').closest('div.flex')!.querySelector('.text-gray-900.text-center')).not.toBeNull()
     await userEvent.click(screen.getByRole('button', { name: /Past cleans \(1\)/ }))
     expect(screen.getByText('Old One')).toBeInTheDocument()
-    expect(screen.getByText('Old One').closest('div.flex')!.querySelector('.bg-gray-300')).toBeNull()
+    expect(screen.getByText('Old One').closest('div.flex')!.querySelector('.text-gray-900.text-center')).toBeNull()
   })
 
   it('orders the page by what needs attention: today/tomorrow, then waiting, then coming up', () => {

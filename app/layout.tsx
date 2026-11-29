@@ -1,22 +1,14 @@
 import type { Metadata, Viewport } from "next";
-import localFont from "next/font/local";
+import { Assistant } from "next/font/google";
 import "./globals.css";
 import { LanguageProvider } from "@/lib/i18n/LanguageContext";
 
-const geistSans = localFont({
-  src: "./fonts/GeistVF.woff",
-  variable: "--font-geist-sans",
-  weight: "100 900",
-});
-const geistMono = localFont({
-  src: "./fonts/GeistMonoVF.woff",
-  variable: "--font-geist-mono",
-  weight: "100 900",
-});
+// One typeface that was designed for both Hebrew and English.
+const assistant = Assistant({ subsets: ["latin", "hebrew"], variable: "--font-assistant" });
 
 export const metadata: Metadata = {
-  title: "Clean",
-  description: "Clean — book verified cleaners near you.",
+  title: "Cindy",
+  description: "Cindy — book verified cleaners near you.",
   // The home-screen app: name under the icon, iPhone icon, and "open full screen" on iPhone.
   // statusBarStyle "default" keeps the iPhone's top bar solid, so the page starts below it.
   applicationName: "Cindy",
@@ -30,7 +22,7 @@ export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",
-  themeColor: "#2563eb",
+  themeColor: "#ffffff",
 };
 
 export default function RootLayout({
@@ -39,10 +31,8 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en">
-      <body
-        className={`${geistSans.variable} ${geistMono.variable} antialiased`}
-      >
+    <html lang="en" className={assistant.variable}>
+      <body className="antialiased">
         <LanguageProvider>{children}</LanguageProvider>
       </body>
     </html>

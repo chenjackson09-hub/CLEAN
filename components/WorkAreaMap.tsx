@@ -53,16 +53,16 @@ export default function WorkAreaMap({
         }).addTo(m)
         const c = L.circle([center.lat, center.lng], {
           radius: radius.current * 1000,
-          color: '#2563eb',
+          color: '#4a667f',
           weight: 2,
-          fillColor: '#3b82f6',
+          fillColor: '#4a667f',
           fillOpacity: 0.15,
         }).addTo(m)
         L.circleMarker([center.lat, center.lng], {
           radius: 7,
           color: '#ffffff',
           weight: 3,
-          fillColor: '#2563eb',
+          fillColor: '#4a667f',
           fillOpacity: 1,
         }).addTo(m)
         // The circle's own getBounds() needs a view already set, so frame it from

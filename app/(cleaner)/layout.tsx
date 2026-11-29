@@ -45,7 +45,7 @@ export default async function CleanerLayout({
   if (!profile || profile.role !== "cleaner") redirect("/login");
 
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="min-h-screen bg-white">
       <NavLinks
         signOut={signOut}
         userId={user.id}

@@ -96,7 +96,7 @@ export default function InstallPrompt() {
           <button
             type="button"
             onClick={requestStart}
-            className="mt-3 w-full rounded-full bg-blue-600 py-2.5 text-sm font-semibold text-white hover:bg-blue-700"
+            className="mt-3 w-full rounded-xl bg-blue-600 py-2.5 text-sm font-semibold text-white hover:bg-blue-700"
           >
             {s.go}
           </button>

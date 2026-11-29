@@ -8,12 +8,12 @@ export default function SignedOutPage() {
   const { t } = useLanguage()
 
   return (
-    <div className="min-h-screen flex items-center justify-center px-4 bg-gradient-to-br from-[#75C9C8]/20 via-white to-[#80A1D4]/20">
-      <div className="w-full max-w-sm bg-white rounded-3xl shadow-xl p-8 flex flex-col items-center gap-5 text-center">
-        <div className="w-16 h-16 rounded-full bg-[#75C9C8]/15 flex items-center justify-center">
+    <div className="min-h-screen flex items-center justify-center px-7 bg-white">
+      <div className="w-full max-w-sm flex flex-col items-center gap-5 text-center">
+        <div className="w-16 h-16 rounded-full bg-green-50 flex items-center justify-center">
           <svg
             xmlns="http://www.w3.org/2000/svg"
-            className="w-8 h-8 text-[#2f7d7c]"
+            className="w-8 h-8 text-green-800"
             fill="none"
             viewBox="0 0 24 24"
             stroke="currentColor"
@@ -30,7 +30,7 @@ export default function SignedOutPage() {
 
         <Link
           href="/login"
-          className="w-full bg-[#75C9C8] hover:brightness-95 text-white font-semibold rounded-xl py-3 transition-colors shadow-sm"
+          className="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold rounded-xl py-3 transition-colors"
         >
           {t('signedOut.loginAgain')}
         </Link>

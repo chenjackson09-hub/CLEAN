@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { BrandLogo } from "@/components/BrandLogo";
 
 // The screen people see when an address doesn't exist or a page fails to load. It keeps its own
 // English/Hebrew text and reads the language from <html dir> (like HelpWidget), so it works
@@ -33,13 +34,13 @@ export default function ErrorScreen({ kind, onRetry }: { kind: "not-found" | "er
   const s = STRINGS[lang];
   return (
     <div className="min-h-[70vh] flex items-center justify-center px-4" dir={lang === "he" ? "rtl" : "ltr"}>
-      <div className="w-full max-w-md bg-white rounded-3xl shadow p-8 text-center">
-        <p className="text-lg font-bold text-blue-600 mb-4">Clean</p>
+      <div className="w-full max-w-sm text-center">
+        <div className="mb-6"><BrandLogo /></div>
         <h1 className="text-xl font-bold text-gray-900 mb-2">{kind === "not-found" ? s.notFoundTitle : s.errorTitle}</h1>
         <p className="text-sm text-gray-600 mb-6">{kind === "not-found" ? s.notFoundBody : s.errorBody}</p>
         <div className="flex flex-col gap-2">
           {kind === "error" && onRetry && (
-            <button type="button" onClick={onRetry} className="w-full bg-blue-600 text-white rounded-full py-2.5 text-sm font-medium hover:bg-blue-700 transition-colors">
+            <button type="button" onClick={onRetry} className="w-full bg-blue-600 text-white rounded-xl py-2.5 text-sm font-medium hover:bg-blue-700 transition-colors">
               {s.retry}
             </button>
           )}
@@ -49,8 +50,8 @@ export default function ErrorScreen({ kind, onRetry }: { kind: "not-found" | "er
             href="/"
             className={
               kind === "error" && onRetry
-                ? "w-full border border-gray-300 rounded-full py-2.5 text-sm font-medium text-gray-700 hover:bg-gray-50 transition-colors"
-                : "w-full bg-blue-600 text-white rounded-full py-2.5 text-sm font-medium hover:bg-blue-700 transition-colors"
+                ? "w-full border border-gray-300 rounded-xl py-2.5 text-sm font-medium text-gray-700 hover:bg-gray-50 transition-colors"
+                : "w-full bg-blue-600 text-white rounded-xl py-2.5 text-sm font-medium hover:bg-blue-700 transition-colors"
             }
           >
             {s.home}

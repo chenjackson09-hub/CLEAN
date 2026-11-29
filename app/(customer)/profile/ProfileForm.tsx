@@ -102,7 +102,7 @@ export function ProfileForm({ defaultValues, action, onSaved }: Props) {
   }, [state, router, onSaved])
 
   const fieldClass = 'border border-gray-300 rounded-2xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 w-full'
-  const labelClass = 'text-xs font-semibold text-gray-600 uppercase tracking-wide'
+  const labelClass = 'text-sm font-semibold text-gray-700'
 
   const initial = defaultValues.full_name?.charAt(0)?.toUpperCase() || '?'
 
@@ -158,7 +158,7 @@ export function ProfileForm({ defaultValues, action, onSaved }: Props) {
           className="relative w-16 h-16 rounded-full shrink-0 group focus:outline-none"
           title={t('profile.changePhoto')}
         >
-          <div className="w-16 h-16 rounded-full bg-blue-100 border-2 border-blue-200 flex items-center justify-center font-bold text-2xl text-blue-700 overflow-hidden">
+          <div className="w-16 h-16 rounded-full bg-gray-100 border border-gray-200 flex items-center justify-center font-semibold text-2xl text-gray-700 overflow-hidden">
             {preview ? (
               <img src={preview} alt="Profile" className="w-full h-full object-cover" />
             ) : (

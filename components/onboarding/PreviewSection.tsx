@@ -9,7 +9,7 @@ export default function PreviewSection({ title, editLabel, onEdit, children }: {
     <div className="py-3 border-t border-gray-100 first:border-t-0 first:pt-0">
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0 flex-1">
-          {title && <p className="text-xs font-semibold uppercase tracking-wide text-gray-400 mb-1">{title}</p>}
+          {title && <p className="text-sm font-semibold text-gray-500 mb-1">{title}</p>}
           {children}
         </div>
         <button type="button" onClick={onEdit} className="text-sm text-blue-600 underline shrink-0">

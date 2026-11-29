@@ -37,7 +37,7 @@ export default function GuidedAbout({
         <label htmlFor={`${uid}-0`} className="block text-sm font-medium text-gray-800 mb-1.5">{p.label}</label>
         <div className="flex gap-1.5 flex-wrap mb-2">
           {p.starters.map((s) => (
-            <button key={s} type="button" onClick={() => onChange(applyStarter(value, s))} className="px-2.5 py-1 rounded-full border border-dashed border-gray-300 text-xs text-gray-600 hover:bg-gray-50">
+            <button key={s} type="button" onClick={() => onChange(applyStarter(value, s))} className="px-2.5 py-1 rounded-md border border-dashed border-gray-300 text-xs text-gray-600 hover:bg-gray-50">
               {s}…
             </button>
           ))}
@@ -55,7 +55,7 @@ export default function GuidedAbout({
           <label htmlFor={`${uid}-${i}`} className="block text-sm font-medium text-gray-800 mb-1.5">{p.label}</label>
           <div className="flex gap-1.5 flex-wrap mb-1.5">
             {p.starters.map((s) => (
-              <button key={s} type="button" onClick={() => setAnswer(i, applyStarter(answers[i], s))} className="px-2.5 py-1 rounded-full border border-dashed border-gray-300 text-xs text-gray-600 hover:bg-gray-50">
+              <button key={s} type="button" onClick={() => setAnswer(i, applyStarter(answers[i], s))} className="px-2.5 py-1 rounded-md border border-dashed border-gray-300 text-xs text-gray-600 hover:bg-gray-50">
                 {s}…
               </button>
             ))}

@@ -42,13 +42,13 @@ export default function ForgotPasswordPage() {
   }
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gray-50 px-4">
-      <div className="w-full max-w-md bg-white rounded-3xl shadow p-8">
-        <div className="flex items-center justify-between mb-2">
+    <div className="min-h-screen flex items-center justify-center bg-white px-7 py-8">
+      <div className="w-full max-w-sm">
+        <div className="flex items-center justify-between mb-9">
           <BrandMark />
           <LanguageToggle />
         </div>
-        <h1 className="text-2xl font-bold text-gray-900 mb-2">{t("auth.forgot.title")}</h1>
+        <h1 className="text-[26px] leading-tight font-bold text-gray-900 mb-2">{t("auth.forgot.title")}</h1>
         <p className="text-sm text-gray-600 mb-6">{t("auth.forgot.subtitle")}</p>
 
         <form onSubmit={handleSubmit} className="space-y-4">
@@ -63,16 +63,16 @@ export default function ForgotPasswordPage() {
               value={email}
               onChange={(e) => { setEmail(e.target.value); if (error) setError(null); }}
               disabled={loading}
-              className="w-full border border-gray-300 rounded-full px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 disabled:bg-gray-50"
+              className="w-full border border-gray-300 rounded-xl px-3.5 py-3 text-base focus:outline-none focus:ring-2 focus:ring-blue-500 disabled:bg-gray-50"
             />
           </div>
 
-          {error && <p className="text-sm text-red-600 bg-red-50 rounded-full px-3 py-2">{error}</p>}
+          {error && <p className="text-sm text-red-600 bg-red-50 rounded-xl px-3 py-2">{error}</p>}
 
           <button
             type="submit"
             disabled={loading || !email.trim()}
-            className="w-full bg-blue-600 text-white rounded-full py-2.5 text-sm font-medium hover:bg-blue-700 disabled:opacity-50 transition-colors"
+            className="w-full bg-blue-600 text-white rounded-xl py-3 text-base font-bold hover:bg-blue-700 disabled:opacity-50 transition-colors"
           >
             {loading ? t("auth.forgot.sending") : t("auth.forgot.send")}
           </button>

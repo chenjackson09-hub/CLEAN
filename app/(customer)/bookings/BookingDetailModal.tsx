@@ -123,7 +123,7 @@ export function BookingDetailModal({
       onClick={onClose}
     >
       <div
-        className="bg-white rounded-2xl shadow-2xl w-full max-w-md max-h-[90vh] overflow-y-auto"
+        className="bg-white rounded-3xl shadow-2xl w-full max-w-md max-h-[90vh] overflow-y-auto"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
@@ -134,14 +134,14 @@ export function BookingDetailModal({
               <div className="flex flex-wrap gap-2 mt-1">
                 <Link
                   href={`/cleaners/${booking.cleaner_id}`}
-                  className="inline-flex items-center gap-1 p-1 px-2 rounded-full text-sm font-semibold text-white bg-blue-600 hover:bg-blue-700"
+                  className="inline-flex items-center gap-1 p-1 px-2 rounded-lg text-sm font-semibold text-white bg-blue-600 hover:bg-blue-700"
                 >
                   {t('cleanerCard.viewProfile')}
                 </Link>
                 {(booking.status === 'accepted' || booking.status === 'completed') && (
                   <Link
                     href={`/chat/${booking.cleaner_id}`}
-                    className="inline-flex items-center gap-1 p-1 px-2 rounded-full text-sm font-semibold text-blue-700 bg-blue-50 hover:bg-blue-100"
+                    className="inline-flex items-center gap-1 p-1 px-2 rounded-lg text-sm font-semibold text-blue-700 bg-blue-50 hover:bg-blue-100"
                   >
                     {t('cleanerCard.message')}
                   </Link>
@@ -183,7 +183,7 @@ export function BookingDetailModal({
                   <p className="text-sm text-gray-600 mb-2">{t('bookingCard.findAnotherHint')}</p>
                   <Link
                     href={`/browse?rebook=${booking.id}`}
-                    className="inline-block rounded-full bg-gray-900 px-5 py-2.5 text-sm font-semibold text-white hover:bg-gray-700"
+                    className="inline-block rounded-lg bg-gray-900 px-5 py-2.5 text-sm font-semibold text-white hover:bg-gray-700"
                   >
                     {t('bookingCard.findAnother')}
                   </Link>
@@ -214,7 +214,7 @@ export function BookingDetailModal({
           )}
 
           <div>
-            <p className="text-sm text-gray-400 uppercase tracking-wide mb-1">{t('bookingCard.detail.address')}</p>
+            <p className="text-sm font-bold text-gray-900 mb-1">{t('bookingCard.detail.address')}</p>
             <p className="text-lg font-semibold text-gray-900">{booking.address}</p>
           </div>
 
@@ -223,7 +223,7 @@ export function BookingDetailModal({
 
           {booking.status === 'completed' && (
             <div className="border-t border-gray-100 pt-5">
-              <p className="text-sm text-gray-400 uppercase tracking-wide mb-2">{t('bookingCard.rating.title')}</p>
+              <p className="text-sm font-bold text-gray-900 mb-2">{t('bookingCard.rating.title')}</p>
               <div className="flex items-center gap-3">
                 <StarRatingInput value={rating} onChange={handleRate} disabled={ratingPending} />
                 {ratingPending && <span className="text-sm text-gray-400">{t('bookingCard.rating.saving')}</span>}

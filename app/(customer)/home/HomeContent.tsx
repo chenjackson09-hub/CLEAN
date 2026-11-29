@@ -56,9 +56,9 @@ function HomeBookingRow({
         subtitle={subtitle}
         trailing={
           badge ? (
-            <span className={`text-[11px] font-semibold px-2 py-1 rounded-full whitespace-nowrap ${badge.className}`}>{badge.text}</span>
+            <span className={`text-[11px] font-semibold px-2 py-1 rounded-md whitespace-nowrap ${badge.className}`}>{badge.text}</span>
           ) : countdown ? (
-            <span className="inline-block rounded-full bg-blue-50 px-2 py-0.5 text-[11px] font-semibold text-blue-700 whitespace-nowrap">{countdown}</span>
+            <span className="text-[13.5px] font-semibold text-green-800 whitespace-nowrap">{countdown}</span>
           ) : undefined
         }
         onClick={() => setOpen(true)}
@@ -94,8 +94,8 @@ export function HomeContent({ firstName, todayStr, confirmed, pending, past }: P
   const later = confirmed.filter(b => daysBetween(todayStr, b.scheduled_date) > 1)
 
   return (
-    <div className="max-w-xl -mx-1.5 sm:mx-auto pt-4 pb-8">
-      <h1 className="text-2xl font-bold text-gray-900 mb-4">{t('home.greeting', { name: firstName })}</h1>
+    <div className="max-w-xl mx-auto px-2 sm:px-0 pt-5 pb-8">
+      <h1 className="text-[26px] leading-tight font-bold tracking-tight text-gray-900 mb-6">{t('home.greeting', { name: firstName })}</h1>
 
       <NextUpStrip title={t('home.todayTomorrow')} count={nextUp.length}>
         {nextUp.map(b => (
@@ -162,13 +162,15 @@ export function HomeContent({ firstName, todayStr, confirmed, pending, past }: P
             type="button"
             onClick={() => setShowPast(o => !o)}
             aria-expanded={showPast}
-            className="flex items-center gap-1 px-1 text-xs font-semibold text-gray-500 uppercase tracking-wide"
+            className="flex items-center gap-1.5 text-[15px] font-semibold text-gray-700"
           >
             {t('home.pastWithCount', { n: String(past.length) })}
-            <span aria-hidden>{showPast ? '▴' : '▾'}</span>
+            <svg aria-hidden viewBox="0 0 24 24" className={`w-4 h-4 transition-transform ${showPast ? 'rotate-180' : ''}`} fill="none" stroke="currentColor" strokeWidth={2}>
+              <path strokeLinecap="round" strokeLinejoin="round" d="M6 9l6 6 6-6" />
+            </svg>
           </button>
           {showPast && (
-            <div className="mt-1.5 max-h-[40vh] overflow-y-auto overscroll-contain rounded-2xl bg-white shadow-sm divide-y divide-gray-100">
+            <div className="mt-2 max-h-[40vh] overflow-y-auto overscroll-contain border-y border-gray-200 divide-y divide-gray-200">
               {past.map(b => (
                 <HomeBookingRow key={b.id} booking={b} todayStr={todayStr} faded title={b.cleaner_name} subtitle={areaOf(b)} />
               ))}
@@ -176,7 +178,7 @@ export function HomeContent({ firstName, todayStr, confirmed, pending, past }: P
           )}
         </section>
       ) : (
-        <p className="px-1 text-xs text-gray-400">{t('home.pastWithCount', { n: '0' })}</p>
+        <p className="text-sm text-gray-500">{t('home.pastWithCount', { n: '0' })}</p>
       )}
     </div>
   )

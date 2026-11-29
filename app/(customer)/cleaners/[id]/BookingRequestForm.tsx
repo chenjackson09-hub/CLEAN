@@ -253,11 +253,11 @@ export function BookingRequestForm({
 
   if (phase === 'closed') {
     return (
-      <div className="flex justify-end items-center pt-4 border-t border-gray-100">
+      <div className="flex">
         <button
           type="button"
           onClick={() => setPhase('draft')}
-          className="bg-blue-600 hover:bg-blue-700 text-white px-5 py-2 rounded-lg text-sm font-semibold transition-colors"
+          className="w-full min-h-12 bg-blue-600 hover:bg-blue-700 text-white px-5 py-2 rounded-xl text-base font-bold transition-colors"
         >
           {t('bookingRequestForm.requestBooking')}
         </button>
@@ -298,14 +298,14 @@ export function BookingRequestForm({
 
       <div className="grid grid-cols-2 gap-3">
         <div className="flex flex-col gap-1">
-          <label htmlFor="date" className="text-xs font-semibold text-gray-500 uppercase tracking-wide">{t('bookingRequestForm.date')}</label>
+          <label htmlFor="date" className="text-sm font-semibold text-gray-700">{t('bookingRequestForm.date')}</label>
           <input
             id="date" type="date" value={date} onChange={e => setDate(e.target.value)} required
             className={fieldClass}
           />
         </div>
         <div className="flex flex-col gap-1">
-          <label htmlFor="startTime" className="text-xs font-semibold text-gray-500 uppercase tracking-wide">{t('bookingRequestForm.startTime')}</label>
+          <label htmlFor="startTime" className="text-sm font-semibold text-gray-700">{t('bookingRequestForm.startTime')}</label>
           <select id="startTime" value={startTime} onChange={e => setStartTime(e.target.value)} className={fieldClass}>
             {!TIME_OPTIONS.includes(startTime) && <option value={startTime}>{startTime}</option>}
             {TIME_OPTIONS.map(time => <option key={time} value={time}>{time}</option>)}
@@ -320,7 +320,7 @@ export function BookingRequestForm({
       )}
 
       <div className="flex flex-col gap-1">
-        <label htmlFor="duration" className="text-xs font-semibold text-gray-500 uppercase tracking-wide">{t('bookingRequestForm.duration')}</label>
+        <label htmlFor="duration" className="text-sm font-semibold text-gray-700">{t('bookingRequestForm.duration')}</label>
         <select id="duration" value={duration} onChange={e => setDuration(Number(e.target.value))} className={`${fieldClass} w-32`}>
           {DURATIONS.map(n => <option key={n} value={n}>{t('bookingRequestForm.durationValue', { n: String(n) })}</option>)}
         </select>
@@ -330,7 +330,7 @@ export function BookingRequestForm({
       {/* Your home */}
       <div className="flex flex-col gap-1">
         <div className="flex items-center justify-between">
-          <label className="text-xs font-semibold text-gray-500 uppercase tracking-wide">{t('bookingRequestForm.yourHome')}</label>
+          <label className="text-sm font-semibold text-gray-700">{t('bookingRequestForm.yourHome')}</label>
           {!homeEditing && (
             <button type="button" onClick={() => setHomeEditing(true)} className="text-xs font-semibold text-blue-600 hover:text-blue-700">
               {t('bookingRequestForm.editHome')}
@@ -348,12 +348,12 @@ export function BookingRequestForm({
             </select>
             <div className="flex gap-2">
               <div className="flex flex-col gap-1 flex-1">
-                <label htmlFor="homeBedrooms" className="text-xs font-semibold text-gray-500 uppercase tracking-wide">{t('bookingRequestForm.bedroomsLabel')}</label>
+                <label htmlFor="homeBedrooms" className="text-sm font-semibold text-gray-700">{t('bookingRequestForm.bedroomsLabel')}</label>
                 <input id="homeBedrooms" type="number" min={0} value={homeBedrooms} onChange={e => setHomeBedrooms(e.target.value)}
                   className={fieldClass} />
               </div>
               <div className="flex flex-col gap-1 flex-1">
-                <label htmlFor="homeBathrooms" className="text-xs font-semibold text-gray-500 uppercase tracking-wide">{t('bookingRequestForm.bathroomsLabel')}</label>
+                <label htmlFor="homeBathrooms" className="text-sm font-semibold text-gray-700">{t('bookingRequestForm.bathroomsLabel')}</label>
                 <input id="homeBathrooms" type="number" min={0} value={homeBathrooms} onChange={e => setHomeBathrooms(e.target.value)}
                   className={fieldClass} />
               </div>
@@ -384,7 +384,7 @@ export function BookingRequestForm({
 
       {/* Cleaning type */}
       <div className="flex flex-col gap-1">
-        <label htmlFor="cleaningType" className="text-xs font-semibold text-gray-500 uppercase tracking-wide">{t('bookingRequestForm.cleaningType')}</label>
+        <label htmlFor="cleaningType" className="text-sm font-semibold text-gray-700">{t('bookingRequestForm.cleaningType')}</label>
         <select id="cleaningType" value={cleaningType} onChange={e => setCleaningType(e.target.value as 'regular' | 'deep')} className={fieldClass}>
           <option value="regular">{t('bookingRequestForm.cleaningTypeRegular')}</option>
           <option value="deep">{t('bookingRequestForm.cleaningTypeDeep')}</option>
@@ -396,12 +396,12 @@ export function BookingRequestForm({
 
       {/* What matters most this time */}
       <div className="flex flex-col gap-2">
-        <span className="text-xs font-semibold text-gray-500 uppercase tracking-wide">{t('bookingRequestForm.focus')}</span>
+        <span className="text-sm font-semibold text-gray-700">{t('bookingRequestForm.focus')}</span>
         <div className="flex flex-wrap gap-2">
           {FOCUS_KEYS.map(key => (
             <button
               key={key} type="button" onClick={() => toggleExtra(key)} aria-pressed={extras.includes(key)}
-              className={`px-3 py-1.5 rounded-full border text-sm font-medium transition-colors ${
+              className={`px-3 py-1.5 rounded-md border text-sm font-medium transition-colors ${
                 extras.includes(key) ? 'border-blue-500 bg-blue-50 text-blue-700' : 'border-gray-300 bg-white text-gray-700'
               }`}
             >
@@ -413,12 +413,12 @@ export function BookingRequestForm({
 
       {/* Extras */}
       <div className="flex flex-col gap-2">
-        <span className="text-xs font-semibold text-gray-500 uppercase tracking-wide">{t('bookingRequestForm.extras')}</span>
+        <span className="text-sm font-semibold text-gray-700">{t('bookingRequestForm.extras')}</span>
         <div className="flex flex-wrap gap-2">
           {EXTRA_KEYS.map(key => (
             <button
               key={key} type="button" onClick={() => toggleExtra(key)}
-              className={`px-3 py-1.5 rounded-full border text-sm font-medium transition-colors ${
+              className={`px-3 py-1.5 rounded-md border text-sm font-medium transition-colors ${
                 extras.includes(key) ? 'border-blue-500 bg-blue-50 text-blue-700' : 'border-gray-300 bg-white text-gray-700'
               }`}
             >
@@ -428,7 +428,7 @@ export function BookingRequestForm({
           {extras.filter(e => !KNOWN_KEYS.includes(e)).map(custom => (
             <button
               key={custom} type="button" onClick={() => toggleExtra(custom)}
-              className="px-3 py-1.5 rounded-full border border-blue-500 bg-blue-50 text-blue-700 text-sm font-medium"
+              className="px-3 py-1.5 rounded-md border border-blue-500 bg-blue-50 text-blue-700 text-sm font-medium"
             >
               {custom}
             </button>
@@ -457,7 +457,7 @@ export function BookingRequestForm({
       <div className="grid grid-cols-2 gap-3">
         {hasPets && (
           <div className="flex flex-col gap-1">
-            <span className="text-xs font-semibold text-gray-500 uppercase tracking-wide">{t('bookingRequestForm.pets')}</span>
+            <span className="text-sm font-semibold text-gray-700">{t('bookingRequestForm.pets')}</span>
             <p className="text-sm font-semibold text-gray-900">{petsLabel}</p>
             <label className="flex items-center gap-1.5 text-sm text-gray-700 mt-1">
               <input type="checkbox" checked={petsPresent} onChange={e => setPetsPresent(e.target.checked)} />
@@ -466,7 +466,7 @@ export function BookingRequestForm({
           </div>
         )}
         <div className="flex flex-col gap-1">
-          <label className="text-xs font-semibold text-gray-500 uppercase tracking-wide">{t('bookingRequestForm.willYouBeHome')}</label>
+          <label className="text-sm font-semibold text-gray-700">{t('bookingRequestForm.willYouBeHome')}</label>
           <div className="flex gap-4 text-sm text-gray-700">
             <label className="flex items-center gap-1.5">
               <input type="radio" name="hostPresent" checked={hostPresent} onChange={() => setHostPresent(true)} /> {t('bookingRequestForm.yes')}
@@ -480,21 +480,21 @@ export function BookingRequestForm({
 
       {!homeArea && (
         <div className="flex flex-col gap-1">
-          <label htmlFor="address" className="text-xs font-semibold text-gray-500 uppercase tracking-wide">{t('bookingRequestForm.address')}</label>
+          <label htmlFor="address" className="text-sm font-semibold text-gray-700">{t('bookingRequestForm.address')}</label>
           <input id="address" type="text" value={address} onChange={e => setAddress(e.target.value)} required
             placeholder={t('bookingRequestForm.addressPlaceholder')} className={fieldClass} />
         </div>
       )}
       {homeArea && (
         <div className="flex flex-col gap-1">
-          <label htmlFor="street" className="text-xs font-semibold text-gray-500 uppercase tracking-wide">{t('bookingRequestForm.street')}</label>
+          <label htmlFor="street" className="text-sm font-semibold text-gray-700">{t('bookingRequestForm.street')}</label>
           <input id="street" type="text" value={street} onChange={e => setStreet(e.target.value)}
             placeholder={t('bookingRequestForm.streetPlaceholder')} className={fieldClass} />
         </div>
       )}
 
       <div className="flex flex-col gap-1">
-        <label htmlFor="notes" className="text-xs font-semibold text-gray-500 uppercase tracking-wide">
+        <label htmlFor="notes" className="text-sm font-semibold text-gray-700">
           {t('bookingRequestForm.noteForLabel', { name: cleaner.full_name })}
         </label>
         <textarea id="notes" value={notes} onChange={e => setNotes(e.target.value)} rows={3}
@@ -503,7 +503,7 @@ export function BookingRequestForm({
 
       {/* Price */}
       <div className="border-t border-gray-100 pt-4 flex items-center justify-between">
-        <span className="text-sm font-semibold text-gray-500 uppercase tracking-wide">{t('bookingRequestForm.estimatedTotal')}</span>
+        <span className="text-sm font-semibold text-gray-700">{t('bookingRequestForm.estimatedTotal')}</span>
         <div className="text-end">
           <p className="text-xs text-gray-500">{t('bookingRequestForm.priceBreakdown', { hours: t('bookingRequestForm.durationValue', { n: String(duration) }), rate: String(cleaner.hourly_rate) })}</p>
           <p className="text-xl font-bold text-gray-900">₪{duration * cleaner.hourly_rate}</p>

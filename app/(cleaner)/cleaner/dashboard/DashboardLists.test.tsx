@@ -69,7 +69,7 @@ describe('cleaner home', () => {
     expect(screen.getByText('in two weeks')).toBeInTheDocument()
   })
 
-  it('upcoming date chips are the darker grey; past ones stay light', async () => {
+  it('upcoming dates are the darker colour; past ones stay light', async () => {
     render(
       <DashboardLists
         {...base}
@@ -78,8 +78,8 @@ describe('cleaner home', () => {
       />,
     )
     await userEvent.click(screen.getByRole('button', { name: /Past cleans \(1\)/ }))
-    expect(screen.getByText('Up').closest('div.flex')!.querySelector('.bg-gray-300')).not.toBeNull()
-    expect(screen.getByText('Past').closest('div.flex')!.querySelector('.bg-gray-300')).toBeNull()
+    expect(screen.getByText('Up').closest('div.flex')!.querySelector('.text-gray-900.text-center')).not.toBeNull()
+    expect(screen.getByText('Past').closest('div.flex')!.querySelector('.text-gray-900.text-center')).toBeNull()
   })
 
   it('is one growing page: no fixed-height column, no sections pushed to the bottom', () => {

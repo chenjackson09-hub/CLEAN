@@ -145,10 +145,10 @@ export default function AvatarCropModal({
         </label>
 
         <div className="mt-5 flex gap-3">
-          <button type="button" onClick={onCancel} className="flex-1 rounded-full border border-gray-300 px-4 py-2.5 text-sm font-semibold text-gray-700 hover:bg-gray-50">
+          <button type="button" onClick={onCancel} className="flex-1 rounded-xl border border-gray-300 px-4 py-2.5 text-sm font-semibold text-gray-700 hover:bg-gray-50">
             {s.cancel}
           </button>
-          <button type="button" onClick={confirm} disabled={!nat} className="flex-1 rounded-full bg-gray-900 px-4 py-2.5 text-sm font-semibold text-white hover:bg-gray-700 disabled:opacity-50">
+          <button type="button" onClick={confirm} disabled={!nat} className="flex-1 rounded-xl bg-gray-900 px-4 py-2.5 text-sm font-semibold text-white hover:bg-gray-700 disabled:opacity-50">
             {s.use}
           </button>
         </div>

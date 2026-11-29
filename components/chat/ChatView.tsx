@@ -99,9 +99,10 @@ function BookingCard({ card, lang }: { card: ChatBookingCard; lang: Lang }) {
   if (card.address) rows.push([s.location, card.address]);
 
   return (
+    // Only an upcoming clean is tinted (sage); finished and cancelled ones are quiet outlines.
     <div
       className={`rounded-xl border overflow-hidden ${
-        isCancelled ? "bg-gray-100 border-gray-200 text-gray-500" : "bg-[#DDE9F8] border-[#C9DBF2] text-[#2F5DA8]"
+        isCancelled ? "bg-gray-100 border-gray-200 text-gray-500" : isCompleted ? "border-gray-200 text-gray-500" : "border-green-200 text-gray-900"
       }`}
     >
       <button
@@ -110,19 +111,21 @@ function BookingCard({ card, lang }: { card: ChatBookingCard; lang: Lang }) {
         aria-expanded={open}
         aria-controls={panelId}
         aria-label={`${title}. ${open ? s.collapse : s.expand}`}
-        className={`w-full flex items-center justify-between gap-3 px-4 py-3 text-start text-sm ${
-          isCompleted || isCancelled ? "font-normal" : "font-semibold"
+        className={`w-full flex items-center justify-between gap-3 px-3.5 py-3 text-start ${
+          isCompleted || isCancelled ? "text-sm font-normal" : "text-[15px] font-bold bg-green-50 text-green-800"
         }`}
       >
         <span className="min-w-0 truncate">{title}</span>
-        <span aria-hidden className="text-[10px] shrink-0">{open ? "▲" : "▼"}</span>
+        <svg aria-hidden viewBox="0 0 24 24" className={`w-4 h-4 shrink-0 ${open ? "rotate-180" : ""}`} fill="none" stroke="currentColor" strokeWidth={2.2}>
+          <path strokeLinecap="round" strokeLinejoin="round" d="M6 9l6 6 6-6" />
+        </svg>
       </button>
       {open && (
-        <div id={panelId} className={`border-t mx-3 py-2.5 text-sm flex flex-col gap-1.5 ${isCancelled ? "border-gray-200" : "border-[#C9DBF2]"}`}>
+        <div id={panelId} className="mx-3.5 py-1 text-[15px] flex flex-col divide-y divide-gray-200">
           {rows.map(([label, value]) => (
-            <div key={label} className="flex items-start justify-between gap-4">
-              <span className={`shrink-0 ${isCancelled ? "text-gray-400" : "text-[#2F5DA8]/80"}`}>{label}</span>
-              <span className="font-medium text-end break-words min-w-0">{value}</span>
+            <div key={label} className="flex items-start justify-between gap-4 py-2">
+              <span className="shrink-0 text-gray-500">{label}</span>
+              <span className="font-semibold text-end break-words min-w-0">{value}</span>
             </div>
           ))}
         </div>
@@ -152,7 +155,7 @@ function CancellationEvent({
   const title = by === viewerRole ? s.cancelledByYou : s.cancelledByName.replace("{name}", otherName);
   const reason = reasonLabel(card.cancellation_reason, by, lang);
   return (
-    <div className="mx-auto w-full max-w-[90%] rounded-xl border border-gray-200 bg-white/70 px-4 py-3 text-center text-sm text-gray-600">
+    <div className="mx-auto w-full max-w-[90%] rounded-xl border border-gray-200 px-4 py-3 text-center text-sm text-gray-600">
       <p className="font-semibold text-gray-700">{title}</p>
       <p className="mt-0.5">
         {formatBookingDate(card.scheduled_date, lang)} · {card.scheduled_start.slice(0, 5)}
@@ -166,7 +169,7 @@ function CancellationEvent({
       {canRebook && (
         <Link
           href={`/browse?rebook=${card.booking_id}`}
-          className="mt-3 inline-block rounded-full bg-gray-900 px-4 py-2 text-sm font-semibold text-white hover:bg-gray-700"
+          className="mt-3 inline-block rounded-xl bg-blue-600 px-4 py-2.5 text-sm font-bold text-white hover:bg-blue-700"
         >
           {s.findAnother}
         </Link>
@@ -379,12 +382,14 @@ export default function ChatView({
   const subtitle = currentUserRole === "host" ? s.matchedCleaner : s.matchedHost;
 
   return (
-    <div className="flex flex-col h-[calc(100dvh-8.25rem-var(--sab))] -mx-3 sm:mx-auto sm:max-w-xl bg-[#F5F3EE] sm:rounded-2xl sm:border sm:border-gray-200 overflow-hidden">
-      <header className="flex items-center gap-3 bg-white px-4 py-3 border-b border-gray-200 shrink-0">
-        <Link href={backHref} aria-label={s.back} className="text-gray-400 hover:text-gray-700 text-lg leading-none rtl:rotate-180">
-          ‹
+    <div className="flex flex-col h-[calc(100dvh-8.25rem-var(--sab))] -mx-3 sm:mx-auto sm:max-w-xl bg-white sm:rounded-2xl sm:border sm:border-gray-200 overflow-hidden">
+      <header className="flex items-center gap-2.5 bg-white px-2.5 py-2.5 border-b border-gray-200 shrink-0">
+        <Link href={backHref} aria-label={s.back} className="w-9 h-10 shrink-0 rounded-xl flex items-center justify-center text-gray-900 hover:bg-gray-100 rtl:rotate-180">
+          <svg aria-hidden viewBox="0 0 24 24" className="w-6 h-6" fill="none" stroke="currentColor" strokeWidth={1.8}>
+            <path strokeLinecap="round" strokeLinejoin="round" d="M15 19l-7-7 7-7" />
+          </svg>
         </Link>
-        <div className="w-10 h-10 rounded-full bg-blue-100 overflow-hidden shrink-0 flex items-center justify-center text-blue-600 font-bold">
+        <div className="w-10 h-10 rounded-full bg-gray-100 overflow-hidden shrink-0 flex items-center justify-center text-gray-700 font-semibold">
           {other.avatarUrl ? (
             <Image src={other.avatarUrl} alt="" width={40} height={40} className="object-cover w-full h-full" />
           ) : (
@@ -392,8 +397,8 @@ export default function ChatView({
           )}
         </div>
         <div className="min-w-0">
-          <p className="font-semibold text-gray-900 truncate">{other.displayName}</p>
-          <p className="text-sm text-green-700">{subtitle}</p>
+          <p className="text-[16.5px] font-bold text-gray-900 truncate">{other.displayName}</p>
+          <p className="text-[13.5px] font-semibold text-green-800">{subtitle}</p>
         </div>
         <button
           type="button"
@@ -401,11 +406,11 @@ export default function ChatView({
           aria-pressed={hideBookings}
           aria-label={hideBookings ? s.showBookings : s.hideBookings}
           title={hideBookings ? s.showBookings : s.hideBookings}
-          className={`ms-auto shrink-0 w-9 h-9 rounded-full flex items-center justify-center transition-colors ${
-            hideBookings ? "bg-gray-900 text-white" : "bg-gray-100 text-gray-600 hover:bg-gray-200"
+          className={`ms-auto shrink-0 w-10 h-10 rounded-xl flex items-center justify-center transition-colors ${
+            hideBookings ? "bg-blue-600 text-white" : "text-gray-700 hover:bg-gray-100"
           }`}
         >
-          <svg xmlns="http://www.w3.org/2000/svg" className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+          <svg xmlns="http://www.w3.org/2000/svg" className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.8}>
             <rect x="4" y="5" width="16" height="15" rx="2" />
             <path strokeLinecap="round" d="M4 10h16M8 3v4M16 3v4" />
             {hideBookings && <path strokeLinecap="round" d="M3 3l18 18" />}
@@ -413,7 +418,7 @@ export default function ChatView({
         </button>
       </header>
 
-      <div ref={scrollRef} onScroll={onScroll} className="flex-1 overflow-y-auto px-4 py-4 flex flex-col gap-3 [&>*]:shrink-0">
+      <div ref={scrollRef} onScroll={onScroll} className="flex-1 overflow-y-auto px-5 py-4 flex flex-col gap-3 [&>*]:shrink-0">
         {hasMore && (
           <button
             type="button"
@@ -424,12 +429,12 @@ export default function ChatView({
             {loadingOlder ? s.loading : s.loadEarlier}
           </button>
         )}
-        {timeline.length === 0 && <p className="text-center text-sm text-gray-400 my-auto">{s.empty}</p>}
+        {timeline.length === 0 && <p className="text-center text-sm text-gray-500 my-auto">{s.empty}</p>}
         {timeline.map((item) => {
           if (item.kind === "divider") {
             return (
-              <p key={item.key} className="text-center text-xs text-gray-400 my-1">
-                — {formatDividerLabel(item.date, now, lang)} —
+              <p key={item.key} data-divider className="text-center text-xs text-gray-500 my-1">
+                {formatDividerLabel(item.date, now, lang)}
               </p>
             );
           }
@@ -455,14 +460,14 @@ export default function ChatView({
 
           const m = item.message;
           const mine = m.sender_id === currentUserId;
-          // Host messages are always right-aligned #E8E4DC, cleaner messages
-          // always left-aligned white — regardless of who is viewing.
+          // Host messages are always right-aligned and blue-tinted, cleaner messages
+          // always left-aligned grey — regardless of who is viewing.
           const fromHost = currentUserRole === "host" ? mine : !mine;
           return (
             <div key={item.key} className={`flex flex-col ${fromHost ? "items-end" : "items-start"}`}>
               <div
-                className={`max-w-[80%] rounded-2xl px-4 py-2.5 text-sm text-gray-900 whitespace-pre-wrap break-words ${
-                  fromHost ? "bg-[#E8E4DC]" : "bg-white border border-gray-200 shadow-sm"
+                className={`max-w-[80%] rounded-[14px] px-3.5 py-2 text-[15.5px] text-gray-900 whitespace-pre-wrap break-words ${
+                  fromHost ? "bg-blue-50" : "bg-gray-100"
                 } ${m.status ? "opacity-70" : ""}`}
               >
                 {m.body}
@@ -472,7 +477,7 @@ export default function ChatView({
                   {s.failed}
                 </button>
               )}
-              {m.status === "sending" && <span className="mt-1 text-[11px] text-gray-400">{s.sending}</span>}
+              {m.status === "sending" && <span className="mt-1 text-[11px] text-gray-500">{s.sending}</span>}
             </div>
           );
         })}
@@ -489,15 +494,17 @@ export default function ChatView({
           maxLength={2000}
           placeholder={s.placeholder.replace("{name}", firstName(other.name))}
           aria-label={s.placeholder.replace("{name}", firstName(other.name))}
-          className="flex-1 min-w-0 rounded-full bg-[#F5F3EE] px-4 py-2.5 text-sm text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-gray-300"
+          className="flex-1 min-w-0 h-11 rounded-xl bg-gray-100 px-3.5 text-base text-gray-900 placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-blue-500"
         />
         <button
           type="submit"
           disabled={!draft.trim()}
           aria-label={s.send}
-          className="w-10 h-10 rounded-full bg-gray-900 text-white flex items-center justify-center shrink-0 disabled:opacity-40 rtl:rotate-180"
+          className="w-11 h-11 rounded-xl bg-blue-600 text-white flex items-center justify-center shrink-0 disabled:opacity-40 rtl:rotate-180"
         >
-          →
+          <svg aria-hidden viewBox="0 0 24 24" className="w-5 h-5" fill="none" stroke="currentColor" strokeWidth={2.2}>
+            <path strokeLinecap="round" strokeLinejoin="round" d="M4 12h15M13 6l6 6-6 6" />
+          </svg>
         </button>
       </form>
     </div>

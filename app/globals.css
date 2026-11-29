@@ -2,9 +2,67 @@
 @tailwind components;
 @tailwind utilities;
 
-/* Space under the phone's bottom "home bar" when Cindy runs as a home-screen app (0 elsewhere). */
+/*
+ * The Cindy look. Screens keep using ordinary Tailwind class names (gray-500, blue-600…); the
+ * values behind them live here. Colour roles: navy = text and main buttons, sage (green) = booked /
+ * confirmed / accept, blue = free time, links and focus, amber = waiting, brick (red) = stop.
+ */
 :root {
+  /* Space under the phone's bottom "home bar" when Cindy runs as a home-screen app (0 elsewhere). */
   --sab: env(safe-area-inset-bottom, 0px);
+
+  --c-gray-50: 247 246 243; --c-gray-100: 244 243 240; --c-gray-200: 232 230 225; --c-gray-300: 214 211 204; --c-gray-400: 112 117 127; --c-gray-500: 98 105 119; --c-gray-600: 84 91 106; --c-gray-700: 69 77 94; --c-gray-800: 35 43 61; --c-gray-900: 15 23 42; --c-gray-950: 10 16 31;
+  --c-blue-50: 233 239 244; --c-blue-100: 221 230 238; --c-blue-200: 198 213 226; --c-blue-300: 168 190 209; --c-blue-400: 125 151 174; --c-blue-500: 74 102 127; --c-blue-600: 63 90 115; --c-blue-700: 51 80 106; --c-blue-800: 42 67 89; --c-blue-900: 31 51 68; --c-blue-950: 20 34 46;
+  --c-green-50: 238 241 234; --c-green-100: 226 232 219; --c-green-200: 213 221 205; --c-green-300: 183 196 171; --c-green-400: 138 154 123; --c-green-500: 110 129 96; --c-green-600: 85 104 74; --c-green-700: 74 91 64; --c-green-800: 67 84 58; --c-green-900: 47 60 41; --c-green-950: 30 39 26;
+  --c-emerald-50: 238 241 234; --c-emerald-100: 226 232 219; --c-emerald-200: 213 221 205; --c-emerald-300: 183 196 171; --c-emerald-400: 138 154 123; --c-emerald-500: 110 129 96; --c-emerald-600: 85 104 74; --c-emerald-700: 74 91 64; --c-emerald-800: 67 84 58; --c-emerald-900: 47 60 41; --c-emerald-950: 30 39 26;
+  --c-amber-50: 251 244 230; --c-amber-100: 248 236 214; --c-amber-200: 239 217 174; --c-amber-300: 224 188 120; --c-amber-400: 201 138 27; --c-amber-500: 185 125 20; --c-amber-600: 150 99 15; --c-amber-700: 122 74 12; --c-amber-800: 107 65 11; --c-amber-900: 90 55 9; --c-amber-950: 51 31 5;
+  --c-orange-50: 251 244 230; --c-orange-100: 248 236 214; --c-orange-200: 239 217 174; --c-orange-300: 224 188 120; --c-orange-400: 201 138 27; --c-orange-500: 185 125 20; --c-orange-600: 150 99 15; --c-orange-700: 122 74 12; --c-orange-800: 107 65 11; --c-orange-900: 90 55 9; --c-orange-950: 51 31 5;
+  --c-red-50: 251 239 238; --c-red-100: 247 224 222; --c-red-200: 237 196 192; --c-red-300: 223 156 150; --c-red-400: 203 111 102; --c-red-500: 189 74 64; --c-red-600: 168 57 47; --c-red-700: 143 48 39; --c-red-800: 119 40 32; --c-red-900: 96 33 27; --c-red-950: 53 17 14;
+
+  /* main buttons: Tailwind's bg-blue-600 / hover:bg-blue-700 */
+  --c-primary: 15 23 42;
+  --c-primary-hover: 38 50 74;
+  /* form field outline */
+  --c-field: 143 139 130;
+  --c-cream: 243 238 228;
+
+  --font-body: var(--font-assistant), Arial, Helvetica, sans-serif;
+  --radius-xl: 0.625rem;
+  --radius-2xl: 0.75rem;
+  --radius-3xl: 1rem;
+  /* A thin edge instead of a shadow; a soft shadow only for things that float. */
+  --shadow-sm: 0 0 0 1px rgb(var(--c-gray-200));
+  --shadow: 0 0 0 1px rgb(var(--c-gray-200));
+  --shadow-md: 0 0 0 1px rgb(var(--c-gray-200));
+  --shadow-lg: 0 8px 24px rgb(15 23 42 / 0.12);
+  --shadow-xl: 0 12px 32px rgb(15 23 42 / 0.14);
+  --shadow-2xl: 0 16px 48px rgb(15 23 42 / 0.18);
+  accent-color: rgb(var(--c-primary));
+}
+
+/* The admin panel keeps its own look: while it is on screen, every value goes back to the stock one. */
+:root:has(.admin-theme) {
+  --c-gray-50: 249 250 251; --c-gray-100: 243 244 246; --c-gray-200: 229 231 235; --c-gray-300: 209 213 219; --c-gray-400: 156 163 175; --c-gray-500: 107 114 128; --c-gray-600: 75 85 99; --c-gray-700: 55 65 81; --c-gray-800: 31 41 55; --c-gray-900: 17 24 39; --c-gray-950: 3 7 18;
+  --c-blue-50: 239 246 255; --c-blue-100: 219 234 254; --c-blue-200: 191 219 254; --c-blue-300: 147 197 253; --c-blue-400: 96 165 250; --c-blue-500: 59 130 246; --c-blue-600: 37 99 235; --c-blue-700: 29 78 216; --c-blue-800: 30 64 175; --c-blue-900: 30 58 138; --c-blue-950: 23 37 84;
+  --c-green-50: 240 253 244; --c-green-100: 220 252 231; --c-green-200: 187 247 208; --c-green-300: 134 239 172; --c-green-400: 74 222 128; --c-green-500: 34 197 94; --c-green-600: 22 163 74; --c-green-700: 21 128 61; --c-green-800: 22 101 52; --c-green-900: 20 83 45; --c-green-950: 5 46 22;
+  --c-emerald-50: 236 253 245; --c-emerald-100: 209 250 229; --c-emerald-200: 167 243 208; --c-emerald-300: 110 231 183; --c-emerald-400: 52 211 153; --c-emerald-500: 16 185 129; --c-emerald-600: 5 150 105; --c-emerald-700: 4 120 87; --c-emerald-800: 6 95 70; --c-emerald-900: 6 78 59; --c-emerald-950: 2 44 34;
+  --c-amber-50: 255 251 235; --c-amber-100: 254 243 199; --c-amber-200: 253 230 138; --c-amber-300: 252 211 77; --c-amber-400: 251 191 36; --c-amber-500: 245 158 11; --c-amber-600: 217 119 6; --c-amber-700: 180 83 9; --c-amber-800: 146 64 14; --c-amber-900: 120 53 15; --c-amber-950: 69 26 3;
+  --c-orange-50: 255 247 237; --c-orange-100: 255 237 213; --c-orange-200: 254 215 170; --c-orange-300: 253 186 116; --c-orange-400: 251 146 60; --c-orange-500: 249 115 22; --c-orange-600: 234 88 12; --c-orange-700: 194 65 12; --c-orange-800: 154 52 18; --c-orange-900: 124 45 18; --c-orange-950: 67 20 7;
+  --c-red-50: 254 242 242; --c-red-100: 254 226 226; --c-red-200: 254 202 202; --c-red-300: 252 165 165; --c-red-400: 248 113 113; --c-red-500: 239 68 68; --c-red-600: 220 38 38; --c-red-700: 185 28 28; --c-red-800: 153 27 27; --c-red-900: 127 29 29; --c-red-950: 69 10 10;
+  --c-primary: 37 99 235;
+  --c-primary-hover: 29 78 216;
+  --c-field: 209 213 219;
+  --font-body: Arial, Helvetica, sans-serif;
+  --radius-xl: 0.75rem;
+  --radius-2xl: 1rem;
+  --radius-3xl: 1.5rem;
+  --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+  --shadow: 0 1px 3px 0 rgb(0 0 0 / 0.1), 0 1px 2px -1px rgb(0 0 0 / 0.1);
+  --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+  --shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
+  --shadow-xl: 0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1);
+  --shadow-2xl: 0 25px 50px -12px rgb(0 0 0 / 0.25);
+  accent-color: auto;
 }
 
 /* Welcome splash: the icon pops in, then the name fades up. */
@@ -29,13 +87,18 @@
 }
 
 body {
-  color: #171717;
+  color: rgb(var(--c-gray-900));
   background: #ffffff;
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-body);
 }
 
 @layer utilities {
   .text-balance {
     text-wrap: balance;
   }
+}
+
+/* Form fields get a clearly visible outline (focus and error colours still win). */
+:is(input, select, textarea):is(.border-gray-200, .border-gray-300):not(:focus) {
+  border-color: rgb(var(--c-field));
 }

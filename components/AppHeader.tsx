@@ -5,6 +5,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import NotificationBell from "@/components/NotificationBell";
+import { BrandLogo } from "@/components/BrandLogo";
 
 export type HeaderItem = {
   href: string;
@@ -46,11 +47,11 @@ export default function AppHeader({
   const initial = (userName.trim().charAt(0) || "?").toUpperCase();
 
   return (
-    <header className="fixed top-0 inset-x-0 z-40 bg-white border-b border-gray-200 shadow-sm">
-      <div className="relative flex items-center justify-between px-4 h-12">
-        <span className="text-lg font-bold text-blue-600">Clean</span>
+    <header className="fixed top-0 inset-x-0 z-40 bg-white border-b border-gray-200">
+      <div className="relative flex items-center justify-between ps-5 pe-3.5 h-12">
+        <BrandLogo />
 
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-0.5">
           <NotificationBell
             userId={userId}
             open={openPanel === "bell"}
@@ -62,11 +63,11 @@ export default function AppHeader({
             onClick={() => setOpenPanel((p) => (p === "menu" ? null : "menu"))}
             aria-label={menuLabel}
             aria-expanded={menuOpen}
-            className={`w-9 h-9 rounded-full flex items-center justify-center border transition-colors ${
-              menuOpen ? "bg-blue-50 border-blue-200 text-blue-700" : "border-gray-200 text-gray-600 hover:bg-gray-100"
+            className={`w-10 h-10 rounded-xl flex items-center justify-center text-gray-900 transition-colors ${
+              menuOpen ? "bg-gray-100" : "hover:bg-gray-100"
             }`}
           >
-            <svg xmlns="http://www.w3.org/2000/svg" className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+            <svg xmlns="http://www.w3.org/2000/svg" className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.8}>
               <path strokeLinecap="round" strokeLinejoin="round" d="M4 7h16M4 12h16M4 17h16" />
             </svg>
           </button>
@@ -74,8 +75,8 @@ export default function AppHeader({
           <Link
             href={profileHref}
             aria-label={profileLabel}
-            className={`w-9 h-9 rounded-lg overflow-hidden bg-blue-100 text-blue-600 font-bold text-sm flex items-center justify-center shrink-0 ${
-              onProfile ? "ring-2 ring-blue-500 ring-offset-1" : ""
+            className={`ms-1.5 w-8 h-8 rounded-lg overflow-hidden bg-gray-100 text-gray-900 font-bold text-sm flex items-center justify-center shrink-0 ${
+              onProfile ? "ring-2 ring-gray-900 ring-offset-1" : ""
             }`}
           >
             {avatarUrl ? (
@@ -96,15 +97,18 @@ export default function AppHeader({
         )}
       </div>
 
-      <nav className="flex items-stretch justify-around lg:justify-center lg:gap-4 px-2 pb-1.5 border-t border-gray-100">
+      <nav className="flex h-14 items-stretch justify-around lg:justify-center lg:gap-4 px-2">
         {items.map((item) => {
           const active = pathname === item.href || pathname.startsWith(item.href + "/");
           return (
             <Link
               key={item.href}
               href={item.href}
-              className={`flex-1 lg:flex-none flex flex-col lg:flex-row items-center justify-center lg:gap-2 mt-1.5 px-2 lg:px-5 py-1.5 rounded-lg transition-colors ${
-                active ? "bg-blue-50 text-blue-700 font-semibold" : "text-gray-600 hover:bg-gray-100 hover:text-gray-900"
+              aria-current={active ? "page" : undefined}
+              className={`relative flex-1 lg:flex-none flex flex-col lg:flex-row items-center justify-center lg:gap-2 px-2 lg:px-5 transition-colors ${
+                active
+                  ? "text-gray-900 font-bold after:absolute after:bottom-0 after:left-1/2 after:h-0.5 after:w-9 after:-translate-x-1/2 after:bg-gray-900"
+                  : "text-gray-500 font-medium hover:text-gray-900"
               }`}
             >
               <span className="relative w-5 h-5 shrink-0">

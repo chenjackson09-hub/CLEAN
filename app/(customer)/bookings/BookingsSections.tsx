@@ -56,19 +56,19 @@ export function BookingsSections({ bookings, todayStr }: { bookings: BookingResu
 
   return (
     <div className="flex flex-col gap-5">
-      <div className="mx-auto w-fit flex items-center gap-1 bg-gray-100 rounded-xl p-1.5">
+      <div className="mx-auto w-fit flex items-center gap-[3px] bg-gray-100 rounded-xl p-[3px]">
         {tabs.map(s => (
           <button
             key={s.key}
             type="button"
             onClick={() => setTab(s.key)}
-            className={`flex items-center gap-1.5 whitespace-nowrap rounded-xl px-5 py-2 text-sm font-semibold transition ${
-              tab === s.key ? 'bg-blue-500 text-white shadow-md' : 'text-gray-600 hover:bg-gray-50'
+            className={`flex items-center gap-1.5 whitespace-nowrap rounded-lg px-5 py-2 text-[15px] transition ${
+              tab === s.key ? 'bg-white font-bold text-gray-900 shadow-sm' : 'font-semibold text-gray-700'
             }`}
           >
             {s.title}
             {s.count > 0 && (
-              <span className={`min-w-[20px] h-5 px-1.5 flex items-center justify-center text-xs font-bold rounded-full ${tab === s.key ? 'bg-white/20 text-white' : 'bg-green-600 text-white'}`}>
+              <span className={`min-w-[20px] h-5 px-1.5 flex items-center justify-center text-xs font-bold rounded-full bg-green-600 text-white`}>
                 {s.count}
               </span>
             )}
@@ -78,9 +78,9 @@ export function BookingsSections({ bookings, todayStr }: { bookings: BookingResu
 
       {tab === 'upcoming' && (
         upcoming.length === 0 ? (
-          <p className="text-center text-sm text-gray-400">{t('bookings.noneUpcoming')}</p>
+          <p className="text-center text-sm text-gray-500">{t('bookings.noneUpcoming')}</p>
         ) : (
-          <div className="space-y-3">
+          <div className="border-y border-gray-200 divide-y divide-gray-200">
             {upcoming.map(b => <BookingRow key={b.id} booking={b} todayStr={todayStr} />)}
           </div>
         )
@@ -89,20 +89,20 @@ export function BookingsSections({ bookings, todayStr }: { bookings: BookingResu
       {tab === 'history' && (
         <div className="space-y-6">
           {history.length === 0 && closed.length === 0 && (
-            <p className="text-center text-sm text-gray-400">{t('bookings.noneHistory')}</p>
+            <p className="text-center text-sm text-gray-500">{t('bookings.noneHistory')}</p>
           )}
           {groupByMonth(history).map(group => (
             <section key={group.month}>
-              <h2 className="mb-2 text-xs font-bold uppercase tracking-wide text-gray-400">
+              <h2 className="mb-1.5 text-[15px] font-bold text-gray-900">
                 {new Date(`${group.month}-01T12:00:00`).toLocaleDateString(locale, { month: 'long', year: 'numeric' })}
               </h2>
-              <div className="space-y-3">
+              <div className="border-y border-gray-200 divide-y divide-gray-200">
                 {group.items.map(b => <BookingRow key={b.id} booking={b} todayStr={todayStr} />)}
               </div>
             </section>
           ))}
           {closed.length > 0 && (
-            <details className="rounded-2xl bg-white/60 px-4 py-2">
+            <details className="py-2">
               <summary className="cursor-pointer select-none py-1 text-sm font-semibold text-gray-500">
                 {t('bookings.closedTitle', { n: String(closed.length) })}
               </summary>
@@ -113,7 +113,7 @@ export function BookingsSections({ bookings, todayStr }: { bookings: BookingResu
                 type="button"
                 onClick={clearClosed}
                 disabled={clearing}
-                className="mt-1 mb-1 text-xs font-semibold text-gray-400 hover:text-gray-700 disabled:opacity-50"
+                className="mt-1 mb-1 text-xs font-semibold text-gray-500 hover:text-gray-700 disabled:opacity-50"
               >
                 {clearing ? t('bookingCard.markingSeen') : t('bookings.closedClear')}
               </button>

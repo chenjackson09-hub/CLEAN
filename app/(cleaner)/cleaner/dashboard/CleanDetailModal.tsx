@@ -85,7 +85,7 @@ export default function CleanDetailModal({
       onClick={onClose}
     >
       <div
-        className="bg-white rounded-2xl shadow-2xl w-full max-w-md max-h-[90vh] overflow-y-auto"
+        className="bg-white rounded-3xl shadow-2xl w-full max-w-md max-h-[90vh] overflow-y-auto"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
@@ -110,7 +110,7 @@ export default function CleanDetailModal({
                 <div className="flex flex-wrap gap-2 mt-1">
                   <Link
                     href={`/cleaner/customers/${booking.customer_id}?from=dashboard`}
-                    className="inline-flex items-center gap-1 p-1 px-2 rounded-full text-sm font-semibold text-white bg-blue-600 hover:bg-blue-700"
+                    className="inline-flex items-center gap-1 p-1 px-2 rounded-lg text-sm font-semibold text-white bg-blue-600 hover:bg-blue-700"
                   >
                     {t("req_view_profile")}
                     <span aria-hidden></span>
@@ -118,7 +118,7 @@ export default function CleanDetailModal({
                   {(booking.status === "accepted" || booking.status === "completed") && (
                     <Link
                       href={`/cleaner/chat/${booking.customer_id}`}
-                      className="inline-flex items-center gap-1 p-1 px-2 rounded-full text-sm font-semibold text-blue-700 bg-blue-50 hover:bg-blue-100"
+                      className="inline-flex items-center gap-1 p-1 px-2 rounded-lg text-sm font-semibold text-blue-700 bg-blue-50 hover:bg-blue-100"
                     >
                       {t("req_message")}
                     </Link>
@@ -165,7 +165,7 @@ export default function CleanDetailModal({
           )}
 
           <div>
-            <p className="text-sm text-gray-400 uppercase tracking-wide mb-1">{t("req_address")}</p>
+            <p className="text-sm font-bold text-gray-900 mb-1">{t("req_address")}</p>
             <p className="text-lg font-semibold text-gray-900">{booking.address}</p>
           </div>
 
@@ -173,7 +173,7 @@ export default function CleanDetailModal({
 
           {booking.avail_window_start && booking.avail_window_end && (
             <div className="bg-blue-50 rounded-xl px-4 py-3">
-              <p className="text-sm text-blue-600 uppercase tracking-wide mb-1">{t("req_avail_window")}</p>
+              <p className="text-sm font-bold text-blue-700 mb-1">{t("req_avail_window")}</p>
               <p className="text-lg font-semibold text-blue-900">
                 {booking.avail_window_start.slice(0, 5)} – {booking.avail_window_end.slice(0, 5)}
               </p>
@@ -183,7 +183,7 @@ export default function CleanDetailModal({
 
           {booking.status === "completed" && (
             <div className="border-t border-gray-100 pt-5">
-              <p className="text-sm text-gray-400 uppercase tracking-wide mb-2">{t("rate_title")}</p>
+              <p className="text-sm font-bold text-gray-900 mb-2">{t("rate_title")}</p>
               <div className="flex items-center gap-3">
                 <StarRatingInput value={rating} onChange={handleRate} disabled={ratingPending} />
                 {ratingPending && <span className="text-sm text-gray-400">{t("rate_saving")}</span>}

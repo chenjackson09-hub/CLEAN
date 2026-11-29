@@ -181,16 +181,16 @@ export default function BookingRequestSummary({
 
       {data.notes && (
         <Row label={fromHost ? s.hostNote : s.note(cleanerName)}>
-          <p className="text-gray-700 bg-gray-50 rounded-xl px-3 py-2.5 whitespace-pre-line">{data.notes}</p>
+          <p className="text-gray-700 whitespace-pre-line">{data.notes}</p>
         </Row>
       )}
 
       {data.hourlyRate != null && (
-        <div className="border-t border-gray-100 pt-3 flex items-center justify-between">
+        <div className="border-t border-gray-200 pt-3 flex items-center justify-between">
           <span className="text-sm font-bold text-gray-900">{s.estimatedTotal}</span>
           <div className="text-end">
             <p className="text-xs text-gray-500">{s.priceBreakdown(data.durationHours, data.hourlyRate)}</p>
-            <p className="text-lg font-normal text-gray-900">₪{data.durationHours * data.hourlyRate}</p>
+            <p className="text-xl font-bold text-gray-900">₪{data.durationHours * data.hourlyRate}</p>
           </div>
         </div>
       )}

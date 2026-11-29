@@ -80,8 +80,8 @@ function isPast(d: Date): boolean {
 
 // A day is a list of items, each in one of three states that share one color
 // language everywhere (month chips, day cards, legend): free (blue) = marked
-// availability, pending (orange) = availability with request(s) on it, or a
-// request that doesn't sit inside any availability, booked (green) = an
+// availability, pending (amber) = availability with request(s) on it, or a
+// request that doesn't sit inside any availability, booked (sage) = an
 // accepted clean. Unavailable is simply a day with no items.
 type ItemState = "free" | "pending" | "booked";
 
@@ -98,9 +98,9 @@ function itemState(item: DayItem): ItemState {
 }
 
 const CHIP_CLASS: Record<ItemState, string> = {
-  free: "bg-blue-100 text-blue-800",
-  pending: "bg-orange-100 text-orange-700",
-  booked: "bg-green-100 text-green-800",
+  free: "bg-blue-50 text-blue-700",
+  pending: "bg-amber-100 text-amber-700",
+  booked: "bg-green-600 text-white",
 };
 
 // Hour-only for a slot ("9-13"), start time for a booking/request ("09:00") —
@@ -157,7 +157,7 @@ function SlotFields({
   t: (key: TranslationKey, vars?: Record<string, string | number>) => string;
 }) {
   const selectCls =
-    "flex-1 min-w-0 rounded-xl border-2 border-gray-200 bg-white py-3 px-2 text-base font-semibold text-gray-700 focus:border-blue-400 focus:outline-none";
+    "flex-1 min-w-0 rounded-xl border border-gray-300 bg-white py-3 px-2 text-base font-semibold text-gray-900 focus:border-blue-500 focus:outline-none";
   const picker = (value: string, set: (v: string) => void) => (
     <div dir="ltr" className="mt-1 flex items-center gap-2">
       <select value={value.slice(0, 2)} onChange={(e) => set(`${e.target.value}:${value.slice(3, 5)}`)} className={selectCls}>
@@ -192,7 +192,7 @@ function SlotFields({
           onChange={(e) => setNote(e.target.value)}
           placeholder={t("avail_note_placeholder")}
           rows={2}
-          className="mt-1 w-full rounded-xl border-2 border-gray-200 bg-white py-2.5 px-3 text-base text-gray-700 placeholder:text-gray-400 focus:border-blue-400 focus:outline-none resize-none"
+          className="mt-1 w-full rounded-xl border border-gray-300 bg-white py-2.5 px-3 text-base text-gray-900 placeholder:text-gray-500 focus:border-blue-500 focus:outline-none resize-none"
         />
       </div>
     </>
@@ -217,10 +217,10 @@ function DaySummary({ items, t }: { items: DayItem[]; t: (key: TranslationKey, v
     </span>
   );
   return (
-    <div className="flex flex-wrap items-center gap-x-4 gap-y-1 px-6 pt-4">
-      {freeMin > 0 && pill("bg-blue-400", t("avail_free_hours", { h: hoursLabel(freeMin) }))}
-      {pendingN > 0 && pill("bg-orange-400", t("avail_pending_n", { n: pendingN }))}
-      {bookedN > 0 && pill("bg-green-500", t("avail_booked_n", { n: bookedN }))}
+    <div className="flex flex-wrap items-center gap-x-4 gap-y-1 px-5 pt-4">
+      {freeMin > 0 && pill("bg-blue-500", t("avail_free_hours", { h: hoursLabel(freeMin) }))}
+      {pendingN > 0 && pill("bg-amber-400", t("avail_pending_n", { n: pendingN }))}
+      {bookedN > 0 && pill("bg-green-600", t("avail_booked_n", { n: bookedN }))}
     </div>
   );
 }
@@ -430,19 +430,19 @@ export default function CalendarGrid({ slots: initialSlots, weeklySlots, booking
           the key are visible without scrolling. */}
       <div className="flex flex-col flex-1 min-h-0">
       {/* Month control */}
-      <div className="shrink-0 flex items-center justify-center gap-2 px-4 py-1.5">
+      <div className="shrink-0 flex items-center justify-center gap-1.5 px-4 py-1">
         <button
           onClick={prevMonth}
-          className="w-8 h-8 rounded-full bg-gray-100 hover:bg-gray-200 text-lg font-bold flex items-center justify-center"
+          className="w-10 h-10 rounded-xl hover:bg-gray-100 text-2xl text-gray-900 flex items-center justify-center pb-1"
         >
           ‹
         </button>
-        <h2 className="text-base font-bold text-gray-900 min-w-[150px] text-center">
+        <h2 className="text-[17px] font-bold text-gray-900 min-w-[160px] text-center">
           {t(MONTH_KEYS[viewDate.getMonth()])} {viewDate.getFullYear()}
         </h2>
         <button
           onClick={nextMonth}
-          className="w-8 h-8 rounded-full bg-gray-100 hover:bg-gray-200 text-lg font-bold flex items-center justify-center"
+          className="w-10 h-10 rounded-xl hover:bg-gray-100 text-2xl text-gray-900 flex items-center justify-center pb-1"
         >
           ›
         </button>
@@ -450,9 +450,9 @@ export default function CalendarGrid({ slots: initialSlots, weeklySlots, booking
 
       {/* Day headers */}
       <div className="shrink-0 px-2">
-        <div className="grid grid-cols-7 gap-1.5">
+        <div className="grid grid-cols-7 pb-1.5">
           {WEEK_DAY_KEYS.map((key) => (
-            <div key={key} className="text-center text-xs font-bold text-gray-500 py-0.5">
+            <div key={key} className="text-center text-xs font-semibold text-gray-500">
               {t(key)}
             </div>
           ))}
@@ -461,11 +461,11 @@ export default function CalendarGrid({ slots: initialSlots, weeklySlots, booking
 
       {/* Calendar rows */}
       <div
-        className="flex-1 min-h-0 grid gap-1.5 p-2"
+        className="mx-2 flex-1 min-h-0 grid border-b border-gray-200"
         style={{ gridTemplateRows: `repeat(${rows.length}, minmax(0, 1fr))` }}
       >
         {rows.map((row, ri) => (
-          <div key={ri} className="grid grid-cols-7 gap-1.5 min-h-0">
+          <div key={ri} className="grid grid-cols-7 min-h-0 border-t border-gray-200">
             {row.map((cell) => {
               const day = cell.date;
               const dateStr = toLocalDateStr(day);
@@ -476,9 +476,9 @@ export default function CalendarGrid({ slots: initialSlots, weeklySlots, booking
                   <button
                     key={dateStr}
                     onClick={() => setViewDate(new Date(day.getFullYear(), day.getMonth(), 1))}
-                    className="flex flex-col items-center py-1.5 min-h-0 overflow-hidden rounded-xl shadow-md transition-opacity opacity-30 bg-gray-50 hover:opacity-60"
+                    className="mx-0.5 my-[3px] flex flex-col items-center pt-1 min-h-0 min-w-0 overflow-hidden rounded-lg transition-opacity opacity-40 hover:opacity-70"
                   >
-                    <span className="text-sm font-bold w-6 h-6 flex items-center justify-center text-gray-400">
+                    <span className="text-[15px] font-semibold leading-snug text-gray-500">
                       {day.getDate()}
                     </span>
                   </button>
@@ -491,11 +491,12 @@ export default function CalendarGrid({ slots: initialSlots, weeklySlots, booking
               const past = isPast(day);
               const today = isToday(day);
 
+              // Days with nothing on them are the "unavailable" ones: faintly filled, grey number.
               const colorClass = past
-                ? "bg-gray-50 hover:bg-gray-100 opacity-40"
+                ? "hover:bg-gray-100 opacity-50"
                 : items.length === 0
-                  ? "bg-gray-100 hover:bg-gray-200"
-                  : "bg-white hover:bg-gray-50";
+                  ? "bg-gray-50 hover:bg-gray-100"
+                  : "hover:bg-gray-50";
               // Quick-glance chips: one per slot / booking / stray request,
               // colored by status (blue free, orange pending, green booked).
               const visible = items.slice(0, 3);
@@ -507,22 +508,22 @@ export default function CalendarGrid({ slots: initialSlots, weeklySlots, booking
                   data-date={dateStr}
                   aria-label={`${day.toLocaleDateString(undefined, { weekday: "long", day: "numeric", month: "long" })}${items.length ? `, ${items.length}` : ""}`}
                   onClick={() => openPanel(day)}
-                  className={`flex flex-col items-center px-0.5 py-1.5 min-h-0 overflow-hidden rounded-xl shadow-md transition-colors ${today ? "ring-2 ring-black" : ""} ${colorClass}`}
+                  className={`mx-0.5 my-[3px] flex flex-col items-center gap-0.5 pt-1 pb-1 min-h-0 min-w-0 overflow-hidden rounded-lg transition-colors ${today ? "ring-[1.5px] ring-inset ring-gray-900" : ""} ${colorClass}`}
                 >
-                  <span className="text-sm font-bold w-6 h-6 flex items-center justify-center text-gray-900">
+                  <span className={`text-[15px] font-semibold leading-snug ${past || items.length === 0 ? "text-gray-500" : "text-gray-900"}`}>
                     {day.getDate()}
                   </span>
                   {visible.length > 0 && (
-                    <div className="mt-0.5 flex flex-col items-center gap-0.5 leading-tight">
+                    <div className="flex w-full flex-col items-stretch gap-0.5 px-[3px] leading-normal">
                       {visible.map((item, i) => (
                         <span
                           key={i}
-                          className={`text-[10px] font-semibold tabular-nums px-1 rounded whitespace-nowrap ${CHIP_CLASS[itemState(item)]}`}
+                          className={`rounded text-center text-[11px] font-bold tabular-nums whitespace-nowrap ${CHIP_CLASS[itemState(item)]}`}
                         >
                           {chipLabel(item)}
                         </span>
                       ))}
-                      {extra > 0 && <span className="text-[10px] font-semibold text-gray-500">+{extra}</span>}
+                      {extra > 0 && <span className="text-center text-[11px] font-semibold text-gray-500">+{extra}</span>}
                     </div>
                   )}
                 </button>
@@ -533,18 +534,18 @@ export default function CalendarGrid({ slots: initialSlots, weeklySlots, booking
       </div>
 
       {/* Color legend */}
-      <div className="shrink-0 flex items-center justify-center gap-x-3 gap-y-1 px-2 py-1.5 flex-wrap text-[11px] text-gray-500">
-        <span className="flex items-center gap-1.5">
-          <span className="w-3 h-3 rounded-full bg-green-300" /> {t("avail_legend_booked")}
+      <div className="shrink-0 flex items-center justify-center gap-x-3 gap-y-1 px-2 py-2 flex-wrap text-[11px] text-gray-700">
+        <span className="flex items-center gap-1">
+          <span className="w-[11px] h-[11px] rounded-[3px] bg-green-600" /> {t("avail_legend_booked")}
         </span>
-        <span className="flex items-center gap-1.5">
-          <span className="w-3 h-3 rounded-full bg-orange-300" /> {t("avail_legend_pending")}
+        <span className="flex items-center gap-1">
+          <span className="w-[11px] h-[11px] rounded-[3px] bg-amber-100 border-[1.5px] border-amber-300" /> {t("avail_legend_pending")}
         </span>
-        <span className="flex items-center gap-1.5">
-          <span className="w-3 h-3 rounded-full bg-blue-200" /> {t("avail_legend_available")}
+        <span className="flex items-center gap-1">
+          <span className="w-[11px] h-[11px] rounded-[3px] bg-blue-50 border-[1.5px] border-blue-400" /> {t("avail_legend_available")}
         </span>
-        <span className="flex items-center gap-1.5">
-          <span className="w-3 h-3 rounded-full bg-gray-100 border border-gray-300" /> {t("avail_legend_none")}
+        <span className="flex items-center gap-1">
+          <span className="w-[11px] h-[11px] rounded-[3px] bg-gray-50 border-[1.5px] border-gray-300" /> {t("avail_legend_none")}
         </span>
       </div>
       </div>
@@ -556,24 +557,24 @@ export default function CalendarGrid({ slots: initialSlots, weeklySlots, booking
           onClick={closePanel}
         >
           <div
-            className="relative bg-white w-full sm:max-w-md sm:mx-4 sm:rounded-2xl rounded-t-2xl shadow-2xl max-h-[85vh] flex flex-col pb-[env(safe-area-inset-bottom)]"
+            className="relative bg-white w-full sm:max-w-md sm:mx-4 sm:rounded-3xl rounded-t-3xl shadow-2xl max-h-[85vh] flex flex-col pb-[env(safe-area-inset-bottom)]"
             onClick={(e) => e.stopPropagation()}
           >
             {/* Panel header */}
-            <div className="flex items-start justify-between px-6 pt-6 pb-4 border-b border-gray-100">
+            <div className="flex items-start justify-between gap-3 ps-5 pe-3 pt-4 pb-3 border-b border-gray-200">
               <div>
                 {panel.past && (
-                  <p className="text-sm text-gray-400 font-medium uppercase tracking-wide">
+                  <p className="text-sm text-gray-500 font-medium">
                     {t("avail_past_day")}
                   </p>
                 )}
-                <h2 className="text-2xl font-bold text-gray-900 mt-0.5">
+                <h2 className="text-xl font-bold text-gray-900 mt-0.5">
                   {formatFullDate(panel.dateStr)}
                 </h2>
               </div>
               <button
                 onClick={closePanel}
-                className="text-2xl text-gray-400 hover:text-gray-700 font-bold leading-none mt-1"
+                className="w-11 h-11 shrink-0 rounded-xl text-xl text-gray-700 hover:bg-gray-100 leading-none"
               >
                 ✕
               </button>
@@ -603,8 +604,8 @@ export default function CalendarGrid({ slots: initialSlots, weeklySlots, booking
               {/* Add slot — only for non-past days, revealed by the + button and
                   shown at the top so it's the first thing the cleaner sees */}
               {!panel.past && addOpen && (
-                <div className="px-6 pt-5 pb-5 border-b border-gray-100">
-                  <p className="text-base font-semibold text-gray-700 mb-3">{t("avail_add_section")}</p>
+                <div className="px-5 pt-5 pb-5 border-b border-gray-200">
+                  <p className="text-base font-bold text-gray-900 mb-3">{t("avail_add_section")}</p>
                   <form onSubmit={handleAdd} className="space-y-4">
                     <SlotFields
                       startTime={startTime} endTime={endTime} note={note}
@@ -629,9 +630,9 @@ export default function CalendarGrid({ slots: initialSlots, weeklySlots, booking
 
               {/* The day as one timeline sorted by start time. Extra bottom
                   padding so the floating + button never overlaps the last item. */}
-              <div className="px-6 pt-4 pb-24 space-y-3">
+              <div className="px-5 pt-4 pb-24 space-y-3">
                 {panelItems.length === 0 ? (
-                  <p className="text-base text-gray-400 italic text-center py-4">
+                  <p className="text-base text-gray-500 text-center py-4">
                     {panel.past ? t("avail_no_hours_past") : t("avail_no_slots_yet")}
                   </p>
                 ) : (
@@ -641,13 +642,13 @@ export default function CalendarGrid({ slots: initialSlots, weeklySlots, booking
                       const b = item.booking;
                       const name = b.profiles?.full_name ?? t("req_customer");
                       return (
-                        <div key={`b-${b.id}`} className="relative bg-green-100 rounded-xl px-4 py-3 pe-14">
+                        <div key={`b-${b.id}`} className="relative bg-green-50 rounded-xl px-4 py-3 pe-14">
                           {b.customer_id && (
                             <Link
                               href={`/cleaner/chat/${b.customer_id}`}
                               aria-label={t("avail_chat_with", { name })}
                               title={t("avail_chat_with", { name })}
-                              className="absolute top-2.5 end-2.5 w-9 h-9 rounded-full bg-white/70 text-green-800 hover:bg-white flex items-center justify-center"
+                              className="absolute top-2.5 end-2.5 w-10 h-10 rounded-xl text-green-800 hover:bg-white flex items-center justify-center"
                             >
                               <svg xmlns="http://www.w3.org/2000/svg" className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
                                 <path strokeLinecap="round" strokeLinejoin="round" d="M8 10h8M8 14h5m-9 6 3.5-3.5H18a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v14z" />
@@ -679,12 +680,12 @@ export default function CalendarGrid({ slots: initialSlots, weeklySlots, booking
                         <Link
                           key={`r-${b.id}`}
                           href="/cleaner/requests"
-                          className="block bg-orange-50 border-2 border-dashed border-orange-300 rounded-xl px-4 py-3 hover:bg-orange-100"
+                          className="block bg-amber-50 border border-dashed border-amber-400 rounded-xl px-4 py-3 hover:bg-amber-100"
                         >
-                          <p className="text-lg font-semibold text-orange-700">
+                          <p className="text-lg font-semibold text-amber-700">
                             {b.scheduled_start.slice(0, 5)} · {t("avail_about_hours", { n: b.duration_hours })}
                           </p>
-                          <p className="text-sm text-orange-700">
+                          <p className="text-sm text-amber-700">
                             {b.profiles?.full_name ?? t("req_customer")} · {t("avail_outside")} ›
                           </p>
                         </Link>
@@ -695,10 +696,8 @@ export default function CalendarGrid({ slots: initialSlots, weeklySlots, booking
                     const state = itemState(item);
                     const tone =
                       state === "pending"
-                        ? { card: "bg-orange-100", text: "text-orange-800", sub: "text-orange-700" }
-                        : item.kind === "weekly"
-                          ? { card: "bg-indigo-100", text: "text-indigo-700", sub: "text-indigo-500" }
-                          : { card: "bg-blue-100", text: "text-blue-800", sub: "text-blue-700" };
+                        ? { card: "bg-amber-100", text: "text-amber-800", sub: "text-amber-700" }
+                        : { card: "bg-blue-50", text: "text-blue-800", sub: "text-blue-700" };
                     const requests = (
                       <>
                         {item.requests.length > 0 && (
@@ -734,8 +733,8 @@ export default function CalendarGrid({ slots: initialSlots, weeklySlots, booking
                     const slot = item.slot;
                     if (editingId === slot.id) {
                       return (
-                        <div key={`s-${slot.id}`} className="bg-white border-2 border-blue-300 rounded-xl p-4 space-y-4">
-                          <p className="text-base font-semibold text-gray-700">{t("avail_edit_slot")}</p>
+                        <div key={`s-${slot.id}`} className="bg-white border border-blue-500 rounded-xl p-4 space-y-4">
+                          <p className="text-base font-bold text-gray-900">{t("avail_edit_slot")}</p>
                           <SlotFields
                             startTime={editStart} endTime={editEnd} note={editNote}
                             setStartTime={setEditStart} setEndTime={setEditEnd} setNote={setEditNote} t={t}
@@ -764,7 +763,7 @@ export default function CalendarGrid({ slots: initialSlots, weeklySlots, booking
                               <button
                                 type="button"
                                 onClick={() => setConfirmDelete(false)}
-                                className="flex-1 bg-gray-100 text-gray-700 rounded-xl py-3 font-semibold hover:bg-gray-200"
+                                className="flex-1 border border-field bg-white text-gray-900 rounded-xl py-3 font-semibold hover:bg-gray-100"
                               >
                                 {t("avail_keep")}
                               </button>
@@ -783,7 +782,7 @@ export default function CalendarGrid({ slots: initialSlots, weeklySlots, booking
                                 <button
                                   type="button"
                                   onClick={stopEdit}
-                                  className="flex-1 bg-gray-100 text-gray-700 rounded-xl py-3 font-semibold hover:bg-gray-200"
+                                  className="flex-1 border border-field bg-white text-gray-900 rounded-xl py-3 font-semibold hover:bg-gray-100"
                                 >
                                   {t("avail_cancel")}
                                 </button>

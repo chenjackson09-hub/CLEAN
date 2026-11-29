@@ -43,18 +43,18 @@ const openDay = async (n: number) => {
 describe('CalendarGrid statuses', () => {
   it('colors a slot with a request on it orange, in the month chips and the day card', async () => {
     render(<CalendarGrid slots={[slot()]} weeklySlots={[]} bookings={[]} pendingBookings={[booking({})]} />)
-    expect(screen.getByText('9-15').className).toContain('text-orange-700')
+    expect(screen.getByText('9-15').className).toContain('text-amber-700')
 
     await openDay(15)
     const link = screen.getByRole('link', { name: /Roni Tyroler · 10:00/ })
     expect(link).toHaveAttribute('href', '/cleaner/requests')
-    expect(link.closest('div.bg-orange-100')).not.toBeNull()
+    expect(link.closest('div.bg-amber-100')).not.toBeNull()
     expect(screen.getByText('1 pending')).toBeInTheDocument()
   })
 
   it('a free slot stays blue', async () => {
     render(<CalendarGrid slots={[slot()]} weeklySlots={[]} bookings={[]} pendingBookings={[]} />)
-    expect(screen.getByText('9-15').className).toContain('text-blue-800')
+    expect(screen.getByText('9-15').className).toContain('text-blue-700')
     await openDay(15)
     expect(screen.getByText('6h free')).toBeInTheDocument()
   })
@@ -66,7 +66,7 @@ describe('CalendarGrid statuses', () => {
         bookings={[booking({ id: 'b2', customer_id: 'c2', status: 'accepted', scheduled_date: '2026-10-16' })]}
       />,
     )
-    expect(screen.getByText('10:00').className).toContain('text-green-800')
+    expect(screen.getByText('10:00').className).toContain('bg-green-600')
     await openDay(16)
 
     const name = screen.getByRole('link', { name: 'Roni Tyroler' })
