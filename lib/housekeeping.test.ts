@@ -18,8 +18,15 @@ jest.mock('./appEmails', () => ({
 }))
 jest.mock('./supabase/admin', () => ({ createAdminClient: jest.fn() }))
 jest.mock('./dayAlerts', () => ({ sendDayAlerts: async () => 0 }))
+const mockHeld = jest.fn()
+jest.mock('./push/dispatch', () => ({ processDuePushes: (...a: unknown[]) => mockHeld(...a) }))
 
-type Row = { id: string; customer_id: string; cleaner_id: string; scheduled_date: string; scheduled_start: string }
+const EVENING = new Date('2026-10-14T16:00:00Z') // 19:00 in Israel
+const NOON = new Date('2026-10-14T09:00:00Z') // 12:00
+// closes in 3 hours
+const closing = (id: string, now: Date): Row => ({ ...row(id), response_deadline: new Date(now.getTime() + 3 * 3600_000).toISOString() })
+
+type Row = { id: string; customer_id: string; cleaner_id: string; scheduled_date: string; scheduled_start: string; response_deadline?: string }
 const row = (id: string): Row => ({ id, customer_id: 'h1', cleaner_id: 'c1', scheduled_date: '2026-10-15', scheduled_start: '09:00:00' })
 
 // A tiny stand-in for the database: `selects` answers the three list queries in the order the
@@ -51,7 +58,7 @@ function fakeAdmin(selects: Row[][], wins: string[] = []) {
   }
 }
 
-beforeEach(() => { jest.clearAllMocks(); mockNotifyNew.mockResolvedValue(true) })
+beforeEach(() => { jest.clearAllMocks(); mockNotifyNew.mockResolvedValue(true); mockHeld.mockResolvedValue(0) })
 
 describe('sweepExpiredRequests', () => {
   it('tells the host only about the requests THIS sweep closed', async () => {
@@ -73,8 +80,8 @@ describe('sweepExpiredRequests', () => {
 
 describe('runHousekeeping', () => {
   it('warns the cleaner about a closing request and reminds both sides of tomorrow, with emails', async () => {
-    const admin = fakeAdmin([[], [row('b3')], [row('b4')]])
-    await expect(runHousekeeping(admin as never)).resolves.toEqual({ expired: 0, expiringWarned: 1, tomorrowReminded: 2, dayAlerts: 0 })
+    const admin = fakeAdmin([[], [closing('b3', EVENING)], [row('b4')]])
+    await expect(runHousekeeping(admin as never, EVENING)).resolves.toEqual({ expired: 0, expiringWarned: 1, tomorrowReminded: 2, dayAlerts: 0, heldPushes: 0 })
     expect(mockNotifyNew.mock.calls[0][1]).toMatchObject({ userId: 'c1', kind: 'request_expiring', bookingId: 'b3' })
     expect(mockExpiring).toHaveBeenCalledTimes(1)
     expect(mockTomorrow.mock.calls.map((c) => c[1].recipientRole)).toEqual(['host', 'cleaner'])
@@ -84,16 +91,30 @@ describe('runHousekeeping', () => {
 
   it('sends no email when the bell entry already existed (someone was told before)', async () => {
     mockNotifyNew.mockResolvedValue(false)
-    const admin = fakeAdmin([[], [row('b3')], [row('b4')]])
-    await expect(runHousekeeping(admin as never)).resolves.toEqual({ expired: 0, expiringWarned: 0, tomorrowReminded: 0, dayAlerts: 0 })
+    const admin = fakeAdmin([[], [closing('b3', EVENING)], [row('b4')]])
+    await expect(runHousekeeping(admin as never, EVENING)).resolves.toEqual({ expired: 0, expiringWarned: 0, tomorrowReminded: 0, dayAlerts: 0, heldPushes: 0 })
     expect(mockExpiring).not.toHaveBeenCalled()
     expect(mockTomorrow).not.toHaveBeenCalled()
+  })
+
+  it('says nothing about tomorrow before 18:00, and nothing about a request that isn’t closing soon yet', async () => {
+    // closes at 04:00 tomorrow's night: due at 20:00 tonight, not at noon
+    const later = { ...row('b3'), response_deadline: '2026-10-15T01:00:00Z' }
+    const admin = fakeAdmin([[], [later]])
+    await expect(runHousekeeping(admin as never, NOON)).resolves.toMatchObject({ expiringWarned: 0, tomorrowReminded: 0 })
+    expect(mockNotifyNew).not.toHaveBeenCalled()
+  })
+
+  it('sends the phone messages that were waiting', async () => {
+    mockHeld.mockResolvedValue(2)
+    const admin = fakeAdmin([[], []])
+    await expect(runHousekeeping(admin as never, NOON)).resolves.toMatchObject({ heldPushes: 2 })
   })
 
   it('keeps going when one part fails', async () => {
     const admin = { from: () => { throw new Error('boom') } }
     const spy = jest.spyOn(console, 'error').mockImplementation(() => {})
-    await expect(runHousekeeping(admin as never)).resolves.toEqual({ expired: 0, expiringWarned: 0, tomorrowReminded: 0, dayAlerts: 0 })
+    await expect(runHousekeeping(admin as never, EVENING)).resolves.toEqual({ expired: 0, expiringWarned: 0, tomorrowReminded: 0, dayAlerts: 0, heldPushes: 0 })
     spy.mockRestore()
   })
 })

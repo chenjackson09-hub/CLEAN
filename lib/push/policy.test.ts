@@ -54,6 +54,8 @@ describe('night hours, Israel time', () => {
     expect(quietEndsAt(new Date('2026-11-30T20:30:00Z')).toISOString()).toBe('2026-12-01T05:00:00.000Z')
     expect(quietEndsAt(new Date('2026-12-01T01:00:00Z')).toISOString()).toBe('2026-12-01T05:00:00.000Z')
     expect(quietEndsAt(new Date('2026-07-10T20:30:00Z')).toISOString()).toBe('2026-07-11T04:00:00.000Z')
+    // the evening before the clocks go forward (a 23-hour day follows)
+    expect(quietEndsAt(new Date('2026-03-26T21:30:00Z')).toISOString()).toBe('2026-03-27T04:00:00.000Z')
   })
 })
 
@@ -63,7 +65,9 @@ describe('when a message stops being worth sending', () => {
 
   it('follows the request deadline, the start of the clean, or the day asked about', () => {
     expect(expiresAtMs(pushRule('request_received')!, entry, booking)).toBe(Date.parse('2026-12-01T09:00:00Z'))
-    expect(expiresAtMs(pushRule('clean_tomorrow')!, entry, booking)).toBe(Date.parse('2026-12-03T07:00:00Z'))
+    expect(expiresAtMs(pushRule('booking_cancelled_by_host')!, entry, booking)).toBe(Date.parse('2026-12-03T07:00:00Z'))
+    // "tomorrow" stops being true at midnight, so a night-held reminder is dropped
+    expect(expiresAtMs(pushRule('clean_tomorrow')!, entry, booking)).toBe(Date.parse('2026-12-02T22:00:00Z'))
     expect(expiresAtMs(pushRule('request_accepted')!, entry, booking)).toBe(Date.parse('2026-12-01T10:00:00Z'))
     expect(expiresAtMs(pushRule('cleaner_available')!, entry, null)).toBe(Date.parse('2026-11-30T21:59:00Z'))
     expect(expiresAtMs(pushRule('area_opened')!, entry, null)).toBe(Date.parse('2026-12-03T10:00:00Z'))

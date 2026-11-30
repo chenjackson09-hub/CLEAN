@@ -225,12 +225,12 @@ export function buildRequestExpiringEmail(i: { cleanerName: string; hostName: st
     `Cindy: בקשה עומדת להיסגר / A request is about to close (${shortDateLabel(i.date, 'en')})`,
     {
       hello: hi.he,
-      lines: [`הבקשה${host ? ` מאת ${host}` : ''} ל${shortDateLabel(i.date, 'he')} בשעה ${i.time} תיסגר בעוד כמה שעות.`, 'נא לאשר או לדחות אותה לפני כן.'],
+      lines: [`הבקשה${host ? ` מאת ${host}` : ''} ל${shortDateLabel(i.date, 'he')} בשעה ${i.time} תיסגר בקרוב.`, 'נא לאשר או לדחות אותה לפני כן.'],
       links: [{ href: link, label: 'לצפייה בבקשה' }],
     },
     {
       hello: hi.en,
-      lines: [`${host ? `${host}'s request` : 'A request'} for ${shortDateLabel(i.date, 'en')} at ${i.time} closes in a few hours.`, 'Please accept or decline it before then.'],
+      lines: [`${host ? `${host}'s request` : 'A request'} for ${shortDateLabel(i.date, 'en')} at ${i.time} closes soon.`, 'Please accept or decline it before then.'],
       links: [{ href: link, label: 'See the request' }],
     },
   )

@@ -86,3 +86,37 @@ describe('sendReminders — fill in the new household details', () => {
     expect(await run({ localityId: 'loc-1', needs: 'error' })).toHaveLength(0)
   })
 })
+
+describe('sendReminders — timed reminders', () => {
+  afterEach(() => jest.useRealTimers())
+
+  const run = async (now: string, deadline: string) => {
+    jest.useFakeTimers().setSystemTime(new Date(now))
+    const inserted: Record<string, unknown>[] = []
+    const booking = { id: 'b1', customer_id: 'h1', cleaner_id: 'c1', scheduled_date: '2026-10-15', scheduled_start: '09:00:00', response_deadline: deadline }
+    ;(createAdminClient as jest.Mock).mockReturnValue({
+      from: (table: string) => {
+        if (table === 'notifications') return { upsert: (rows: Record<string, unknown>[]) => { inserted.push(...rows); return Promise.resolve({ error: null }) } }
+        const filters: Record<string, unknown> = {}
+        const c: Record<string, unknown> = {}
+        for (const m of ['select', 'gt', 'lt', 'in', 'is', 'neq']) c[m] = () => c
+        c.eq = (col: string, value: unknown) => { filters[col] = value; return c }
+        c.maybeSingle = () => Promise.resolve({ data: { locality_id: 'loc', household_type: 'family' }, error: null })
+        c.then = (res: (v: unknown) => unknown) => Promise.resolve({ data: table === 'bookings' ? [booking] : [], error: null }).then(res)
+        return c
+      },
+    })
+    await sendReminders('c1', 'cleaner')
+    return inserted.map((r) => r.kind)
+  }
+
+  it('waits until 18:00 to mention tomorrow’s clean', async () => {
+    expect(await run('2026-10-14T09:00:00Z', '2026-10-15T20:00:00Z')).toEqual([])
+    expect(await run('2026-10-14T16:00:00Z', '2026-10-15T20:00:00Z')).toEqual(['clean_tomorrow'])
+  })
+
+  it('warns about a closing request only when it is due', async () => {
+    expect(await run('2026-10-14T09:00:00Z', '2026-10-14T12:00:00Z')).toEqual(['request_expiring'])
+  })
+})
+

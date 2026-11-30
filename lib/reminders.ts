@@ -1,26 +1,27 @@
 import { createAdminClient } from '@/lib/supabase/admin'
 import { notify, profileNames } from '@/lib/notifications'
 import { shortName } from '@/lib/chatFormat'
+import { WARNING_LOOK_AHEAD_MS, expiryWarningDue, tomorrowReminderDue } from '@/lib/reminderTimes'
 
 const ISRAEL_DAY = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Jerusalem' })
-const EXPIRING_WITHIN_MS = 6 * 60 * 60 * 1000
 const NEW_HOST_GRACE_MS = 7 * 24 * 60 * 60 * 1000
 
-// Reminders can't come from a scheduled job (the project has none), so they are
-// raised lazily on each page load of the person they are for — the same trick
+// A backstop to the scheduled job (lib/housekeeping.ts): reminders are also raised
+// lazily on each page load of the person they are for — the same trick
 // lib/expireRequests.ts uses. Every one is `once` per booking, so repeated loads
 // never notify twice. Best-effort: never throws.
 //   • both roles: pick your locality (once, if none is chosen yet)
 //   • hosts: fill in the household / cleaning-needs questions added later (once,
 //     only if none of them is answered and sign-up is finished)
-//   • both roles: a matched clean is tomorrow
-//   • cleaners: a pending request lapses within 6 hours
+//   • both roles: a matched clean is tomorrow (from 18:00 the evening before)
+//   • cleaners: a pending request is closing soon (see lib/reminderTimes.ts)
 // None of these goes to the phone from here: the person is in the app right now. The
 // scheduled job (lib/housekeeping.ts) sends the ones that reach people who aren't.
 export async function sendReminders(userId: string, role: 'host' | 'cleaner'): Promise<void> {
   try {
     const admin = createAdminClient()
-    const tomorrow = ISRAEL_DAY.format(new Date(Date.now() + 24 * 60 * 60 * 1000))
+    const now = new Date()
+    const tomorrow = ISRAEL_DAY.format(new Date(now.getTime() + 24 * 60 * 60 * 1000))
 
     // Everyone is asked to pick their locality from the official list, once. The
     // read is skipped on any error (e.g. migration 0039 not applied), so this can
@@ -88,25 +89,28 @@ export async function sendReminders(userId: string, role: 'host' | 'cleaner'): P
     }
 
     const mine = role === 'host' ? 'customer_id' : 'cleaner_id'
-    const { data: cleans } = await admin
-      .from('bookings')
-      .select('id, customer_id, cleaner_id, scheduled_date, scheduled_start')
-      .eq(mine, userId)
-      .eq('status', 'accepted')
-      .eq('scheduled_date', tomorrow)
-    const soon = role === 'cleaner'
+    const cleans = tomorrowReminderDue(now)
       ? (await admin
           .from('bookings')
-          .select('id, customer_id, scheduled_date, scheduled_start')
+          .select('id, customer_id, cleaner_id, scheduled_date, scheduled_start')
+          .eq(mine, userId)
+          .eq('status', 'accepted')
+          .eq('scheduled_date', tomorrow)).data
+      : null
+    const pending = role === 'cleaner'
+      ? (await admin
+          .from('bookings')
+          .select('id, customer_id, scheduled_date, scheduled_start, response_deadline')
           .eq('cleaner_id', userId)
           .eq('status', 'pending')
-          .gt('response_deadline', new Date().toISOString())
-          .lt('response_deadline', new Date(Date.now() + EXPIRING_WITHIN_MS).toISOString())).data
+          .gt('response_deadline', now.toISOString())
+          .lt('response_deadline', new Date(now.getTime() + WARNING_LOOK_AHEAD_MS).toISOString())).data
       : null
+    const soon = (pending ?? []).filter((b) => expiryWarningDue(b.response_deadline as string, now))
 
     const otherIds = [
       ...(cleans ?? []).map((b) => (role === 'host' ? b.cleaner_id : b.customer_id) as string),
-      ...(soon ?? []).map((b) => b.customer_id as string),
+      ...soon.map((b) => b.customer_id as string),
     ]
     if (otherIds.length === 0) return
     const names = await profileNames(admin, otherIds)
@@ -125,7 +129,7 @@ export async function sendReminders(userId: string, role: 'host' | 'cleaner'): P
           once: true,
         }
       }),
-      ...(soon ?? []).map((b) => ({
+      ...soon.map((b) => ({
         userId,
         kind: 'request_expiring' as const,
         actorId: b.customer_id as string,

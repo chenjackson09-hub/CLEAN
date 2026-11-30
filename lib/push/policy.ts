@@ -16,6 +16,7 @@ export type PushBooking = {
 type Expiry =
   | 'deadline' // when the request closes
   | 'start' // when the clean starts
+  | 'eve' // when the day before the clean ends ("tomorrow" is no longer true)
   | 'day' // 24 hours
   | 'watched-day' // end of the day asked about, at most 24 hours
   | 'three-days'
@@ -49,7 +50,7 @@ const RULES: Partial<Record<NotificationKind, PushRule>> = {
   availability_changed: rule({ category: 'changes', expires: 'deadline', stillTrueWhile: ['pending'], atMostEveryMinutes: 60 }),
   chat_message: rule({ category: 'messages', expires: 'day', atMostEveryMinutes: 10 }),
   request_expiring: rule({ category: 'reminders', expires: 'deadline', stillTrueWhile: ['pending'], holdAtNight: true }),
-  clean_tomorrow: rule({ category: 'reminders', expires: 'start', stillTrueWhile: ['accepted'], holdAtNight: true, urgency: 'normal' }),
+  clean_tomorrow: rule({ category: 'reminders', expires: 'eve', stillTrueWhile: ['accepted'], holdAtNight: true, urgency: 'normal' }),
   cleaner_available: rule({ category: null, expires: 'watched-day', holdAtNight: true, aboutBooking: false }),
   account_approved: rule({ category: null, expires: 'three-days', aboutBooking: false, atMostEveryMinutes: 24 * 60 }),
   account_rejected: rule({ category: null, expires: 'three-days', aboutBooking: false, atMostEveryMinutes: 24 * 60, urgency: 'normal' }),
@@ -80,7 +81,8 @@ export function isQuietTime(at: Date): boolean {
 
 // The next 07:00 in Israel, as a moment (summer time included).
 export function quietEndsAt(at: Date): Date {
-  const day = israelHour(at) < QUIET_TO_HOUR ? israelDay(at) : israelDay(new Date(at.getTime() + 24 * 60 * 60 * 1000))
+  // Late in the evening, "the next 07:00" is tomorrow's (12 hours on is always tomorrow).
+  const day = israelHour(at) < QUIET_TO_HOUR ? israelDay(at) : israelDay(new Date(at.getTime() + 12 * 60 * 60 * 1000))
   return new Date(bookingStartMs(day, `0${QUIET_TO_HOUR}:00`))
 }
 
@@ -97,6 +99,8 @@ export function expiresAtMs(
       return booking?.response_deadline ? new Date(booking.response_deadline).getTime() : day
     case 'start':
       return booking ? bookingStartMs(booking.scheduled_date, booking.scheduled_start) : day
+    case 'eve':
+      return booking ? bookingStartMs(booking.scheduled_date, '00:00') : day
     case 'watched-day': {
       const date = typeof entry.data?.date === 'string' ? entry.data.date : null
       return date ? Math.min(day, bookingStartMs(date, '23:59')) : day
