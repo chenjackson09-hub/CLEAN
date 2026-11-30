@@ -1,4 +1,7 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
+import { afterResponse } from '@/lib/afterResponse'
+import { pushConfig } from '@/lib/push/config'
+import type { NotificationRow } from '@/lib/push/dispatch'
 
 // What happened. Text is rendered client-side from the kind + data
 // (lib/notificationText.ts) so it follows the viewer's language.
@@ -41,11 +44,39 @@ export type NotifyInput = {
   dedupeKey?: string
 }
 
+// What phone notifications need to know about a new bell entry (dispatch's NOTIFICATION_COLUMNS).
+const PUSH_COLUMNS = 'id, user_id, kind, actor_id, booking_id, data, href, read_at, created_at'
+
+// Hands newly written entries to the phone sender once the response has gone out, so a slow
+// or broken push service never delays or fails the action itself. Never throws.
+async function queuePush(admin: SupabaseClient, entries: NotificationRow[]): Promise<void> {
+  if (entries.length === 0) return
+  const task = async () => {
+    try {
+      // Loaded only here: the sending library is server-only.
+      const { dispatchPush } = await import('@/lib/push/dispatch')
+      await dispatchPush(admin, entries)
+    } catch (e) {
+      console.error('push: could not start sending', e)
+    }
+  }
+  try {
+    await afterResponse(task)
+  } catch {
+    void task() // not inside a web request
+  }
+}
+
 // Writes one notification per input. Best-effort and never throws: a missing
 // table (migration not applied) or any write failure must not break the action
 // that triggered it. Must be called with the service-role client — users have
-// no insert policy.
-export async function notify(admin: SupabaseClient, inputs: NotifyInput | NotifyInput[]): Promise<void> {
+// no insert policy. `push: false` keeps an entry in the bell only (used for
+// reminders raised by the person's own page load: they are already in the app).
+export async function notify(
+  admin: SupabaseClient,
+  inputs: NotifyInput | NotifyInput[],
+  options: { push?: boolean } = {},
+): Promise<void> {
   const list = (Array.isArray(inputs) ? inputs : [inputs]).filter((i) => i.userId)
   if (list.length === 0) return
   try {
@@ -62,10 +93,18 @@ export async function notify(admin: SupabaseClient, inputs: NotifyInput | Notify
       href: i.href,
       dedupe_key: i.dedupeKey ?? (i.once && i.bookingId ? `${i.kind}:${i.bookingId}` : null),
     }))
-    const { error } = await admin
+    const write = admin
       .from('notifications')
       .upsert(rows, { onConflict: 'user_id,dedupe_key', ignoreDuplicates: true })
+    if (options.push === false || !pushConfig()) {
+      const { error } = await write
+      if (error) console.error('notify: insert failed', error.message)
+      return
+    }
+    // With duplicates ignored, only the entries that are really new come back.
+    const { data, error } = await write.select(PUSH_COLUMNS)
     if (error) console.error('notify: insert failed', error.message)
+    else await queuePush(admin, (data ?? []) as NotificationRow[])
   } catch (e) {
     console.error('notify: failed', e)
   }
@@ -93,12 +132,14 @@ export async function notifyNew(admin: SupabaseClient, input: NotifyInput): Prom
         }],
         { onConflict: 'user_id,dedupe_key', ignoreDuplicates: true },
       )
-      .select('id')
+      .select(PUSH_COLUMNS)
     if (error) {
       console.error('notifyNew: insert failed', error.message)
       return false
     }
-    return (data ?? []).length > 0
+    const added = (data ?? []) as unknown as NotificationRow[]
+    if (pushConfig()) await queuePush(admin, added)
+    return added.length > 0
   } catch (e) {
     console.error('notifyNew: failed', e)
     return false

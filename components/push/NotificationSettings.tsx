@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { disablePushOnDevice, getPushSettings, savePushPreferences, type PushSettings } from "@/lib/actions/push";
+import { disablePushOnDevice, getPushSettings, savePushPreferences, sendTestPush, type PushSettings } from "@/lib/actions/push";
 import { PUSH_CATEGORIES, categoryText, type PushCategory, type PushRole } from "@/lib/push/categories";
 import { openInstallGuide } from "@/lib/installState";
 import { useDocLang } from "@/components/chat/useDocLang";
@@ -25,6 +25,8 @@ const STRINGS = {
     off: "Off",
     notAllowed: "Notifications were not allowed.",
     failed: "That didn’t work. Please try again.",
+    test: "Send me a test",
+    testSent: "Sent. It should appear in a few seconds.",
     note: "Delivery isn’t guaranteed: your phone’s settings, battery saving or connection can delay or hide a notification.",
   },
   he: {
@@ -44,6 +46,8 @@ const STRINGS = {
     off: "כבוי",
     notAllowed: "ההתראות לא אושרו.",
     failed: "זה לא הצליח. נסו שוב.",
+    test: "שליחת התראת בדיקה",
+    testSent: "נשלחה. היא אמורה להופיע בתוך כמה שניות.",
     note: "אין הבטחה שהתראה תגיע: הגדרות הטלפון, חיסכון בסוללה או החיבור עלולים לעכב או להסתיר אותה.",
   },
 } as const;
@@ -81,7 +85,7 @@ export default function NotificationSettings({ userId, role }: { userId: string;
   const [settings, setSettings] = useState<PushSettings | null>(null);
   const [permission, setPermission] = useState<NotificationPermission>("default");
   const [busy, setBusy] = useState(false);
-  const [message, setMessage] = useState<"notAllowed" | "failed" | null>(null);
+  const [message, setMessage] = useState<"notAllowed" | "failed" | "testSent" | null>(null);
 
   const load = useCallback(async () => {
     const found = pushSupport();
@@ -130,6 +134,17 @@ export default function NotificationSettings({ userId, role }: { userId: string;
     }
   }
 
+  // Only offered while push is limited to test accounts.
+  async function test() {
+    if (busy) return;
+    setBusy(true);
+    setMessage(null);
+    const endpoint = (await currentSubscription().catch(() => null))?.endpoint;
+    const result = endpoint ? await sendTestPush(endpoint, lang).catch(() => ({ error: "failed" as const })) : { error: "failed" as const };
+    setMessage("error" in result ? "failed" : "testSent");
+    setBusy(false);
+  }
+
   const words = { on: s.on, off: s.off };
 
   return (
@@ -154,7 +169,16 @@ export default function NotificationSettings({ userId, role }: { userId: string;
                 <button type="button" onClick={openInstallGuide} className="mt-2 rounded-lg bg-blue-600 px-4 py-2 text-sm font-bold text-white">{s.installHow}</button>
               </div>
             )}
-            {message && <p role="alert" className="pt-2 text-sm text-red-600">{s[message]}</p>}
+            {settings.canTest && settings.thisDevice && permission === "granted" && (
+              <div className="border-b border-gray-200 py-3">
+                <button type="button" onClick={test} disabled={busy} className="rounded-lg border border-field bg-white px-4 py-2 text-sm font-bold text-gray-900 hover:bg-gray-100 disabled:opacity-50">
+                  {s.test}
+                </button>
+              </div>
+            )}
+            {message && (
+              <p role={message === "testSent" ? "status" : "alert"} className={`pt-2 text-sm ${message === "testSent" ? "text-green-800" : "text-red-600"}`}>{s[message]}</p>
+            )}
             <Row title={s.all} hint={s.allHint} words={words} checked={settings.enabled} onChange={() => save({ enabled: !settings.enabled })} />
             {PUSH_CATEGORIES[role].map((category) => {
               const on = !settings.disabled.includes(category);

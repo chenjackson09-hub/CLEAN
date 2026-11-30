@@ -10,7 +10,7 @@ import type { Lang } from "@/lib/lang";
 import { t } from "@/lib/lang";
 import { fetchCustomerAreas } from "@/lib/localities/areaNames";
 
-export default async function RequestsPage() {
+export default async function RequestsPage({ searchParams }: { searchParams?: Promise<{ host?: string }> }) {
   const user = await getCurrentUser();
   if (!user) redirect("/login");
 
@@ -87,6 +87,10 @@ export default async function RequestsPage() {
     groups.set(key, group);
   }
   const list = Array.from(groups.values());
+  // Opened from a notification (?host=<id>): that host's request is shown straight away. Only
+  // this cleaner's own pending requests are listed, so any other id opens nothing.
+  const linkedHost = (await searchParams)?.host;
+  const openKey = linkedHost ? list.find((g) => g.customerId === linkedHost)?.key : undefined;
 
   return (
     <div className="max-w-3xl mx-auto px-2 sm:px-0 pt-4">
@@ -99,7 +103,7 @@ export default async function RequestsPage() {
       </h2>
       <div className="border-y border-gray-200 divide-y divide-gray-200">
         {list.map((g) => (
-          <RequestGroupRow key={g.key} group={g} homeInfo={homeInfoMap.get(g.customerId) ?? null} hourlyRate={hourlyRate} />
+          <RequestGroupRow key={g.key} group={g} homeInfo={homeInfoMap.get(g.customerId) ?? null} hourlyRate={hourlyRate} initiallyOpen={g.key === openKey} />
         ))}
       </div>
     </div>

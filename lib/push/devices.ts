@@ -75,6 +75,21 @@ export async function claimCheck(
   return { id: data.id }
 }
 
+// This account's own registration of one browser, with what is needed to send to it.
+export async function findDevice(
+  admin: SupabaseClient,
+  userId: string,
+  endpoint: string,
+): Promise<{ id: string; endpoint: string; p256dh: string; auth: string } | null> {
+  const { data } = await admin
+    .from('push_subscriptions')
+    .select('id, endpoint, p256dh, auth')
+    .eq('user_id', userId)
+    .eq('endpoint', endpoint)
+    .maybeSingle<{ id: string; endpoint: string; p256dh: string; auth: string }>()
+  return data ?? null
+}
+
 export type PushPreferences = { enabled: boolean; disabled: PushCategory[] }
 
 // No row = everything on. null = could not be read (for example the migration isn't applied).

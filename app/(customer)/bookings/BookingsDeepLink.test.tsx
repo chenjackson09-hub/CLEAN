@@ -37,4 +37,10 @@ describe('opening a booking from a calendar link', () => {
     render(<BookingsSections bookings={[b('a', {}), b('old', { status: 'completed', scheduled_date: '2026-09-05' })]} todayStr={today} />)
     expect(screen.getAllByText('12 Herzl, Haifa')).toHaveLength(2)
   })
+
+  it('opens a closed request that a notification points to', () => {
+    linked = 'no'
+    render(<BookingsSections bookings={[b('a', {}), b('no', { status: 'declined', closed_reason: 'declined' })]} todayStr={today} />)
+    expect(screen.getAllByText('12 Herzl, Haifa')).toHaveLength(2)
+  })
 })

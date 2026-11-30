@@ -14,6 +14,7 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { fetchCalendarOffers } from "@/lib/calendarOffers";
 import { CalendarPrompt } from "@/components/CalendarPrompt";
 import PushDeviceSync from "@/components/push/PushDeviceSync";
+import PushOpened from "@/components/push/PushOpened";
 import { pushPublicKeyFor } from "@/lib/push/config";
 
 export default async function CustomerLayout({ children }: { children: React.ReactNode }) {
@@ -71,6 +72,7 @@ export default async function CustomerLayout({ children }: { children: React.Rea
       <CalendarPrompt offers={calendarOffers} />
       <AutoRefresh />
       {pushKey && <PushDeviceSync userId={user.id} publicKey={pushKey} />}
+      {pushKey && <PushOpened />}
       <HelpWidget />
     </div>
   )

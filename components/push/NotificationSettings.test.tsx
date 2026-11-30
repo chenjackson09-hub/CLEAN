@@ -1,13 +1,14 @@
 import { render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import NotificationSettings from './NotificationSettings'
-import { getPushSettings, savePushPreferences, enablePushOnDevice } from '@/lib/actions/push'
+import { getPushSettings, savePushPreferences, enablePushOnDevice, sendTestPush } from '@/lib/actions/push'
 
-jest.mock('@/lib/actions/push', () => ({ getPushSettings: jest.fn(), savePushPreferences: jest.fn(), enablePushOnDevice: jest.fn(), disablePushOnDevice: jest.fn() }))
+jest.mock('@/lib/actions/push', () => ({ getPushSettings: jest.fn(), savePushPreferences: jest.fn(), enablePushOnDevice: jest.fn(), disablePushOnDevice: jest.fn(), sendTestPush: jest.fn() }))
 const mockSupport = jest.fn()
+const mockSubscription = jest.fn()
 jest.mock('./browserPush', () => ({
   pushSupport: () => mockSupport(),
-  currentSubscription: jest.fn().mockResolvedValue(null),
+  currentSubscription: () => mockSubscription(),
   turnOnPush: (...a: unknown[]) => mockTurnOn(...a),
   turnOffPush: jest.fn(),
 }))
@@ -18,6 +19,7 @@ const setPermission = (permission: string) => Object.defineProperty(window, 'Not
 
 beforeEach(() => {
   jest.clearAllMocks()
+  mockSubscription.mockResolvedValue(null)
   mockSupport.mockReturnValue('supported')
   setPermission('default')
   ;(getPushSettings as jest.Mock).mockResolvedValue(available)
@@ -89,5 +91,24 @@ describe('notification settings', () => {
     render(<NotificationSettings userId="u" role="host" />)
     expect(await screen.findByText(/aren’t available/)).toBeInTheDocument()
     expect(screen.queryByRole('switch')).not.toBeInTheDocument()
+  })
+
+  it('offers a test message only to test accounts with this device on', async () => {
+    setPermission('granted')
+    mockSubscription.mockResolvedValue({ endpoint: 'https://web.push.apple.com/a' })
+    ;(getPushSettings as jest.Mock).mockResolvedValue({ ...available, thisDevice: true, canTest: true })
+    ;(sendTestPush as jest.Mock).mockResolvedValue({ success: true })
+    render(<NotificationSettings userId="u" role="host" />)
+    await userEvent.click(await screen.findByRole('button', { name: 'Send me a test' }))
+    expect(sendTestPush).toHaveBeenCalledWith('https://web.push.apple.com/a', 'en')
+    expect(await screen.findByRole('status')).toHaveTextContent(/Sent/)
+  })
+
+  it('has no test button when push is on for everyone', async () => {
+    setPermission('granted')
+    ;(getPushSettings as jest.Mock).mockResolvedValue({ ...available, thisDevice: true, canTest: false })
+    render(<NotificationSettings userId="u" role="host" />)
+    await toggle(/This device/)
+    expect(screen.queryByRole('button', { name: 'Send me a test' })).not.toBeInTheDocument()
   })
 })

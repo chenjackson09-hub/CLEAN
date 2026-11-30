@@ -7,7 +7,7 @@ import type { PushConfig } from './config'
 jest.mock('web-push', () => ({ __esModule: true, default: { sendNotification: jest.fn() } }))
 const send = webpush.sendNotification as jest.Mock
 
-const config: PushConfig = { mode: 'on', publicKey: 'p', privateKey: 's', subject: 'https://example.org', testEmails: [] }
+const config: PushConfig = { mode: 'on', publicKey: 'p', privateKey: 's', subject: 'https://example.org', origin: 'https://example.org', testEmails: [] }
 const target = { endpoint: 'https://web.push.apple.com/abc', p256dh: 'x', auth: 'y' }
 const message = { title: 'Booking confirmed', body: 'Dana accepted.', url: 'https://example.org/bookings', lang: 'en' as const }
 const options = { ttlSeconds: 3600, urgency: 'high' as const }

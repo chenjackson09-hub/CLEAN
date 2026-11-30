@@ -13,7 +13,8 @@ import type { BookingResult } from '@/lib/types/booking'
 // A closed request is a single quiet line: who, when, and why it ended.
 function ClosedLine({ booking }: { booking: BookingResult }) {
   const { t, lang } = useLanguage()
-  const [open, setOpen] = useState(false)
+  // Opened from a notification about this request: /bookings?booking=<id>
+  const [open, setOpen] = useState(useSearchParams().get('booking') === booking.id)
   return (
     <>
       <button
@@ -102,7 +103,7 @@ export function BookingsSections({ bookings, todayStr }: { bookings: BookingResu
             </section>
           ))}
           {closed.length > 0 && (
-            <details className="py-2">
+            <details className="py-2" open={closed.some(b => b.id === linked) || undefined}>
               <summary className="cursor-pointer select-none py-1 text-sm font-semibold text-gray-500">
                 {t('bookings.closedTitle', { n: String(closed.length) })}
               </summary>

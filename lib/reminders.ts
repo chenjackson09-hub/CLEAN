@@ -15,6 +15,8 @@ const NEW_HOST_GRACE_MS = 7 * 24 * 60 * 60 * 1000
 //     only if none of them is answered and sign-up is finished)
 //   • both roles: a matched clean is tomorrow
 //   • cleaners: a pending request lapses within 6 hours
+// None of these goes to the phone from here: the person is in the app right now. The
+// scheduled job (lib/housekeeping.ts) sends the ones that reach people who aren't.
 export async function sendReminders(userId: string, role: 'host' | 'cleaner'): Promise<void> {
   try {
     const admin = createAdminClient()
@@ -35,7 +37,7 @@ export async function sendReminders(userId: string, role: 'host' | 'cleaner'): P
         data: {},
         href: role === 'host' ? '/profile?edit=1' : '/cleaner/profile?edit=1',
         dedupeKey: `choose_area:${userId}`,
-      })
+      }, { push: false })
     }
 
     // Existing hosts are asked once to answer the household / cleaning-needs
@@ -80,7 +82,7 @@ export async function sendReminders(userId: string, role: 'host' | 'cleaner'): P
             data: {},
             href: '/profile?edit=1',
             dedupeKey: `complete_host_profile:${userId}`,
-          })
+          }, { push: false })
         }
       }
     }
@@ -132,7 +134,7 @@ export async function sendReminders(userId: string, role: 'host' | 'cleaner'): P
         href: '/cleaner/requests',
         once: true,
       })),
-    ])
+    ], { push: false })
   } catch (e) {
     console.error('sendReminders failed', e)
   }

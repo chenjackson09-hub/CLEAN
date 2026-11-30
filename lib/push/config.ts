@@ -17,6 +17,7 @@ export type PushConfig = {
   publicKey: string
   privateKey: string
   subject: string
+  origin: string // the site that tapped messages open
   testEmails: string[]
 }
 
@@ -44,6 +45,7 @@ export function pushConfig(env: Env = process.env): PushConfig | null {
     publicKey,
     privateKey,
     subject: origin?.startsWith('https://') ? origin : FALLBACK_SUBJECT,
+    origin: origin?.startsWith('https://') ? origin : FALLBACK_SUBJECT,
     testEmails: (env.PUSH_TEST_EMAILS ?? '').split(',').map((e) => e.trim().toLowerCase()).filter(Boolean),
   }
 }

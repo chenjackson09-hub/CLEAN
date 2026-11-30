@@ -12,6 +12,7 @@ import FinishProfileBanner from "@/components/FinishProfileBanner";
 import InstallPrompt from "@/components/InstallPrompt";
 import { isOwnSignupUnfinished } from "@/lib/onboarding/unfinished";
 import PushDeviceSync from "@/components/push/PushDeviceSync";
+import PushOpened from "@/components/push/PushOpened";
 import { pushPublicKeyFor } from "@/lib/push/config";
 
 export default async function CleanerLayout({
@@ -71,6 +72,7 @@ export default async function CleanerLayout({
       </main>
       <AutoRefresh />
       {pushKey && <PushDeviceSync userId={user.id} publicKey={pushKey} />}
+      {pushKey && <PushOpened />}
       <HelpWidget />
     </div>
   );

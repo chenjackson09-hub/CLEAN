@@ -64,14 +64,20 @@ export default function RequestGroupRow({
   group,
   homeInfo,
   hourlyRate,
+  initiallyOpen = false,
 }: {
   group: RequestGroup;
   homeInfo?: CustomerHomeInfo | null;
   hourlyRate?: number | null;
+  initiallyOpen?: boolean;
 }) {
   const { t, lang } = useLang();
   const router = useRouter();
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useState(initiallyOpen);
+  // Also when a notification is tapped while this page is already showing.
+  useEffect(() => {
+    if (initiallyOpen) setOpen(true);
+  }, [initiallyOpen]);
   // Days already answered in this session drop out of the list.
   const [answered, setAnswered] = useState<Record<string, "accepted" | "declined">>({});
   const remaining = group.bookings.filter((b) => !answered[b.id]);

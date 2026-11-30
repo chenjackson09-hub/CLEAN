@@ -2,9 +2,11 @@
 
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
-import { pushPublicKeyFor } from "@/lib/push/config";
+import { pushConfig, pushPublicKeyFor } from "@/lib/push/config";
+import { sendPush } from "@/lib/push/send";
 import {
   claimCheck,
+  findDevice,
   loadPreferences,
   removeAllDevices,
   removeDevice,
@@ -33,7 +35,7 @@ async function eligibleUser() {
 
 export type PushSettings =
   | { available: false }
-  | ({ available: true; publicKey: string; thisDevice: boolean } & PushPreferences);
+  | ({ available: true; publicKey: string; thisDevice: boolean; canTest: boolean } & PushPreferences);
 
 export async function getPushSettings(endpoint: string | null, lang: "en" | "he"): Promise<PushSettings> {
   try {
@@ -44,7 +46,8 @@ export async function getPushSettings(endpoint: string | null, lang: "en" | "he"
     if (!preferences) return { available: false };
     const device = endpoint ? await claimCheck(admin, who.user.id, endpoint, lang) : null;
     if (device) await rememberDevice(device.id);
-    return { available: true, publicKey: who.publicKey, thisDevice: !!device, ...preferences };
+    const canTest = pushConfig()?.mode === "test";
+    return { available: true, publicKey: who.publicKey, thisDevice: !!device, canTest, ...preferences };
   } catch (e) {
     console.error("push: could not read settings", e);
     return { available: false };
@@ -109,6 +112,39 @@ export async function savePushPreferences(changes: Partial<PushPreferences>): Pr
     return (await storePreferences(createAdminClient(), who.user.id, clean)) ? { success: true } : { error: "failed" };
   } catch (e) {
     console.error("push: could not save settings", e);
+    return { error: "failed" };
+  }
+}
+
+// "Send me a test": only while push is limited to test accounts, and only to the asker's
+// own registration of this browser.
+export async function sendTestPush(endpoint: string, lang: "en" | "he"): Promise<{ success: true } | { error: "failed" }> {
+  try {
+    const who = await eligibleUser();
+    const config = pushConfig();
+    if (!who || config?.mode !== "test") return { error: "failed" };
+    const admin = createAdminClient();
+    const device = await findDevice(admin, who.user.id, endpoint);
+    if (!device) return { error: "failed" };
+    const { data: profile } = await admin.from("profiles").select("role").eq("id", who.user.id).maybeSingle<{ role: string }>();
+    const outcome = await sendPush(
+      config,
+      device,
+      {
+        title: lang === "he" ? "בדיקה מ-Cindy" : "Cindy test",
+        body: lang === "he" ? "ההתראות פועלות במכשיר הזה." : "Notifications are working on this device.",
+        url: `${config.origin}${profile?.role === "cleaner" ? "/cleaner/notifications" : "/profile/notifications"}`,
+        tag: "test",
+        lang,
+      },
+      { ttlSeconds: 600, urgency: "high" },
+    );
+    if (outcome.status === "sent") return { success: true };
+    if (outcome.status === "gone") await removeDevice(admin, who.user.id, { endpoint });
+    else console.error("push: the test message was not accepted", outcome.code);
+    return { error: "failed" };
+  } catch (e) {
+    console.error("push: could not send a test", e);
     return { error: "failed" };
   }
 }
