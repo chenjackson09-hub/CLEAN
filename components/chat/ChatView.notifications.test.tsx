@@ -5,6 +5,7 @@ jest.mock('@/lib/actions/chat', () => ({ sendMessage: jest.fn(), loadOlderMessag
 
 const handlers: { filterTable: string; cb: (p: { new: unknown }) => void }[] = []
 const mockUpdate = jest.fn()
+const mockSent = jest.fn()
 jest.mock('@/lib/supabase/client', () => {
   const channel: Record<string, unknown> = {}
   channel.on = (_t: string, opts: { table: string }, cb: (p: { new: unknown }) => void) => {
@@ -15,7 +16,8 @@ jest.mock('@/lib/supabase/client', () => {
   const q: Record<string, unknown> = {}
   q.update = (...a: unknown[]) => { mockUpdate(...a); return q }
   for (const m of ['eq', 'is', 'contains']) q[m] = () => q
-  q.then = (r: (v: unknown) => unknown) => Promise.resolve({ error: null }).then(r)
+  // Like the real query builder, nothing is sent until `then` is called.
+  q.then = (r: (v: unknown) => unknown) => { mockSent(); return Promise.resolve({ error: null }).then(r) }
   return { createClient: () => ({ channel: () => channel, removeChannel: jest.fn(), from: () => q }) }
 })
 
@@ -39,11 +41,16 @@ function notificationHandler() {
 }
 
 describe('ChatView unread notifications', () => {
-  beforeEach(() => { handlers.length = 0; mockUpdate.mockClear() })
+  beforeEach(() => { handlers.length = 0; mockUpdate.mockClear(); mockSent.mockClear() })
 
   it('marks the chat’s message notification read on open', () => {
     renderChat()
     expect(mockUpdate).toHaveBeenCalledTimes(1)
+  })
+
+  it('actually sends that update to the server', () => {
+    renderChat()
+    expect(mockSent).toHaveBeenCalledTimes(1)
   })
 
   it('marks a message notification for THIS chat read as it arrives while the chat is in view', async () => {

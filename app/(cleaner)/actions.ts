@@ -778,11 +778,13 @@ export async function respondToBooking(
         .neq("id", bookingId);
     }
 
-    if (siblings && siblings.length > 0) {
+    // The accepting cleaner's own other days close too, but nobody took those from them.
+    const toTell = (siblings ?? []).filter((sib) => sib.cleaner_id !== user.id);
+    if (toTell.length > 0) {
       const hostName = (await profileNames(admin, [booking.customer_id])).get(booking.customer_id) ?? "";
       await notify(
         admin,
-        siblings.map((sib) => ({
+        toTell.map((sib) => ({
           userId: sib.cleaner_id as string,
           kind: "request_taken" as const,
           actorId: booking.customer_id,

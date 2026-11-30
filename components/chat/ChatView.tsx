@@ -216,12 +216,16 @@ export default function ChatView({
   // Being in the chat means its message notification has been seen — now, and for every
   // message that arrives while it stays open and in view (see the realtime effect below).
   const markChatNotificationsRead = useCallback(() => {
-    void createClient()
+    // A Supabase query is only sent once something waits for its answer, hence the `then`.
+    createClient()
       .from("notifications")
       .update({ read_at: new Date().toISOString() })
       .eq("kind", "chat_message")
       .is("read_at", null)
-      .contains("data", { conversation: conversationId });
+      .contains("data", { conversation: conversationId })
+      .then(({ error }) => {
+        if (error) console.error("marking the chat notification read failed", error.message);
+      });
   }, [conversationId]);
   useEffect(() => {
     markChatNotificationsRead();
