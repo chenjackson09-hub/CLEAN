@@ -13,6 +13,7 @@ import InstallPrompt from "@/components/InstallPrompt";
 import { isOwnSignupUnfinished } from "@/lib/onboarding/unfinished";
 import PushDeviceSync from "@/components/push/PushDeviceSync";
 import PushOpened from "@/components/push/PushOpened";
+import PushInvite from "@/components/push/PushInvite";
 import { pushPublicKeyFor } from "@/lib/push/config";
 
 export default async function CleanerLayout({
@@ -68,6 +69,7 @@ export default async function CleanerLayout({
       <main className="relative p-3 pt-28 pb-[calc(0.75rem+var(--sab))]">
         <InstallPrompt />
         {signupUnfinished && <FinishProfileBanner href="/register/cleaner" />}
+        {pushKey && !signupUnfinished && <PushInvite userId={user.id} publicKey={pushKey} role="cleaner" />}
         {children}
       </main>
       <AutoRefresh />

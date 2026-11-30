@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import AlreadyInstalledConfirm from "@/components/AlreadyInstalledConfirm";
 import InstallGuide from "@/components/InstallGuide";
-import { OPEN_GUIDE_EVENT, markInstalledHere, useInstall, wasInstalledHere } from "@/lib/installState";
+import { INSTALL_DISMISS_KEY, OPEN_GUIDE_EVENT, markInstalledHere, useInstall, wasInstalledHere } from "@/lib/installState";
 import { installHintFor } from "@/lib/pwa";
 
 // Mounted once in each signed-in layout. Two jobs:
@@ -30,8 +30,6 @@ const STRINGS = {
   },
 };
 
-const DISMISS_KEY = "installPromptDismissed";
-
 export default function InstallPrompt() {
   const inst = useInstall();
   const [lang, setLang] = useState<"en" | "he">("en");
@@ -43,7 +41,7 @@ export default function InstallPrompt() {
     setLang(document.documentElement.dir === "rtl" ? "he" : "en");
     let saved = false;
     try {
-      saved = localStorage.getItem(DISMISS_KEY) === "1";
+      saved = localStorage.getItem(INSTALL_DISMISS_KEY) === "1";
     } catch {
       /* private mode: just show it */
     }
@@ -74,7 +72,7 @@ export default function InstallPrompt() {
 
   const dismiss = () => {
     try {
-      localStorage.setItem(DISMISS_KEY, "1");
+      localStorage.setItem(INSTALL_DISMISS_KEY, "1");
     } catch {
       /* ignore */
     }

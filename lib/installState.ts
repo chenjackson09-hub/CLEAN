@@ -27,6 +27,16 @@ export function wasInstalledHere(): boolean {
   }
 }
 
+// "Not now" on the install card.
+export const INSTALL_DISMISS_KEY = "installPromptDismissed";
+export function installCardDismissed(): boolean {
+  try {
+    return localStorage.getItem(INSTALL_DISMISS_KEY) === "1";
+  } catch {
+    return false;
+  }
+}
+
 let deferred: InstallEvent | null = null;
 let installed = false;
 const listeners = new Set<() => void>();

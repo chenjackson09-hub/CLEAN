@@ -15,6 +15,7 @@ import { fetchCalendarOffers } from "@/lib/calendarOffers";
 import { CalendarPrompt } from "@/components/CalendarPrompt";
 import PushDeviceSync from "@/components/push/PushDeviceSync";
 import PushOpened from "@/components/push/PushOpened";
+import PushInvite from "@/components/push/PushInvite";
 import { pushPublicKeyFor } from "@/lib/push/config";
 
 export default async function CustomerLayout({ children }: { children: React.ReactNode }) {
@@ -67,6 +68,7 @@ export default async function CustomerLayout({ children }: { children: React.Rea
       <main className="px-3 pb-[calc(1rem+var(--sab))] pt-28 sm:px-8 sm:pb-8">
         <InstallPrompt />
         {signupUnfinished && <FinishProfileBanner href="/register/customer" />}
+        {pushKey && !signupUnfinished && <PushInvite userId={user.id} publicKey={pushKey} role="host" />}
         {children}
       </main>
       <CalendarPrompt offers={calendarOffers} />
