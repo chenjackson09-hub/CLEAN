@@ -2,7 +2,7 @@ import type { MetadataRoute } from "next";
 
 // The "name tag" a phone reads when someone adds Cindy to their Home Screen. Served at
 // /manifest.webmanifest (public in middleware.ts — the phone fetches it before anyone signs in).
-// The icons in public/icons are the mark (public/brand/cindy-mark.svg) on cream. After changing
+// The icons in public/icons are the mark (public/brand/cindy-open-middle.svg) on cream. After changing
 // them, raise the ?v= number here and in layout.tsx so phones fetch the new pictures.
 export default function manifest(): MetadataRoute.Manifest {
   return {
