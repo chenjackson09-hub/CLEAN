@@ -649,6 +649,10 @@ Cleaners read a short, friendly paragraph about the household, written from the 
 
 - **Existing hosts are asked to fill in the new questions by a one-time bell notification** (`complete_host_profile`, from `lib/reminders.ts` `sendReminders`, lazily on every layout load): sent only to a host whose sign-up is finished and who has answered **none** of the new household/cleaning-needs fields (`household_type`, `usage_frequency`, `typical_hours`, `preferred_days`, `flexibility`, `extra_note`); links to `/profile?edit=1`; `dedupeKey complete_host_profile:<id>` so it is never sent twice. The read is isolated and skipped on any error, so before migration 0045 is applied nobody is nagged. Text EN/HE in `lib/notificationText.ts`.
 
+### Private cleaner details
+
+A `cleaners` row (address, map point, birth date) is readable only by that cleaner and the service role (migration `0053_private_cleaner_rows.sql`, apply by hand **after** the app is deployed). Anything showing another person's cleaner record reads it with `createAdminClient()` and checks visibility itself: `/cleaners/[id]` needs a signed-in viewer, shows hosts approved cleaners only, and lets an admin open any (so a sign-up can be read before deciding). Send the browser only what the screen shows: `CleanerResult.age` (from `lib/age.ts`, never the birth date), the town for `area`, and for bookings only the area part of an address.
+
 ### Server Actions pattern
 
 All mutations are Next.js Server Actions (`"use server"`) in `actions.ts` files co-located with their route group. They always:
