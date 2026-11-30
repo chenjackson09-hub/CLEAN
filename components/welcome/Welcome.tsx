@@ -105,14 +105,14 @@ export default function Welcome({ signedIn = false }: { signedIn?: boolean }) {
           className={`flex flex-col items-center gap-6 transition-all duration-500 ease-out motion-reduce:transition-none ${leaving ? "scale-95 opacity-0" : "scale-100 opacity-100"}`}
           aria-label="Cindy"
         >
-          <Image src="/brand/cindy-mark.svg" alt="" width={142} height={80} priority className="cindy-pop" />
+          <Image src="/brand/cindy-mark.svg" alt="" width={120} height={120} priority className="cindy-pop" />
           <p className="cindy-fade text-[38px] leading-none font-bold tracking-tight text-gray-900">Cindy</p>
         </div>
       )}
 
       {phase === "choose" && (
         <div className="cindy-rise w-full max-w-sm text-center">
-          <Image src="/brand/cindy-mark.svg" alt="" width={100} height={56} priority className="mx-auto mb-7" />
+          <Image src="/brand/cindy-mark.svg" alt="" width={80} height={80} priority className="mx-auto mb-7" />
           <h1 className="text-[28px] leading-tight font-bold tracking-tight text-gray-900">{t("welcome.title")}</h1>
           <p className="mt-1.5 text-base text-gray-700">{t("welcome.subtitle")}</p>
 
@@ -137,7 +137,7 @@ export default function Welcome({ signedIn = false }: { signedIn?: boolean }) {
 
       {phase === "installed" && (
         <div className="cindy-rise w-full max-w-sm text-center">
-          <Image src="/brand/cindy-mark.svg" alt="" width={100} height={56} priority className="mx-auto mb-7" />
+          <Image src="/brand/cindy-mark.svg" alt="" width={80} height={80} priority className="mx-auto mb-7" />
           <h1 className="text-2xl font-bold text-gray-900">{t("welcome.installedTitle")}</h1>
           <p className="mt-3 text-base text-gray-700">{t("welcome.installedBody")}</p>
           <button type="button" onClick={continueOnline} className="mt-8 text-sm text-gray-500 underline">

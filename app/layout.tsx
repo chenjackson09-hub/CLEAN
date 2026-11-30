@@ -12,7 +12,7 @@ export const metadata: Metadata = {
   // The home-screen app: name under the icon, iPhone icon, and "open full screen" on iPhone.
   // statusBarStyle "default" keeps the iPhone's top bar solid, so the page starts below it.
   applicationName: "Cindy",
-  icons: { apple: "/icons/apple-touch-icon.png" },
+  icons: { apple: "/icons/apple-touch-icon.png?v=2" },
   appleWebApp: { capable: true, title: "Cindy", statusBarStyle: "default" },
 };
 

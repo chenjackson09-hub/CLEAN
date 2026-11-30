@@ -2,7 +2,8 @@ import type { MetadataRoute } from "next";
 
 // The "name tag" a phone reads when someone adds Cindy to their Home Screen. Served at
 // /manifest.webmanifest (public in middleware.ts — the phone fetches it before anyone signs in).
-// The icons in public/icons come from the Cindy brand folder (web/), used exactly as supplied.
+// The icons in public/icons are the mark (public/brand/cindy-mark.svg) on cream. After changing
+// them, raise the ?v= number here and in layout.tsx so phones fetch the new pictures.
 export default function manifest(): MetadataRoute.Manifest {
   return {
     id: "/",
@@ -15,9 +16,9 @@ export default function manifest(): MetadataRoute.Manifest {
     background_color: "#F3EEE4", // brand cream: the colour behind the app while it starts
     theme_color: "#ffffff", // the phone's top status bar matches the white header
     icons: [
-      { src: "/icons/icon-192.png", sizes: "192x192", type: "image/png", purpose: "any" },
-      { src: "/icons/icon-512.png", sizes: "512x512", type: "image/png", purpose: "any" },
-      { src: "/icons/icon-maskable-512.png", sizes: "512x512", type: "image/png", purpose: "maskable" },
+      { src: "/icons/icon-192.png?v=2", sizes: "192x192", type: "image/png", purpose: "any" },
+      { src: "/icons/icon-512.png?v=2", sizes: "512x512", type: "image/png", purpose: "any" },
+      { src: "/icons/icon-maskable-512.png?v=2", sizes: "512x512", type: "image/png", purpose: "maskable" },
     ],
   };
 }
