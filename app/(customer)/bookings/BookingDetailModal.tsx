@@ -11,7 +11,7 @@ import { StarRatingInput } from '@/components/StarRating'
 import BookingRequestSummary from '@/components/BookingRequestSummary'
 import { buildBookingSummaryData } from '@/lib/bookingSummary'
 import CancelCleaningSheet from '@/components/CancelCleaningSheet'
-import { reasonLabel } from '@/lib/cancellation'
+import { reasonLabel } from '@/lib/cancellationText'
 import type { BookingResult } from '@/lib/types/booking'
 import { isolateName } from '@/lib/bidi'
 

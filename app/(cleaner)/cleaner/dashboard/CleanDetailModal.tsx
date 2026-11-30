@@ -10,7 +10,7 @@ import { useLang } from "@/context/LangContext";
 import { cancelClean, rateCustomer } from "../../actions";
 import { StarRatingInput } from "@/components/StarRating";
 import CancelCleaningSheet from "@/components/CancelCleaningSheet";
-import { reasonLabel } from "@/lib/cancellation";
+import { reasonLabel } from "@/lib/cancellationText";
 import BookingRequestSummary from "@/components/BookingRequestSummary";
 import { buildBookingSummaryData } from "@/lib/bookingSummary";
 import type { BookingWithCustomer } from "@/types/database";

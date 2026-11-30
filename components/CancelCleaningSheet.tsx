@@ -2,7 +2,7 @@
 
 import { useState, useTransition } from 'react'
 import { createPortal } from 'react-dom'
-import { CANCEL_REASONS, CANCEL_REASON_LABELS, MAX_CANCEL_MESSAGE, type CancelReason } from '@/lib/cancellation'
+import { CANCEL_REASONS, CANCEL_REASON_LABELS, MAX_CANCEL_MESSAGE, type CancelReason } from '@/lib/cancellationText'
 import { isolateName } from '@/lib/bidi'
 
 type Lang = 'en' | 'he'

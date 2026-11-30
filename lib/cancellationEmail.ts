@@ -1,5 +1,6 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
-import { reasonLabel, type CancelSuccess } from '@/lib/cancellation'
+import type { CancelSuccess } from '@/lib/cancellation'
+import { reasonLabel } from '@/lib/cancellationText'
 import { shortDateLabel } from '@/lib/dateLabels'
 import { bookingLink, chatLink } from '@/lib/googleCalendar'
 import { shortName } from '@/lib/chatFormat'

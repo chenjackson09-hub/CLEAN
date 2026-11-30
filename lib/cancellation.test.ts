@@ -1,4 +1,5 @@
-import { cancelBookingCore, sanitizeCancelInput, minutesBeforeStart, describeLead } from './cancellation'
+import { cancelBookingCore } from './cancellation'
+import { sanitizeCancelInput, minutesBeforeStart, describeLead } from './cancellationText'
 import { subtractRanges } from './availability'
 
 // A small in-memory stand-in for the parts of supabase-js the cancellation uses,

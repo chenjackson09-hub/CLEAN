@@ -4,7 +4,7 @@ import { StatusPill } from './adminTable'
 import BookingRequestSummary from '@/components/BookingRequestSummary'
 import { buildBookingSummaryData } from '@/lib/bookingSummary'
 import type { BookingResult } from '@/lib/types/booking'
-import { describeLead, minutesBeforeStart, reasonLabel } from '@/lib/cancellation'
+import { describeLead, minutesBeforeStart, reasonLabel } from '@/lib/cancellationText'
 
 // The "View booking request" popup — full detail for one booking, reached
 // from the document icon in the Booking Requests/Matches row. Reuses the

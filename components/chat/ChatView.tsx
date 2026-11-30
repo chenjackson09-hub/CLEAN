@@ -6,7 +6,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import { useDocLang } from "./useDocLang";
-import { reasonLabel } from "@/lib/cancellation";
+import { reasonLabel } from "@/lib/cancellationText";
 import { sendMessage, loadOlderMessages } from "@/lib/actions/chat";
 import {
   buildTimeline,
