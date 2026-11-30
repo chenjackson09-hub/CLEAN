@@ -8,6 +8,7 @@ import { LanguageToggle } from "@/lib/i18n/LanguageToggle";
 import { BrandMark } from "@/components/BrandMark";
 import { MIN_PASSWORD_LENGTH } from "@/lib/passwordRules";
 import { createClient } from "@/lib/supabase/client";
+import { removeAllMyPushDevices } from "@/lib/actions/push";
 
 const RESEND_SECONDS = 60;
 const MIN_PASSWORD = MIN_PASSWORD_LENGTH; // same minimum as sign-up
@@ -78,6 +79,8 @@ function ResetForm() {
       setLoading(false);
       return;
     }
+    // A new password stops notifications on every device until the person signs in there again.
+    await removeAllMyPushDevices().catch(() => {});
     await supabase.auth.signOut();
     router.push("/login?reset=1");
   }

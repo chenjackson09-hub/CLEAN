@@ -10,6 +10,9 @@ jest.mock('next/navigation', () => ({
   useSearchParams: () => new URLSearchParams(search),
 }))
 
+const mockForgetDevices = jest.fn().mockResolvedValue(undefined)
+jest.mock('@/lib/actions/push', () => ({ removeAllMyPushDevices: () => mockForgetDevices() }))
+
 const mockVerify = jest.fn()
 const mockUpdate = jest.fn()
 const mockSignOut = jest.fn()
@@ -47,6 +50,7 @@ describe('ResetPasswordPage', () => {
     expect(mockVerify).toHaveBeenCalledWith({ email: 'a@b.com', token: '123456', type: 'recovery' })
     expect(mockUpdate).toHaveBeenCalledWith({ password: 'newpass1' })
     expect(mockSignOut).toHaveBeenCalled()
+    expect(mockForgetDevices).toHaveBeenCalled()
   })
 
   it('does not call Supabase when the two passwords differ', async () => {

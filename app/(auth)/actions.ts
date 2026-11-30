@@ -4,6 +4,7 @@ import { TERMS_VERSION } from "@/lib/legal/content";
 import { safeNextPath } from "@/lib/safeRedirect";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { forgetThisDevice } from "@/lib/push/deviceCookie";
 import { redirect } from "next/navigation";
 import { ROLE_HOME } from "@/lib/roleHome";
 import type { UserRole } from "@/types/database";
@@ -122,6 +123,8 @@ export async function signIn(formData: FormData) {
 
 export async function signOut() {
   const supabase = await createClient();
+  // Signing out stops notifications to this device (and only this one).
+  await forgetThisDevice(async () => (await supabase.auth.getUser()).data.user?.id);
   await supabase.auth.signOut();
   // Land on the shared "signed out" screen (public route) instead of jumping
   // straight to /login — used by the cleaner/customer/admin nav sign-out.
@@ -173,6 +176,7 @@ export async function cancelUnfinishedRegistration(): Promise<{ error: string } 
 // they'll need to log back in to finish.
 export async function signOutToLogin() {
   const supabase = await createClient();
+  await forgetThisDevice(async () => (await supabase.auth.getUser()).data.user?.id);
   await supabase.auth.signOut();
   redirect("/login");
 }

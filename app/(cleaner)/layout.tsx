@@ -11,6 +11,8 @@ import AutoRefresh from "@/components/AutoRefresh";
 import FinishProfileBanner from "@/components/FinishProfileBanner";
 import InstallPrompt from "@/components/InstallPrompt";
 import { isOwnSignupUnfinished } from "@/lib/onboarding/unfinished";
+import PushDeviceSync from "@/components/push/PushDeviceSync";
+import { pushPublicKeyFor } from "@/lib/push/config";
 
 export default async function CleanerLayout({
   children,
@@ -44,6 +46,9 @@ export default async function CleanerLayout({
 
   if (!profile || profile.role !== "cleaner") redirect("/login");
 
+  // Phone notifications, only for accounts they are switched on for (see lib/push/config).
+  const pushKey = pushPublicKeyFor(user.email);
+
   return (
     <div className="min-h-screen bg-white">
       <NavLinks
@@ -52,6 +57,7 @@ export default async function CleanerLayout({
         userName={profile.full_name ?? user.email ?? ""}
         avatarUrl={profile.avatar_url}
         pendingCount={pendingCount ?? 0}
+        showNotifications={!!pushKey}
         statusBadge={
           <Suspense>
             <StatusBadge userId={user.id} />
@@ -64,6 +70,7 @@ export default async function CleanerLayout({
         {children}
       </main>
       <AutoRefresh />
+      {pushKey && <PushDeviceSync userId={user.id} publicKey={pushKey} />}
       <HelpWidget />
     </div>
   );

@@ -19,6 +19,15 @@ const nextConfig = {
       },
     ],
   },
+  // The notification worker must never be served from a cache, so a fix reaches phones at once.
+  async headers() {
+    return [
+      {
+        source: "/sw.js",
+        headers: [{ key: "Cache-Control", value: "no-cache, no-store, must-revalidate" }],
+      },
+    ];
+  },
   experimental: {
     // Profile/gallery photos POST to a Server Action as multipart form data, and
     // Server Actions default to a 1MB body limit — a typical phone photo (2-8MB)

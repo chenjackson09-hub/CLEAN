@@ -1,6 +1,7 @@
 "use client";
 
 import InstallMenuItem from "@/components/InstallMenuItem";
+import PushMenuItem from "@/components/push/PushMenuItem";
 import LegalLinks from "@/components/legal/LegalLinks";
 import { useState } from "react";
 import { useLanguage } from "@/lib/i18n/LanguageContext";
@@ -55,9 +56,10 @@ interface Props {
   userName: string;
   avatarUrl?: string | null;
   acceptedCount?: number;
+  showNotifications?: boolean;
 }
 
-export default function CustomerNav({ signOut, userId, userName, avatarUrl = null, acceptedCount = 0 }: Props) {
+export default function CustomerNav({ signOut, userId, userName, avatarUrl = null, acceptedCount = 0, showNotifications = false }: Props) {
   const { lang, toggleLanguage } = useLanguage();
   const [confirmSignOut, setConfirmSignOut] = useState(false);
 
@@ -106,6 +108,7 @@ export default function CustomerNav({ signOut, userId, userName, avatarUrl = nul
               <p className="text-xs text-gray-400 mb-1.5">{lang === "he" ? "שפה" : "Language"}</p>
               {LangButtons}
             </div>
+            {showNotifications && <PushMenuItem href="/profile/notifications" lang={lang === "he" ? "he" : "en"} onPress={close} />}
             <InstallMenuItem lang={lang === "he" ? "he" : "en"} onPress={close} />
             <LegalLinks lang={lang === "he" ? "he" : "en"} />
             <button

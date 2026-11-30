@@ -13,6 +13,8 @@ import { isOwnSignupUnfinished } from "@/lib/onboarding/unfinished";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { fetchCalendarOffers } from "@/lib/calendarOffers";
 import { CalendarPrompt } from "@/components/CalendarPrompt";
+import PushDeviceSync from "@/components/push/PushDeviceSync";
+import { pushPublicKeyFor } from "@/lib/push/config";
 
 export default async function CustomerLayout({ children }: { children: React.ReactNode }) {
   const [user, supabase] = await Promise.all([getCurrentUser(), createClient()])
@@ -47,6 +49,9 @@ export default async function CustomerLayout({ children }: { children: React.Rea
     profile.role === "customer" ? fetchCalendarOffers(createAdminClient(), user.id) : Promise.resolve([]),
   ])
 
+  // Phone notifications, only for accounts they are switched on for (see lib/push/config).
+  const pushKey = profile.role === "customer" ? pushPublicKeyFor(user.email) : null
+
   return (
     <div className="min-h-screen bg-white">
       <RealtimeCustomerBookings customerId={user.id} />
@@ -56,6 +61,7 @@ export default async function CustomerLayout({ children }: { children: React.Rea
         userName={profile.full_name ?? user.email ?? ""}
         avatarUrl={profile.avatar_url ?? null}
         acceptedCount={acceptedCount ?? 0}
+        showNotifications={!!pushKey}
       />
       <main className="px-3 pb-[calc(1rem+var(--sab))] pt-28 sm:px-8 sm:pb-8">
         <InstallPrompt />
@@ -64,6 +70,7 @@ export default async function CustomerLayout({ children }: { children: React.Rea
       </main>
       <CalendarPrompt offers={calendarOffers} />
       <AutoRefresh />
+      {pushKey && <PushDeviceSync userId={user.id} publicKey={pushKey} />}
       <HelpWidget />
     </div>
   )

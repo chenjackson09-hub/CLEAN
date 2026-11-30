@@ -64,3 +64,9 @@ export async function userMayUsePush(admin: SupabaseClient, config: PushConfig, 
     return false
   }
 }
+
+// The public key, for an account that may use push; null means push doesn't exist for them.
+export function pushPublicKeyFor(email: string | null | undefined, env: Env = process.env): string | null {
+  const config = pushConfig(env)
+  return config && emailMayUsePush(config, email) ? config.publicKey : null
+}

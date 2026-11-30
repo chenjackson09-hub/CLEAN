@@ -1,6 +1,7 @@
 "use client";
 
 import InstallMenuItem from "@/components/InstallMenuItem";
+import PushMenuItem from "@/components/push/PushMenuItem";
 import LegalLinks from "@/components/legal/LegalLinks";
 import { useState } from "react";
 import { useLang } from "@/context/LangContext";
@@ -55,9 +56,10 @@ interface Props {
   avatarUrl?: string | null;
   statusBadge?: React.ReactNode;
   pendingCount?: number;
+  showNotifications?: boolean;
 }
 
-export default function NavLinks({ signOut, userId, userName, avatarUrl = null, statusBadge, pendingCount = 0 }: Props) {
+export default function NavLinks({ signOut, userId, userName, avatarUrl = null, statusBadge, pendingCount = 0, showNotifications = false }: Props) {
   const { lang, setLang, t } = useLang();
   const [confirmSignOut, setConfirmSignOut] = useState(false);
   const requestCount = usePendingRequestCount(userId, pendingCount);
@@ -110,6 +112,7 @@ export default function NavLinks({ signOut, userId, userName, avatarUrl = null, 
               <p className="text-xs text-gray-400 mb-1.5">{lang === "he" ? "שפה" : "Language"}</p>
               {LangButtons}
             </div>
+            {showNotifications && <PushMenuItem href="/cleaner/notifications" lang={lang === "he" ? "he" : "en"} onPress={close} />}
             <InstallMenuItem lang={lang === "he" ? "he" : "en"} onPress={close} />
             <LegalLinks lang={lang === "he" ? "he" : "en"} />
             <button
