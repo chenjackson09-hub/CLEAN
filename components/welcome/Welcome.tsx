@@ -5,34 +5,32 @@ import { useRouter } from "next/navigation";
 import Image from "next/image";
 import AlreadyInstalledConfirm from "@/components/AlreadyInstalledConfirm";
 import InstallGuide from "@/components/InstallGuide";
+import WelcomeSlides from "@/components/welcome/WelcomeSlides";
 import { useLanguage } from "@/lib/i18n/LanguageContext";
 import { LanguageToggle } from "@/lib/i18n/LanguageToggle";
 import { markInstalledHere, useInstall, wasInstalledHere } from "@/lib/installState";
 
-// The first screen at the website's address for someone who is not signed in:
+// The first screen at the website's address:
 //   1. a splash with the logo (public/brand/cindy-open-middle.svg) and the name, on cream,
-//   2. "Welcome to Cindy!": install the app on the Home Screen (recommended) or continue online.
-//      The person has to pick one.
-//        - Continue online → goes to the login page. NOT remembered: the welcome screen shows again
-//          on every visit to the site address (owner's choice, 2026-11-24).
-//        - Install → the install steps; once done, they are told to open Cindy from the Home Screen
-//          and sign up / log in THERE (on iPhone the installed app keeps its own login, separate
-//          from Safari).
-// Inside the installed app, for someone already signed in, and on computers this is skipped and
-// goes on to /login (which sends a signed-in person to their own home). `?welcome=1` shows the
-// choice screen on a computer too (for testing).
+//   2. for someone not signed in, three screens that introduce Cindy (WelcomeSlides): Get started
+//      → sign-up, Sign in → login. NOT remembered: they show again on every visit to the address.
+//      On a phone that can install the app there is also an "Install the app" link; once the
+//      install steps are done, the person is told to open Cindy from the Home Screen and sign up /
+//      log in THERE (on iPhone the installed app keeps its own login, separate from Safari).
+// Someone already signed in skips step 2 and goes on to /login, which sends them to their own home.
 //
 // The splash stays for a few seconds, then fades out (FADE_MS) before the next screen appears, so
 // the change of screen is a soft one instead of a jump.
-const SPLASH_BROWSER_MS = 4600; // browser: splash, then the install-or-online choice
-const SPLASH_APP_MS = 3900; // installed app / signed in: splash, then on to /login
+const SPLASH_BROWSER_MS = 4600; // browser: splash, then the welcome screens
+const SPLASH_APP_MS = 3900; // installed app / signed in: a slightly shorter splash
 const FADE_MS = 500;
+const PHOTOS = ["/welcome/cleaner-example.jpg", "/welcome/family-example.jpg"];
 
 export default function Welcome({ signedIn = false }: { signedIn?: boolean }) {
   const router = useRouter();
   const { t, lang } = useLanguage();
   const inst = useInstall();
-  const [phase, setPhase] = useState<"splash" | "choose" | "installed">("splash");
+  const [phase, setPhase] = useState<"splash" | "slides" | "installed">("splash");
   const [guide, setGuide] = useState(false);
   const [confirm, setConfirm] = useState(false);
   const [leaving, setLeaving] = useState(false); // the splash is fading out
@@ -40,7 +38,6 @@ export default function Welcome({ signedIn = false }: { signedIn?: boolean }) {
   const { ready, standalone, ios, android, installed } = inst;
   useEffect(() => {
     if (!signedIn && !ready) return;
-    const force = new URLSearchParams(window.location.search).get("welcome") === "1";
     const timers: ReturnType<typeof setTimeout>[] = [];
     // wait, fade the splash out, then do the next thing
     const after = (wait: number, next: () => void) => {
@@ -51,20 +48,21 @@ export default function Welcome({ signedIn = false }: { signedIn?: boolean }) {
         }, wait),
       );
     };
-    if (signedIn || standalone) {
-      // already signed in, or opened from the Home Screen icon: splash, then /login
-      // (which sends a signed-in person to their own home)
+    if (signedIn) {
+      // splash, then /login (which sends a signed-in person to their own home)
       after(SPLASH_APP_MS, () => router.replace("/login"));
-    } else if (ios || android || force) {
-      after(SPLASH_BROWSER_MS, () => {
-        setPhase("choose");
+    } else {
+      // fetch the pictures for the first screen while the splash is up
+      PHOTOS.forEach((src) => {
+        new window.Image().src = src;
+      });
+      after(standalone ? SPLASH_APP_MS : SPLASH_BROWSER_MS, () => {
+        setPhase("slides");
         setLeaving(false);
       });
-    } else {
-      after(SPLASH_BROWSER_MS, () => router.replace("/login")); // computers: nothing to install
     }
     return () => timers.forEach(clearTimeout);
-  }, [signedIn, ready, standalone, ios, android, router]);
+  }, [signedIn, ready, standalone, router]);
 
   // The browser told us the install really happened (Android/Chrome).
   useEffect(() => {
@@ -94,7 +92,7 @@ export default function Welcome({ signedIn = false }: { signedIn?: boolean }) {
 
   return (
     <div className="min-h-screen bg-cream flex flex-col items-center justify-center px-6">
-      {phase !== "splash" && (
+      {phase === "installed" && (
         <div className="absolute top-4 end-4">
           <LanguageToggle />
         </div>
@@ -110,30 +108,7 @@ export default function Welcome({ signedIn = false }: { signedIn?: boolean }) {
         </div>
       )}
 
-      {phase === "choose" && (
-        <div className="cindy-rise w-full max-w-sm text-center">
-          <Image src="/brand/cindy-open-middle.svg" alt="" width={80} height={80} priority className="mx-auto mb-7" />
-          <h1 className="text-[28px] leading-tight font-bold tracking-tight text-gray-900">{t("welcome.title")}</h1>
-          <p className="mt-1.5 text-base text-gray-700">{t("welcome.subtitle")}</p>
-
-          <button
-            type="button"
-            onClick={install}
-            className="mt-9 w-full rounded-2xl bg-blue-600 px-[18px] py-4 text-start text-white hover:bg-blue-700"
-          >
-            <span className="block text-[12.5px] font-bold text-blue-200">{t("welcome.recommended")}</span>
-            <span className="mt-0.5 block text-[17px] font-bold leading-snug">{t("welcome.install")}</span>
-            <span className="mt-0.5 block text-sm text-blue-100">{t("welcome.installHint")}</span>
-          </button>
-          <button
-            type="button"
-            onClick={continueOnline}
-            className="mt-2.5 w-full min-h-[54px] rounded-2xl border border-field bg-white px-4 py-3 text-[17px] font-bold text-gray-900 hover:bg-gray-100"
-          >
-            {t("welcome.online")}
-          </button>
-        </div>
-      )}
+      {phase === "slides" && <WelcomeSlides showInstall={(ios || android) && !standalone} onInstall={install} />}
 
       {phase === "installed" && (
         <div className="cindy-rise w-full max-w-sm text-center">

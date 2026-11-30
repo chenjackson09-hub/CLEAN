@@ -27,100 +27,102 @@ beforeEach(() => jest.useFakeTimers())
 afterEach(() => jest.useRealTimers())
 
 describe('Welcome', () => {
-  it('splash first, then a forced choice between installing and continuing online', () => {
+  const afterSplash = () => act(() => { jest.advanceTimersByTime(5200) })
+  const FIRST = "Know who you're scheduling with"
+
+  it('splash first, then the three welcome screens, and nobody is sent on by themselves', () => {
     setup(IPHONE)
     renderIt()
     expect(screen.getByLabelText('Cindy')).toBeInTheDocument()
-    expect(screen.queryByText('Welcome to Cindy!')).toBeNull()
-    act(() => { jest.advanceTimersByTime(5200) })
-    expect(screen.getByText('Welcome to Cindy!')).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: /Install the app on my Home Screen/ })).toBeInTheDocument()
-    expect(screen.getByText('Recommended')).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: 'Continue online' })).toBeInTheDocument()
-    expect(replace).not.toHaveBeenCalled() // nobody is sent on until they pick
+    expect(screen.queryByText(FIRST)).toBeNull()
+    afterSplash()
+    expect(screen.getByRole('heading', { name: FIRST })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'Flexibility' })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: "Three steps and it's done!" })).toBeInTheDocument()
+    expect(screen.getByText('The Levi family')).toBeInTheDocument()
+    expect(screen.getByText('Example')).toBeInTheDocument() // the sample profiles say they are samples
+    expect(replace).not.toHaveBeenCalled()
   })
 
-  it('"Continue online" goes to the login page and is NOT remembered', () => {
+  it('"Get started" opens sign-up and "Sign in" opens the login page', () => {
     setup(IPHONE)
     renderIt()
-    act(() => { jest.advanceTimersByTime(5200) })
-    fireEvent.click(screen.getByRole('button', { name: 'Continue online' }))
-    expect(push).toHaveBeenCalledWith('/login')
-    expect(localStorage.getItem('cindyWelcomeChoice')).toBeNull()
+    afterSplash()
+    expect(screen.getByRole('link', { name: 'Get started' })).toHaveAttribute('href', '/register')
+    expect(screen.getByRole('link', { name: 'Sign in' })).toHaveAttribute('href', '/login')
   })
 
-  it('"Install" opens the on-screen steps, and finishing them says to continue on the Home Screen', () => {
+  it('a dot moves to its screen, and the last one says "Let\'s start!"', () => {
     setup(IPHONE)
     renderIt()
-    act(() => { jest.advanceTimersByTime(5200) })
-    fireEvent.click(screen.getByRole('button', { name: /Install the app on my Home Screen/ }))
+    afterSplash()
+    fireEvent.click(screen.getByRole('button', { name: 'Screen 3 of 3' }))
+    expect(screen.getByRole('button', { name: 'Screen 3 of 3' })).toHaveAttribute('aria-current', 'step')
+    expect(screen.getByRole('link', { name: "Let's start!" })).toHaveAttribute('href', '/register')
+  })
+
+  it('"Install the app" opens the on-screen steps, and finishing them says to continue on the Home Screen', () => {
+    setup(IPHONE)
+    renderIt()
+    afterSplash()
+    fireEvent.click(screen.getByRole('button', { name: 'Install the app' }))
     expect(screen.getByRole('dialog')).toBeInTheDocument()
     fireEvent.click(screen.getByRole('button', { name: 'I added it' }))
     expect(screen.getByText('Cindy is on your Home Screen!')).toBeInTheDocument()
     expect(screen.getByText(/open Cindy from your Home Screen to sign up or log in there/)).toBeInTheDocument()
     expect(push).not.toHaveBeenCalled()
-    expect(localStorage.getItem('cindyWelcomeChoice')).toBeNull() // installing is not "online"
+    fireEvent.click(screen.getByRole('button', { name: 'Or continue online instead' }))
+    expect(push).toHaveBeenCalledWith('/login')
   })
 
-  it('inside the installed app it goes straight to login after a short splash', () => {
+  it('"Install the app" asks first when this phone already went through the install steps', () => {
+    setup(IPHONE)
+    localStorage.setItem('cindyAppInstalledHere', '1')
+    renderIt()
+    afterSplash()
+    fireEvent.click(screen.getByRole('button', { name: 'Install the app' }))
+    expect(screen.getByText('You have already downloaded this app on your home screen')).toBeInTheDocument()
+    expect(screen.queryByRole('dialog')).toBeNull()
+    fireEvent.click(screen.getByRole('button', { name: 'Yes, download it again' }))
+    expect(screen.getByRole('dialog')).toBeInTheDocument()
+  })
+
+  it('inside the installed app: a shorter splash, then the screens, with no install link', () => {
     setup(IPHONE, { standalone: true })
     renderIt()
-    act(() => { jest.advanceTimersByTime(3800) })
-    expect(replace).not.toHaveBeenCalled() // the splash lingers (about 4 seconds in all)
-    act(() => { jest.advanceTimersByTime(700) })
-    expect(replace).toHaveBeenCalledWith('/login')
-    expect(screen.queryByText('Welcome to Cindy!')).toBeNull()
+    act(() => { jest.advanceTimersByTime(4500) })
+    expect(screen.getByRole('heading', { name: FIRST })).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Install the app' })).toBeNull()
+    expect(replace).not.toHaveBeenCalled()
   })
 
-  it('the splash lingers about 4.6 s and fades out before the choice appears', () => {
+  it('on a computer the screens show, with no install link', () => {
+    setup(DESKTOP)
+    renderIt()
+    afterSplash()
+    expect(screen.getByRole('heading', { name: FIRST })).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Install the app' })).toBeNull()
+  })
+
+  it('the splash lingers about 4.6 s and fades out before the screens appear', () => {
     setup(IPHONE)
     renderIt()
     act(() => { jest.advanceTimersByTime(4500) })
-    expect(screen.queryByText('Welcome to Cindy!')).toBeNull()
+    expect(screen.queryByText(FIRST)).toBeNull()
     expect(screen.getByLabelText('Cindy').className).not.toContain('opacity-0')
     act(() => { jest.advanceTimersByTime(200) }) // 4.7 s: the fade has started
     expect(screen.getByLabelText('Cindy').className).toContain('opacity-0')
     act(() => { jest.advanceTimersByTime(500) })
-    expect(screen.getByText('Welcome to Cindy!')).toBeInTheDocument()
+    expect(screen.getByText(FIRST)).toBeInTheDocument()
   })
 
-  it('someone already signed in sees the splash, then fades on to /login (no choice screen)', () => {
+  it('someone already signed in sees the splash, then fades on to /login (no welcome screens)', () => {
     setup(IPHONE)
     renderIt(true)
     act(() => { jest.advanceTimersByTime(3800) })
     expect(replace).not.toHaveBeenCalled()
     act(() => { jest.advanceTimersByTime(700) })
     expect(replace).toHaveBeenCalledWith('/login')
-    expect(screen.queryByText('Welcome to Cindy!')).toBeNull()
-  })
-
-  it('shows the choice again on the next visit, even after choosing "online" before', () => {
-    setup(IPHONE)
-    const a = renderIt()
-    act(() => { jest.advanceTimersByTime(5200) })
-    fireEvent.click(screen.getByRole('button', { name: 'Continue online' }))
-    a.unmount()
-    renderIt()
-    act(() => { jest.advanceTimersByTime(5200) })
-    expect(screen.getByText('Welcome to Cindy!')).toBeInTheDocument()
-  })
-
-  it('on a computer there is nothing to install, so it goes to login', () => {
-    setup(DESKTOP)
-    renderIt()
-    act(() => { jest.advanceTimersByTime(5200) })
-    expect(replace).toHaveBeenCalledWith('/login')
-  })
-
-  it('"Install" asks first when this phone already went through the install steps', () => {
-    setup(IPHONE)
-    localStorage.setItem('cindyAppInstalledHere', '1')
-    renderIt()
-    act(() => { jest.advanceTimersByTime(5200) })
-    fireEvent.click(screen.getByRole('button', { name: /Install the app on my Home Screen/ }))
-    expect(screen.getByText('You have already downloaded this app on your home screen')).toBeInTheDocument()
-    expect(screen.queryByRole('dialog')).toBeNull()
-    fireEvent.click(screen.getByRole('button', { name: 'Yes, download it again' }))
-    expect(screen.getByRole('dialog')).toBeInTheDocument()
+    expect(screen.queryByText(FIRST)).toBeNull()
   })
 })
