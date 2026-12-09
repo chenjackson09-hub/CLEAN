@@ -6,6 +6,7 @@ import { PUSH_CATEGORIES, categoryText, type PushCategory, type PushRole } from 
 import { openInstallGuide } from "@/lib/installState";
 import { useDocLang } from "@/components/chat/useDocLang";
 import { currentSubscription, pushSupport, turnOffPush, turnOnPush, type PushSupport } from "./browserPush";
+import { neverInvite } from "./inviteSnooze";
 
 const STRINGS = {
   en: {
@@ -108,8 +109,10 @@ export default function NotificationSettings({ userId, role }: { userId: string;
     setBusy(true);
     setMessage(null);
     if (settings.thisDevice && permission === "granted") {
-      if (await turnOffPush(disablePushOnDevice)) setSettings({ ...settings, thisDevice: false });
-      else setMessage("failed");
+      if (await turnOffPush(disablePushOnDevice)) {
+        neverInvite(userId); // their own choice: the pop-up mustn't ask again here
+        setSettings({ ...settings, thisDevice: false });
+      } else setMessage("failed");
     } else {
       const result = await turnOnPush(userId, settings.publicKey, lang);
       setPermission(Notification.permission);

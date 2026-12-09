@@ -2,14 +2,15 @@ import { render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import PushInvite from './PushInvite'
 import { getPushSettings } from '@/lib/actions/push'
-import { inviteSnoozed, snoozeInvite } from './inviteSnooze'
+import { inviteSnoozed, neverInvite, snoozeInvite } from './inviteSnooze'
 
 let mockPath = '/home'
 jest.mock('next/navigation', () => ({ usePathname: () => mockPath }))
 jest.mock('@/lib/actions/push', () => ({ getPushSettings: jest.fn() }))
 const mockSupport = jest.fn()
 const mockTurnOn = jest.fn()
-jest.mock('./browserPush', () => ({ pushSupport: () => mockSupport(), turnOnPush: (...a: unknown[]) => mockTurnOn(...a) }))
+const mockOwner = jest.fn()
+jest.mock('./browserPush', () => ({ pushOwner: () => mockOwner(), pushSupport: () => mockSupport(), turnOnPush: (...a: unknown[]) => mockTurnOn(...a) }))
 const mockGuide = jest.fn()
 const mockInstalled = jest.fn()
 const mockCardDismissed = jest.fn()
@@ -33,6 +34,8 @@ beforeEach(() => {
   permission('default')
   mockSupport.mockReturnValue('supported')
   mockInstalled.mockReturnValue(false)
+  mockOwner.mockReturnValue(null)
+  window.history.replaceState(null, '', '/')
   mockCardDismissed.mockReturnValue(false)
   ;(getPushSettings as jest.Mock).mockResolvedValue(settings)
 })
@@ -42,6 +45,37 @@ const button = () => screen.queryByRole('button', { name: 'Turn on notifications
 const settle = () => new Promise((r) => setTimeout(r, 20))
 
 describe('the invitation', () => {
+  it('is a pop-up in the middle of the screen', async () => {
+    show()
+    expect(await screen.findByRole('dialog', { name: 'Don’t miss an answer' })).toBeInTheDocument()
+  })
+
+  it.each(['/browse', '/chat', '/profile'])('also shows on %s', async (path) => {
+    mockPath = path
+    show()
+    expect(await screen.findByRole('dialog')).toBeInTheDocument()
+  })
+
+  it('offers it to another account on a device that already allowed notifications', async () => {
+    permission('granted')
+    mockOwner.mockReturnValue('someone-else')
+    show()
+    expect(await screen.findByRole('dialog')).toBeInTheDocument()
+  })
+
+  it('is remembered for each account separately', async () => {
+    snoozeInvite('another-account')
+    show()
+    expect(await screen.findByRole('dialog')).toBeInTheDocument()
+  })
+
+  it('stays away after this device was switched off in the settings', async () => {
+    neverInvite('u')
+    show()
+    await settle()
+    expect(button()).not.toBeInTheDocument()
+  })
+
   it('shows a title and two buttons, and asks for nothing by itself', async () => {
     show()
     expect(await screen.findByText('Don’t miss an answer')).toBeInTheDocument()
@@ -56,13 +90,14 @@ describe('the invitation', () => {
   })
 
   it.each([
-    ['on another page', () => { mockPath = '/chat' }],
+    ['on the notification settings page', () => { mockPath = '/profile/notifications' }],
+    ['over a booking opened from a link', () => window.history.replaceState(null, '', '/bookings?booking=1')],
     ['when blocked', () => permission('denied')],
-    ['when already allowed', () => permission('granted')],
+    ['when already on for this account', () => { permission('granted'); mockOwner.mockReturnValue('u') }],
     ['when the browser can’t', () => mockSupport.mockReturnValue('unsupported')],
     ['when not available to the account', () => (getPushSettings as jest.Mock).mockResolvedValue({ available: false })],
     ['when everything is switched off', () => (getPushSettings as jest.Mock).mockResolvedValue({ available: true, enabled: false })],
-    ['after Maybe later', () => snoozeInvite()],
+    ['after Maybe later', () => snoozeInvite('u')],
     ['while the install card is up on an iPhone', iphone],
     ['while the install card is up on Android', () => { mockDevice = { ...mockDevice, android: true, canPrompt: true } }],
     ['in Safari once the app was added', () => { iphone(); mockCardDismissed.mockReturnValue(true); mockInstalled.mockReturnValue(true) }],
@@ -85,6 +120,8 @@ describe('the invitation', () => {
     await userEvent.click(await screen.findByRole('button', { name: 'Turn on notifications' }))
     expect(mockTurnOn).toHaveBeenCalledWith('u', 'key', 'en')
     expect(await screen.findByRole('status')).toHaveTextContent('Notifications are on.')
+    await userEvent.click(screen.getByRole('button', { name: 'OK' }))
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
   })
 
   it('shows the install steps on an iPhone that hasn’t added the app', async () => {
@@ -94,6 +131,7 @@ describe('the invitation', () => {
     await userEvent.click(await screen.findByRole('button', { name: 'Turn on notifications' }))
     expect(mockGuide).toHaveBeenCalled()
     expect(mockTurnOn).not.toHaveBeenCalled()
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
   })
 
   it.each([['denied', false], ['dismissed', true]])('goes away when the answer is %s', async (result, snoozed) => {
@@ -101,7 +139,7 @@ describe('the invitation', () => {
     show()
     await userEvent.click(await screen.findByRole('button', { name: 'Turn on notifications' }))
     await waitFor(() => expect(button()).not.toBeInTheDocument())
-    expect(inviteSnoozed()).toBe(snoozed)
+    expect(inviteSnoozed('u')).toBe(snoozed)
   })
 
   it('stays, with a message, when registering failed', async () => {
@@ -116,13 +154,13 @@ describe('the invitation', () => {
 describe('maybe later', () => {
   it('comes back after 7 days, then 30, then never', () => {
     const day = 24 * 60 * 60 * 1000
-    snoozeInvite(0)
-    expect(inviteSnoozed(7 * day - 1)).toBe(true)
-    expect(inviteSnoozed(7 * day)).toBe(false)
-    snoozeInvite(7 * day)
-    expect(inviteSnoozed(37 * day - 1)).toBe(true)
-    expect(inviteSnoozed(37 * day)).toBe(false)
-    snoozeInvite(37 * day)
-    expect(inviteSnoozed(10_000 * day)).toBe(true)
+    snoozeInvite('u', 0)
+    expect(inviteSnoozed('u', 7 * day - 1)).toBe(true)
+    expect(inviteSnoozed('u', 7 * day)).toBe(false)
+    snoozeInvite('u', 7 * day)
+    expect(inviteSnoozed('u', 37 * day - 1)).toBe(true)
+    expect(inviteSnoozed('u', 37 * day)).toBe(false)
+    snoozeInvite('u', 37 * day)
+    expect(inviteSnoozed('u', 10_000 * day)).toBe(true)
   })
 })
