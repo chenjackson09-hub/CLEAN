@@ -102,6 +102,15 @@ export default function NotificationSettings({ userId, role }: { userId: string;
 
   useEffect(() => {
     void load().catch(() => setSettings({ available: false }));
+    // Someone who allows notifications in the phone's settings comes straight back to this
+    // screen, so look again instead of still saying they are blocked.
+    const back = () => {
+      if (document.visibilityState !== "visible") return;
+      setMessage((shown) => (shown === "notAllowed" ? null : shown));
+      void load().catch(() => {});
+    };
+    document.addEventListener("visibilitychange", back);
+    return () => document.removeEventListener("visibilitychange", back);
   }, [load]);
 
   async function toggleDevice() {

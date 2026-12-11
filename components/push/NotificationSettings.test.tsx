@@ -70,6 +70,16 @@ describe('notification settings', () => {
     await waitFor(async () => expect(await toggle(/This device/)).toHaveAttribute('aria-checked', 'true'))
   })
 
+  it('looks again when the person comes back from the phone’s settings', async () => {
+    setPermission('denied')
+    render(<NotificationSettings userId="u" role="host" />)
+    expect(await screen.findByText(/are blocked/)).toBeInTheDocument()
+    setPermission('default') // they allowed it there
+    document.dispatchEvent(new Event('visibilitychange'))
+    expect(await toggle(/This device/)).toBeInTheDocument()
+    expect(screen.queryByText(/are blocked/)).not.toBeInTheDocument()
+  })
+
   it('explains a blocked permission instead of asking again', async () => {
     setPermission('denied')
     render(<NotificationSettings userId="u" role="host" />)
