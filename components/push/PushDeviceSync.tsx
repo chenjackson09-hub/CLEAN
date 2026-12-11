@@ -2,7 +2,7 @@
 
 import { useEffect } from "react";
 import { checkPushDevice } from "@/lib/actions/push";
-import { currentSubscription, pushOwner, pushSupport, registerDevice } from "./browserPush";
+import { currentSubscription, pushSupport, registerDevice, turnedOnHere } from "./browserPush";
 
 // Runs quietly when the signed-in app opens, and never asks for anything:
 // keeps this browser's registration if it is this account's, drops it if it belongs to
@@ -13,7 +13,7 @@ export default function PushDeviceSync({ userId, publicKey }: { userId: string; 
     async function sync() {
       if (pushSupport() !== "supported" || Notification.permission !== "granted") return;
       const subscription = await currentSubscription();
-      const mine = pushOwner() === userId;
+      const mine = turnedOnHere(userId);
       if (subscription) {
         const { registered } = await checkPushDevice(subscription.endpoint, language());
         if (registered) return;
@@ -22,7 +22,7 @@ export default function PushDeviceSync({ userId, publicKey }: { userId: string; 
           return;
         }
       }
-      if (mine) await registerDevice(userId, publicKey, language());
+      if (mine) await registerDevice(userId, publicKey, language(), true);
     }
     const run = () => void sync().catch(() => {});
     run();

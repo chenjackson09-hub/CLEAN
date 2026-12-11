@@ -13,7 +13,7 @@ describe('Home', () => {
     expect(screen.getByLabelText('Cindy')).toBeInTheDocument()
   })
 
-  it('shows the Cindy splash for a signed-in person too (it then fades on to /login)', async () => {
+  it('shows the Cindy splash for a signed-in person too (it then goes on to /login)', async () => {
     getCurrentUser.mockResolvedValue({ id: 'me' })
     render(<LanguageProvider>{await Home()}</LanguageProvider>)
     expect(screen.getByLabelText('Cindy')).toBeInTheDocument()

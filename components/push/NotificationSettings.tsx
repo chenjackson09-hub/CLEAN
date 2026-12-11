@@ -109,7 +109,7 @@ export default function NotificationSettings({ userId, role }: { userId: string;
     setBusy(true);
     setMessage(null);
     if (settings.thisDevice && permission === "granted") {
-      if (await turnOffPush(disablePushOnDevice)) {
+      if (await turnOffPush(userId, disablePushOnDevice)) {
         neverInvite(userId); // their own choice: the pop-up mustn't ask again here
         setSettings({ ...settings, thisDevice: false });
       } else setMessage("failed");

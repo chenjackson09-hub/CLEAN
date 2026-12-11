@@ -92,6 +92,13 @@ body {
   font-family: var(--font-body);
 }
 
+/* The cream arrival screens colour the whole page, so a phone's top bar isn't a white strip
+   above them. */
+html:has(.bg-cream),
+html:has(.bg-cream) body {
+  background: rgb(var(--c-cream));
+}
+
 @layer utilities {
   .text-balance {
     text-wrap: balance;

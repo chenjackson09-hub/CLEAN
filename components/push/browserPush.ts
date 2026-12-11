@@ -20,20 +20,24 @@ export function pushSupport(): PushSupport {
   return "serviceWorker" in navigator && "PushManager" in window && "Notification" in window ? "supported" : "unsupported";
 }
 
-// Which account turned push on in this browser, so it can quietly come back after that
-// same person signs out and in again. Never anyone else's.
-const OWNER_KEY = "cindyPushUser";
-export function pushOwner(): string | null {
+// Every account that turned push on in this browser and hasn't switched it off here (ids,
+// comma-separated). Each one gets it back quietly when they sign in again, and isn't asked
+// a second time, even after other accounts used the same phone. Never anyone else's.
+const ACCOUNTS_KEY = "cindyPushUser";
+function accounts(): string[] {
   try {
-    return localStorage.getItem(OWNER_KEY);
+    return (localStorage.getItem(ACCOUNTS_KEY) ?? "").split(",").filter(Boolean);
   } catch {
-    return null;
+    return [];
   }
 }
-function setPushOwner(userId: string | null) {
+export function turnedOnHere(userId: string): boolean {
+  return accounts().includes(userId);
+}
+function setTurnedOnHere(userId: string, on: boolean) {
+  const others = accounts().filter((id) => id !== userId);
   try {
-    if (userId) localStorage.setItem(OWNER_KEY, userId);
-    else localStorage.removeItem(OWNER_KEY);
+    localStorage.setItem(ACCOUNTS_KEY, (on ? [...others, userId] : others).join(","));
   } catch {
     /* storage unavailable */
   }
@@ -64,8 +68,9 @@ function withTimeout<T>(promise: Promise<T>, ms = 15_000): Promise<T> {
 
 export type EnableResult = "on" | "denied" | "dismissed" | "failed";
 
-// Registers this browser. Permission must already be granted.
-export async function registerDevice(userId: string, publicKey: string, lang: "en" | "he"): Promise<EnableResult> {
+// Registers this browser. Permission must already be granted. `quiet` is the app bringing a
+// registration back by itself: it must not change the person's own choices.
+export async function registerDevice(userId: string, publicKey: string, lang: "en" | "he", quiet = false): Promise<EnableResult> {
   try {
     await navigator.serviceWorker.register("/sw.js", { updateViaCache: "none" });
     const registration = await withTimeout(navigator.serviceWorker.ready);
@@ -80,12 +85,13 @@ export async function registerDevice(userId: string, publicKey: string, lang: "e
     const result = await enablePushOnDevice(
       { endpoint: subscription.endpoint, keys: { p256dh: json.keys?.p256dh ?? "", auth: json.keys?.auth ?? "" } },
       lang,
+      quiet,
     );
     if ("error" in result) {
       await subscription.unsubscribe();
       return "failed";
     }
-    setPushOwner(userId);
+    setTurnedOnHere(userId, true);
     return "on";
   } catch (e) {
     console.error("turning notifications on failed", e instanceof Error ? e.name : "");
@@ -106,7 +112,7 @@ export async function turnOnPush(userId: string, publicKey: string, lang: "en" |
   return registerDevice(userId, publicKey, lang);
 }
 
-export async function turnOffPush(disableOnServer: (endpoint: string) => Promise<{ success: true } | { error: string }>): Promise<boolean> {
+export async function turnOffPush(userId: string, disableOnServer: (endpoint: string) => Promise<{ success: true } | { error: string }>): Promise<boolean> {
   try {
     const subscription = await currentSubscription();
     if (subscription) {
@@ -114,7 +120,7 @@ export async function turnOffPush(disableOnServer: (endpoint: string) => Promise
       if ("error" in result) return false;
       await subscription.unsubscribe();
     }
-    setPushOwner(null);
+    setTurnedOnHere(userId, false);
     return true;
   } catch (e) {
     console.error("turning notifications off failed", e instanceof Error ? e.name : "");

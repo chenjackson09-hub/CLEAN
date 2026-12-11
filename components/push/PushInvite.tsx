@@ -7,7 +7,7 @@ import { installCardDismissed, openInstallGuide, useInstall, wasInstalledHere } 
 import { installHintFor } from "@/lib/pwa";
 import type { PushRole } from "@/lib/push/categories";
 import { useDocLang } from "@/components/chat/useDocLang";
-import { pushOwner, pushSupport, turnOnPush, type PushSupport } from "./browserPush";
+import { pushSupport, turnedOnHere, turnOnPush, type PushSupport } from "./browserPush";
 import { inviteSnoozed, snoozeInvite } from "./inviteSnooze";
 
 // A pop-up inviting a host or cleaner to turn notifications on, on whichever page they are on.
@@ -48,8 +48,8 @@ function offerable(userId: string): PushSupport | null {
   // On an iPhone that already added Cindy, notifications are turned on inside that app.
   if (support === "ios-needs-install") return wasInstalledHere() ? null : support;
   if (Notification.permission === "default") return support;
-  // Allowed on this device, but not set up for this account (another account used it).
-  return Notification.permission === "granted" && pushOwner() !== userId ? support : null;
+  // Allowed on this device, but this account never turned them on here (another one did).
+  return Notification.permission === "granted" && !turnedOnHere(userId) ? support : null;
 }
 
 type DialogProps = {

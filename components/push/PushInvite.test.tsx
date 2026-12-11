@@ -9,8 +9,8 @@ jest.mock('next/navigation', () => ({ usePathname: () => mockPath }))
 jest.mock('@/lib/actions/push', () => ({ getPushSettings: jest.fn() }))
 const mockSupport = jest.fn()
 const mockTurnOn = jest.fn()
-const mockOwner = jest.fn()
-jest.mock('./browserPush', () => ({ pushOwner: () => mockOwner(), pushSupport: () => mockSupport(), turnOnPush: (...a: unknown[]) => mockTurnOn(...a) }))
+const mockTurnedOn = jest.fn()
+jest.mock('./browserPush', () => ({ turnedOnHere: (id: string) => mockTurnedOn(id), pushSupport: () => mockSupport(), turnOnPush: (...a: unknown[]) => mockTurnOn(...a) }))
 const mockGuide = jest.fn()
 const mockInstalled = jest.fn()
 const mockCardDismissed = jest.fn()
@@ -34,7 +34,7 @@ beforeEach(() => {
   permission('default')
   mockSupport.mockReturnValue('supported')
   mockInstalled.mockReturnValue(false)
-  mockOwner.mockReturnValue(null)
+  mockTurnedOn.mockReturnValue(false)
   window.history.replaceState(null, '', '/')
   mockCardDismissed.mockReturnValue(false)
   ;(getPushSettings as jest.Mock).mockResolvedValue(settings)
@@ -58,7 +58,6 @@ describe('the invitation', () => {
 
   it('offers it to another account on a device that already allowed notifications', async () => {
     permission('granted')
-    mockOwner.mockReturnValue('someone-else')
     show()
     expect(await screen.findByRole('dialog')).toBeInTheDocument()
   })
@@ -93,7 +92,7 @@ describe('the invitation', () => {
     ['on the notification settings page', () => { mockPath = '/profile/notifications' }],
     ['over a booking opened from a link', () => window.history.replaceState(null, '', '/bookings?booking=1')],
     ['when blocked', () => permission('denied')],
-    ['when already on for this account', () => { permission('granted'); mockOwner.mockReturnValue('u') }],
+    ['when this account already turned them on here', () => { permission('granted'); mockTurnedOn.mockImplementation((id) => id === 'u') }],
     ['when the browser can’t', () => mockSupport.mockReturnValue('unsupported')],
     ['when not available to the account', () => (getPushSettings as jest.Mock).mockResolvedValue({ available: false })],
     ['when everything is switched off', () => (getPushSettings as jest.Mock).mockResolvedValue({ available: true, enabled: false })],

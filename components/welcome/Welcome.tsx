@@ -18,11 +18,14 @@ import { markInstalledHere, useInstall, wasInstalledHere } from "@/lib/installSt
 //      install steps are done, the person is told to open Cindy from the Home Screen and sign up /
 //      log in THERE (on iPhone the installed app keeps its own login, separate from Safari).
 // Someone already signed in skips step 2 and goes on to /login, which sends them to their own home.
+// For them the splash does NOT fade out: it stays on screen until their own page is ready to
+// replace it, so there is never an empty screen in between.
 //
-// The splash stays for a few seconds, then fades out (FADE_MS) before the next screen appears, so
-// the change of screen is a soft one instead of a jump.
+// Signed out, the splash stays for a few seconds, then fades out (FADE_MS) before the welcome
+// screens appear, so the change of screen is a soft one instead of a jump.
 const SPLASH_BROWSER_MS = 4600; // browser: splash, then the welcome screens
-const SPLASH_APP_MS = 3900; // installed app / signed in: a slightly shorter splash
+const SPLASH_APP_MS = 2900; // installed app: a shorter splash
+const SPLASH_SIGNED_IN_MS = 2000; // signed in: when their page starts loading, behind the splash
 const FADE_MS = 500;
 const PHOTOS = ["/welcome/cleaner-example.jpg", "/welcome/family-example.jpg"];
 
@@ -50,7 +53,7 @@ export default function Welcome({ signedIn = false }: { signedIn?: boolean }) {
     };
     if (signedIn) {
       // splash, then /login (which sends a signed-in person to their own home)
-      after(SPLASH_APP_MS, () => router.replace("/login"));
+      timers.push(setTimeout(() => router.replace("/login"), SPLASH_SIGNED_IN_MS));
     } else {
       // fetch the pictures for the first screen while the splash is up
       PHOTOS.forEach((src) => {

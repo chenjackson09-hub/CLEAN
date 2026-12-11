@@ -1,4 +1,4 @@
-import { turnOnPush, turnOffPush, pushSupport, pushOwner, keyBytes } from './browserPush'
+import { turnOnPush, turnOffPush, pushSupport, turnedOnHere, keyBytes } from './browserPush'
 import { enablePushOnDevice } from '@/lib/actions/push'
 
 jest.mock('@/lib/actions/push', () => ({ enablePushOnDevice: jest.fn() }))
@@ -42,7 +42,7 @@ describe('turning push on', () => {
     expect(await turnOnPush('me', 'AQAB', 'en')).toBe('on')
     expect(order).toEqual(['ask', 'register', 'subscribe'])
     expect(registration.pushManager.subscribe).toHaveBeenCalledWith(expect.objectContaining({ userVisibleOnly: true }))
-    expect(pushOwner()).toBe('me')
+    expect(turnedOnHere('me')).toBe(true)
   })
 
   it.each([['denied', 'denied'], ['default', 'dismissed']])('registers nothing when permission is %s', async (permission, result) => {
@@ -57,16 +57,33 @@ describe('turning push on', () => {
     ;(enablePushOnDevice as jest.Mock).mockResolvedValue({ error: 'failed' })
     expect(await turnOnPush('me', 'AQAB', 'en')).toBe('failed')
     expect(unsubscribe).toHaveBeenCalled()
-    expect(pushOwner()).toBeNull()
+    expect(turnedOnHere('me')).toBe(false)
   })
 
   it('turning off removes it on the server first, and keeps it if that fails', async () => {
     browser('granted')
     existing = subscription
-    expect(await turnOffPush(async () => ({ error: 'failed' }))).toBe(false)
+    expect(await turnOffPush('me', async () => ({ error: 'failed' }))).toBe(false)
     expect(unsubscribe).not.toHaveBeenCalled()
-    expect(await turnOffPush(async () => ({ success: true as const }))).toBe(true)
+    expect(await turnOffPush('me', async () => ({ success: true as const }))).toBe(true)
     expect(unsubscribe).toHaveBeenCalled()
+  })
+
+  it('remembers every account that turned it on in this browser, not only the last one', async () => {
+    browser('granted')
+    await turnOnPush('host', 'AQAB', 'en')
+    await turnOnPush('cleaner', 'AQAB', 'en')
+    expect(turnedOnHere('host')).toBe(true)
+    expect(turnedOnHere('cleaner')).toBe(true)
+    // switching it off forgets only that account
+    await turnOffPush('host', async () => ({ success: true as const }))
+    expect(turnedOnHere('host')).toBe(false)
+    expect(turnedOnHere('cleaner')).toBe(true)
+  })
+
+  it('still knows the account remembered by the earlier version', () => {
+    localStorage.setItem('cindyPushUser', 'old-account')
+    expect(turnedOnHere('old-account')).toBe(true)
   })
 })
 

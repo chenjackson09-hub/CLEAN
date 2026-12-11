@@ -47,6 +47,13 @@ describe('push actions', () => {
     expect(devices.storePreferences).not.toHaveBeenCalled()
   })
 
+  it('leaves the main switch alone when the app only brings a device back', async () => {
+    expect(await enablePushOnDevice(sub, 'en', true)).toEqual({ success: true })
+    expect(devices.storePreferences).not.toHaveBeenCalled()
+    await enablePushOnDevice(sub, 'en')
+    expect(devices.storePreferences).toHaveBeenCalledWith(expect.anything(), 'me', { enabled: true })
+  })
+
   it('never hands the private key to the browser', async () => {
     const settings = await getPushSettings(null, 'en')
     expect(settings).toMatchObject({ available: true, publicKey: 'B'.repeat(87), thisDevice: false })

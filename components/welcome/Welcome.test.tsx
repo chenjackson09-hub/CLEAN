@@ -90,7 +90,7 @@ describe('Welcome', () => {
   it('inside the installed app: a shorter splash, then the screens, with no install link', () => {
     setup(IPHONE, { standalone: true })
     renderIt()
-    act(() => { jest.advanceTimersByTime(4500) })
+    act(() => { jest.advanceTimersByTime(3500) })
     expect(screen.getByRole('heading', { name: FIRST })).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Install the app' })).toBeNull()
     expect(replace).not.toHaveBeenCalled()
@@ -116,13 +116,15 @@ describe('Welcome', () => {
     expect(screen.getByText(FIRST)).toBeInTheDocument()
   })
 
-  it('someone already signed in sees the splash, then fades on to /login (no welcome screens)', () => {
+  it('someone already signed in goes on to /login with the splash still showing, so there is no empty screen', () => {
     setup(IPHONE)
     renderIt(true)
-    act(() => { jest.advanceTimersByTime(3800) })
+    act(() => { jest.advanceTimersByTime(1900) })
     expect(replace).not.toHaveBeenCalled()
-    act(() => { jest.advanceTimersByTime(700) })
+    act(() => { jest.advanceTimersByTime(200) })
     expect(replace).toHaveBeenCalledWith('/login')
+    act(() => { jest.advanceTimersByTime(3000) }) // their page is still loading
+    expect(screen.getByLabelText('Cindy').className).not.toContain('opacity-0')
     expect(screen.queryByText(FIRST)).toBeNull()
   })
 })

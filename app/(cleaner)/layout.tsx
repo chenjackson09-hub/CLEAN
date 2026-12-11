@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import { signOut } from "../(auth)/actions";
 import { declineExpiredRequests } from "@/lib/expireRequests";
 import { sendReminders } from "@/lib/reminders";
+import { afterResponse } from "@/lib/afterResponse";
 import NavLinks from "./NavLinks";
 import { StatusBadge } from "./StatusBadge";
 import HelpWidget from "@/components/HelpWidget";
@@ -29,7 +30,8 @@ export default async function CleanerLayout({
 
   // Resolve any requests that expired without a response before counting.
   await declineExpiredRequests(user.id);
-  await sendReminders(user.id, "cleaner");
+  // The reminders only add bell entries, so they run after the page has been sent.
+  await afterResponse(() => sendReminders(user.id, "cleaner"));
 
   const [{ data: profile }, { count: pendingCount }, signupUnfinished] = await Promise.all([
     supabase

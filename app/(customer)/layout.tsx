@@ -6,6 +6,7 @@ import CustomerNav from "./CustomerNav";
 import RealtimeCustomerBookings from "./RealtimeCustomerBookings";
 import HelpWidget from "@/components/HelpWidget";
 import { sendReminders } from "@/lib/reminders";
+import { afterResponse } from "@/lib/afterResponse";
 import AutoRefresh from "@/components/AutoRefresh";
 import FinishProfileBanner from "@/components/FinishProfileBanner";
 import InstallPrompt from "@/components/InstallPrompt";
@@ -34,7 +35,8 @@ export default async function CustomerLayout({ children }: { children: React.Rea
   // (mirroring admin/layout.tsx's own) has to allow that role through too.
   if (!profile || (profile.role !== "customer" && profile.role !== "admin")) redirect("/login")
 
-  if (profile.role === "customer") await sendReminders(user.id, "host")
+  // The reminders only add bell entries, so they run after the page has been sent.
+  if (profile.role === "customer") await afterResponse(() => sendReminders(user.id, "host"))
 
   // Count bookings a cleaner accepted since the customer last opened /bookings,
   // to show a red badge on the Bookings nav item (cleared on visit).

@@ -54,11 +54,13 @@ export async function getPushSettings(endpoint: string | null, lang: "en" | "he"
   }
 }
 
-// The person turned push on for this browser. Turning a device on also turns the main
-// switch on; the choices per type are left as they were.
+// Registers this browser. When the person turned it on themselves, that also turns the main
+// switch on; when the app is only bringing it back (`quiet`), their choices stay as they are.
+// The choices per type are never changed here.
 export async function enablePushOnDevice(
   subscription: BrowserSubscription,
   lang: "en" | "he",
+  quiet = false,
 ): Promise<{ success: true } | { error: "unavailable" | "failed" }> {
   try {
     const who = await eligibleUser();
@@ -66,7 +68,7 @@ export async function enablePushOnDevice(
     const admin = createAdminClient();
     const id = await saveDevice(admin, who.user.id, subscription, lang);
     if (!id) return { error: "failed" };
-    await storePreferences(admin, who.user.id, { enabled: true });
+    if (!quiet) await storePreferences(admin, who.user.id, { enabled: true });
     await rememberDevice(id);
     return { success: true };
   } catch (e) {
